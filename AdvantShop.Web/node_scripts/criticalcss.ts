@@ -41,6 +41,16 @@ const argv = yargs(process.argv)
         type: 'boolean',
         default: true,
     })
+    .option('keys', {
+        alias: 'k',
+        description: 'Only these bundle keys (comma separated), e.g. home,catalog,product',
+        type: 'string',
+    })
+    .option('strict', {
+        description: 'Fail when a page group has no working URL',
+        type: 'boolean',
+        default: false,
+    })
     .help()
     .alias('help', 'h')
     .parseSync();
@@ -48,7 +58,7 @@ const ignoreListTemplates = new Set(['.git']);
 
 let __baseUrl: string = argv.baseUrl || 'http://localhost:8825/';
 
-const { templatesList, templatesAll, screenshots, grabFontFace, headless } = argv;
+const { templatesList, templatesAll, screenshots, grabFontFace, headless, keys, strict } = argv;
 
 if (__baseUrl[__baseUrl.length - 1] !== '/') {
     __baseUrl += '/';
@@ -83,7 +93,7 @@ console.log(`Running generate critical css for ${templatesNameList.length} templ
 for (const templateName of templatesNameList) {
     try {
         execSync(
-            `tsx node_scripts/criticalcssProcess.ts -n ${templateName} -b ${__baseUrl} ${screenshots ? '-s' : ''} ${grabFontFace ? '-g' : ''} --headless=${headless.toString()}`,
+            `tsx node_scripts/criticalcssProcess.ts -n ${templateName} -b ${__baseUrl} ${screenshots ? '-s' : ''} ${grabFontFace ? '-g' : ''} --headless=${headless.toString()} ${keys ? `-k ${keys}` : ''} ${strict ? '--strict' : ''}`,
             { stdio: ['ignore', 'inherit', 'pipe'] },
         );
     } catch (err) {

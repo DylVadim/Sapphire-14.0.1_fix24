@@ -51,17 +51,28 @@ const argv = yargs(process.argv)
         type: 'boolean',
         default: true,
     })
+    .option('keys', {
+        alias: 'k',
+        description: 'Only these bundle keys (comma separated), e.g. home,catalog,product',
+        type: 'string',
+    })
+    .option('strict', {
+        description: 'Fail when a page group has no working URL',
+        type: 'boolean',
+        default: false,
+    })
     .help()
     .alias('help', 'h')
     .parseSync();
 
 let __baseUrl: string = argv.baseUrl || 'http://localhost:8825/';
-const { templateName, screenshots, grabFontFace, headless } = argv;
+const { templateName, screenshots, grabFontFace, headless, keys, strict } = argv;
 if (__baseUrl[__baseUrl.length - 1] !== '/') {
     __baseUrl += '/';
 }
 
 let attempt = 0;
+let listForRun: [string, CriticalURLEntry][] = [];
 
 function onUncaughtException(error: Error): void {
     if (attempt === 3) {
@@ -74,21 +85,27 @@ function onUncaughtException(error: Error): void {
         attempt += 1;
         // eslint-disable-next-line no-console
         console.log(`attempt ${attempt} for ${templateName || 'default'} template`);
-        void (async () => {
-            await go(new Map(_listURLs));
-        })();
+        (async () => {
+            await go(listForRun.length > 0 ? listForRun : (processData(_listURLs) as [string, CriticalURLEntry][]));
+        })().catch((retryError: unknown) => {
+            // eslint-disable-next-line no-console
+            console.error(retryError instanceof Error ? retryError.stack : retryError);
+        });
     }
 }
 
-let cookiesAdmin: Cookie[];
+let cookiesAdmin: Cookie[] = [];
 try {
     cookiesAdmin = await runInBrowser(getAuthorizeCookie);
 } catch (error) {
+    // Критический CSS для myaccount требует авторизации. Не валим весь прогон:
+    // остальные страницы (home, catalog, product, cart, checkout…) собираются без неё.
+    // Vadim_Dyl_381073705
     // eslint-disable-next-line no-console
-    console.error(`criticalcssProcess: не удалось авторизоваться в админке по адресу ${__baseUrl}adminv2/login`);
+    console.warn(`criticalcssProcess: не удалось авторизоваться по адресу ${__baseUrl}adminv2/login`);
     // eslint-disable-next-line no-console
-    console.error(error instanceof Error ? error.stack : error);
-    process.exit(1);
+    console.warn(`criticalcssProcess: myaccount будет пропущен. ${error instanceof Error ? error.message : String(error)}`);
+    _listURLs.delete('myaccount');
 }
 
 // Обработчик ставим только после инициализации cookiesAdmin: ретрай через go()
@@ -97,7 +114,17 @@ try {
 process.on('uncaughtException', onUncaughtException);
 
 const listNormalize = processData(_listURLs);
-await go(listNormalize);
+await enrichDynamicUrls(listNormalize);
+const listFiltered = filterByKeys(listNormalize);
+listForRun = listFiltered;
+
+if (listFiltered.length === 0) {
+    // eslint-disable-next-line no-console
+    console.error(`criticalcssProcess: нет страниц для сборки (keys=${keys ?? 'all'})`);
+    process.exit(1);
+}
+
+await go(listFiltered);
 
 type RunInBrowserCallbackFunction<TResult> = (browserContext: BrowserContext) => Promise<TResult>;
 async function runInBrowser<TResult>(func: RunInBrowserCallbackFunction<TResult>): Promise<TResult> {
@@ -121,9 +148,16 @@ async function getAuthorizeCookie(browserContext: BrowserContext): Promise<Cooki
 
     await page.goto(urlObj.toString());
 
-    await page.getByPlaceholder('Логин').fill('admin');
-    await page.getByPlaceholder('Пароль').fill('123123');
+    // Vadim_Dyl_381073705: логин/пароль можно переопределить через env,
+    // чтобы не зависеть от демо-учётки admin/123123 на конкретном стенде.
+    await page.getByPlaceholder('Логин').fill(process.env.CRITICAL_CSS_LOGIN || 'admin');
+    await page.getByPlaceholder('Пароль').fill(process.env.CRITICAL_CSS_PASSWORD || '123123');
     await page.getByRole('button').click();
+    await page.waitForLoadState('networkidle').catch(() => undefined);
+
+    if ((await page.locator('#txtLogin').count()) > 0) {
+        throw new Error(`не удалось войти как "${process.env.CRITICAL_CSS_LOGIN || 'admin'}": форма логина всё ещё на странице`);
+    }
 
     return browserContext.cookies();
 }
@@ -156,6 +190,95 @@ function processData(listURLs: Map<string, CriticalURLEntry>): [string, Critical
 
         return [name, data];
     });
+}
+
+function toUrlArray(entry: CriticalURLEntry): string[] {
+    if (typeof entry === 'string') return [entry];
+    if (Array.isArray(entry)) return entry;
+    return Array.isArray(entry.url) ? entry.url : [entry.url];
+}
+
+function withCriticalParams(url: string): string {
+    const parsed = new URL(url, __baseUrl);
+    parsed.searchParams.append('debugmode', 'criticalcss');
+    parsed.searchParams.append('excludeCriticalCSS', 'true');
+    return parsed.href;
+}
+
+async function fetchText(url: string): Promise<string | null> {
+    try {
+        const response = await fetch(url);
+        return response.ok ? await response.text() : null;
+    } catch {
+        return null;
+    }
+}
+
+function findFirstLink(html: string, base: string, test: (pathname: string) => boolean): string | null {
+    const origin = new URL(base).origin;
+    for (const match of html.matchAll(/href=["'](?<url>[^"']+)["']/giu)) {
+        let parsed: URL;
+        try {
+            parsed = new URL(match.groups?.url ?? '', base);
+        } catch {
+            continue;
+        }
+        if (parsed.origin === origin && test(parsed.pathname)) return parsed.href;
+    }
+    return null;
+}
+
+/**
+ * В шаблоне criticalURLs.ts остаются демо-URL (rubashka/chasy, старые новости).
+ * На реальных стендах их нет, из-за чего сборка критического CSS падала.
+ * Здесь подставляем первые реальные ссылки с каталожной страницы и из новостей.
+ * Vadim_Dyl_381073705
+ */
+async function enrichDynamicUrls(listURLs: [string, CriticalURLEntry][]): Promise<void> {
+    const byName = new Map(listURLs);
+
+    if (byName.has('product')) {
+        const productEntry = byName.get('product');
+        for (const page of ['productlist/sale', 'categories/kategoriya-1?viewmode=Tile', 'catalog']) {
+            // eslint-disable-next-line no-await-in-loop
+            const html = await fetchText(new URL(page, __baseUrl).href);
+            const productUrl = html
+                ? findFirstLink(
+                      html,
+                      __baseUrl,
+                      (pathname) => /^\/products\/[^/]+\/?$/u.test(pathname) && !/\/products\/(?:compare|quickview|productlist)\/?$/u.test(pathname),
+                  )
+                : null;
+            if (productUrl && productEntry) {
+                byName.set('product', [withCriticalParams(productUrl), ...toUrlArray(productEntry)]);
+                break;
+            }
+        }
+    }
+
+    if (byName.has('newsItem')) {
+        const newsEntry = byName.get('newsItem');
+        const html = await fetchText(new URL('news', __baseUrl).href);
+        const newsUrl = html ? findFirstLink(html, __baseUrl, (pathname) => /^\/news\/[^/]+\/?$/u.test(pathname)) : null;
+        if (newsUrl && newsEntry) {
+            byName.set('newsItem', [withCriticalParams(newsUrl), ...toUrlArray(newsEntry)]);
+        }
+    }
+
+    listURLs.splice(0, listURLs.length, ...byName.entries());
+}
+
+function filterByKeys(listURLs: [string, CriticalURLEntry][]): [string, CriticalURLEntry][] {
+    if (!keys) return listURLs;
+
+    const allowed = new Set(
+        String(keys)
+            .split(',')
+            .map((item) => item.trim().toLowerCase())
+            .filter(Boolean),
+    );
+
+    return listURLs.filter(([name]) => allowed.has(name.toLowerCase()));
 }
 
 async function go(listURLs: Map<string, CriticalURLEntry> | [string, CriticalURLEntry][]): Promise<void> {
@@ -195,7 +318,7 @@ async function iteration(name: string | null, listURLs: [string, CriticalURLEntr
 
     const pathData = getPathData(name);
 
-    checkMode(pathData)
+    await checkMode(pathData)
         .then((isProduction) => {
             if (!isProduction) {
                 // eslint-disable-next-line prefer-promise-reject-errors
@@ -208,11 +331,11 @@ async function iteration(name: string | null, listURLs: [string, CriticalURLEntr
 
             return true;
         })
-        .then(() => folderCreateOrClean(pathData.critical.desktop))
+        .then(() => (keys ? ensureFolder(pathData.critical.desktop) : folderCreateOrClean(pathData.critical.desktop)))
         .then(() =>
             fsPromises
                 .access(pathData.mobile)
-                .then(() => folderCreateOrClean(pathData.critical.mobile))
+                .then(() => (keys ? ensureFolder(pathData.critical.mobile) : folderCreateOrClean(pathData.critical.mobile)))
                 .catch(() => {
                     /*ignore*/
                 }),
@@ -317,6 +440,10 @@ async function folderCreateOrClean(directoryForCheck: string): Promise<void> {
     return undefined;
 }
 
+async function ensureFolder(directory: string): Promise<void> {
+    await fsPromises.mkdir(directory, { recursive: true });
+}
+
 async function generate(pathData: PathData, listURLs: [string, CriticalURLEntry][]): Promise<void> {
     const isExistMobile = fs.existsSync(pathData.mobile);
 
@@ -328,6 +455,7 @@ async function generate(pathData: PathData, listURLs: [string, CriticalURLEntry]
         screenshots,
         grabFontFace,
         presetStyles,
+        skipMissingPages: !strict,
         browserOptions: {
             headless,
         },
@@ -348,6 +476,7 @@ async function generate(pathData: PathData, listURLs: [string, CriticalURLEntry]
                 height: 1000,
                 device: `iPhone 13 Pro Max`,
                 presetStyles,
+                skipMissingPages: !strict,
                 browserOptions: {
                     headless,
                 },

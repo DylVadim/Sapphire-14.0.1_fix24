@@ -81,3 +81,81 @@ export function processCSS(element, selectorText, cssText, callback) {
         return [undefined, `${pseudoElement != null ? selector + pseudoElement : selector}${bodyMatch[0]}`];
     }
 }
+
+/**
+ * Проверяет селектор по всему документу (не только по видимым элементам).
+ * Нужен для критического CSS: правила позиционирования/раскладки скрытых и
+ * ниже первого экрана элементов (модалки, popover, футер) тоже должны попасть
+ * в критический CSS, иначе при загрузке макет «прыгает».
+ * Vadim_Dyl_381073705
+ */
+export function processCSSDocument(selectorText, cssText, callback) {
+    if (typeof selectorText !== 'string' || selectorText.length === 0) return;
+    if (typeof cssText !== 'string' || cssText.length === 0) return;
+
+    const pseudoElementRegExp = /(?<pseudo>:?:before|:?:after)/u;
+    // eslint-disable-next-line require-unicode-regexp
+    const cssBodyRegExp = /{.+\s*}$/;
+    const symbolsInEndRegExp = /(?<operator>>|~|>)\s*$/u;
+
+    const bodyMatch = cssText.match(cssBodyRegExp);
+    if (bodyMatch === null) {
+        if (cssText.length > 0) {
+            callback([`\n selector: ${selectorText}, cssText: ${cssText} !\n`, undefined]);
+        } else {
+            callback([undefined, '']);
+        }
+        return;
+    }
+
+    for (const item of splitTopLevelCommas(selectorText)) {
+        const selector = item.trim();
+        if (selector.length === 0) continue;
+
+        let selectorClean = selector;
+        let pseudoElement = null;
+        if (pseudoElementRegExp.test(selector)) {
+            const matched = selector.match(pseudoElementRegExp);
+            if (matched != null) {
+                selectorClean = selector.replace(matched[1], '');
+                pseudoElement = matched[1];
+                if (symbolsInEndRegExp.test(selectorClean)) {
+                    selectorClean += ' *';
+                }
+            }
+        }
+
+        try {
+            if (document.querySelector(selectorClean)) {
+                callback([undefined, `${pseudoElement != null ? selectorClean + pseudoElement : selector}${bodyMatch[0]}`]);
+            }
+        } catch {
+            // Некорректный/неподдерживаемый селектор — пропускаем.
+        }
+    }
+
+    function splitTopLevelCommas(selectorTextParam) {
+        const result = [];
+        let depth = 0;
+        let current = '';
+        for (const char of selectorTextParam) {
+            if (char === '(' || char === '[') {
+                depth += 1;
+            } else if (char === ')' || char === ']') {
+                depth -= 1;
+            }
+
+            if (char === ',' && depth === 0) {
+                result.push(current);
+                current = '';
+            } else {
+                current += char;
+            }
+        }
+        if (current.length > 0) {
+            result.push(current);
+        }
+        return result;
+    }
+}
+

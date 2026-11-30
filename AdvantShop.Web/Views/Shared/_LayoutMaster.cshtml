@@ -19,7 +19,8 @@
     @Html.GetCanonicalTag()
     @Html.Partial("_Head")
     @Html.Action("Favicon", "Common")
-	<meta name="viewport" content="width=device-width, initial-scale=0.1, user-scalable=yes" />
+	@*Vadim_Dyl_381073705: initial-scale=0.1 давал кратковременный zoom/«другой размер» на mobile.*@
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes" />
     <script>
         window.v = '@(hash > 0 ? hash : -hash)';
     </script>
