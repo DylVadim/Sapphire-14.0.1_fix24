@@ -15,6 +15,10 @@ namespace AdvantShop.Handlers.Warehouse
             
             foreach (var warehouse in WarehouseService.GetList(enabled: true))
             {
+                // Vadim_Dyl_381073705: города только тех точек, что видны на /shops.
+                if (warehouse.ShowIn != WarehouseShowIn.All)
+                    continue;
+
                 if (!warehouse.CityId.HasValue)
                     continue;
                 

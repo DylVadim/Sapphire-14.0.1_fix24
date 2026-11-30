@@ -13,6 +13,8 @@ using System;
 using System.Web;
 using AdvantShop.Core.Services.Configuration.Settings.Enums;
 using AdvantShop.Core.Services.Shop;
+using AdvantShop.Core.Services.Catalog.Warehouses;
+using AdvantShop.ViewModel.Common;
 
 namespace AdvantShop.Handlers.Common
 {
@@ -69,7 +71,34 @@ namespace AdvantShop.Handlers.Common
             if (!isStoreClosed && !ShopService.AllowCheckoutNow())
                 model.NotAllowCheckoutText = SettingsCheckout.NotAllowCheckoutText;
 
+            // Vadim_Dyl_381073705: точки продаж из админки («Настройки → Склады»),
+            // в шапку попадают только включённые записи с заполненным адресом.
+            if (SettingsCatalog.IsEnabledShopsPage)
+            {
+                model.Stores = WarehouseService.GetList(true)
+                    .Where(x => x.Name.IsNotEmpty() && x.Address.IsNotEmpty()
+                        && (x.ShowIn == WarehouseShowIn.All || x.ShowIn == WarehouseShowIn.TopPanelOnly))
+                    .Select(x => new StorePointViewModel
+                    {
+                        Name = x.Name,
+                        Address = x.Address,
+                        Phone = x.Phone,
+                        PhoneHref = GetPhoneHref(x.Phone),
+                        UrlPath = x.UrlPath
+                    })
+                    .ToList();
+            }
+
             return model;
+        }
+
+        private static string GetPhoneHref(string phone)
+        {
+            if (phone.IsNullOrEmpty())
+                return null;
+
+            var digits = new string(phone.Where(char.IsDigit).ToArray());
+            return digits.IsNotEmpty() ? "+" + digits : null;
         }
     }
 }

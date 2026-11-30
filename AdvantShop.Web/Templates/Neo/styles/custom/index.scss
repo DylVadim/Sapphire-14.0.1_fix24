@@ -2,4 +2,6 @@
 // Новые правки добавлять в партиалы по зонам, а не создавать отдельный файл под каждую.
 @use 'tokens';
 @use 'components/forms';
+@use 'components/stores';
+@use 'components/availability';
 @use 'views/myaccount';

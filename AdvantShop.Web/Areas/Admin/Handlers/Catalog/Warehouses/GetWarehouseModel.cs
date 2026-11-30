@@ -30,6 +30,7 @@ namespace AdvantShop.Web.Admin.Handlers.Catalog.Warehouses
                 TypeId = _warehouse.TypeId,
                 SortOrder = _warehouse.SortOrder,
                 Enabled = _warehouse.Enabled,
+                ShowIn = _warehouse.ShowIn,
                 CityId = _warehouse.CityId,
                 Address = _warehouse.Address,
                 Longitude = _warehouse.Longitude.ToString(),

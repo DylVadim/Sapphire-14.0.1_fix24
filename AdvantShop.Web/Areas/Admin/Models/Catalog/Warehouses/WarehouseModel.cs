@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using AdvantShop.Core.Common.Extensions;
+using AdvantShop.Core.Services.Catalog.Warehouses;
 using AdvantShop.Core.Services.Localization;
 using AdvantShop.Core.UrlRewriter;
 using Newtonsoft.Json;
@@ -23,6 +24,11 @@ namespace AdvantShop.Web.Admin.Models.Catalog.Warehouses
         public int SortOrder { get; set; }
 
         public bool Enabled { get; set; }
+
+        /// <summary>
+        /// Vadim_Dyl_381073705: где показывать точку — шапка / «Наличие» / везде.
+        /// </summary>
+        public WarehouseShowIn ShowIn { get; set; }
 
         public int? CityId { get; set; }
         public string City { get; set; }

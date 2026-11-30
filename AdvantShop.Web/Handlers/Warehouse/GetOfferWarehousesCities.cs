@@ -25,6 +25,10 @@ namespace AdvantShop.Handlers.Warehouse
 
             foreach (var warehouse in WarehouseService.GetList(enabled: true))
             {
+                // Vadim_Dyl_381073705: «Только в шапке» не участвует в карте наличия.
+                if (warehouse.ShowIn == WarehouseShowIn.TopPanelOnly)
+                    continue;
+
                 var offerStock = offerStocks.FirstOrDefault(offerStockItem => offerStockItem.WarehouseId == warehouse.Id);
                 if (showOnlyAvailable && (offerStock?.Quantity ?? 0f) <= 0f)
                     continue;

@@ -1,0 +1,43 @@
+@using AdvantShop.Core.Common.Extensions
+@using AdvantShop.ViewModel.Common
+@model List<StorePointViewModel>
+@*
+    Vadim_Dyl_381073705: блок «Магазины» в шапке (mobile).
+    Данные — Catalog.Warehouse: админка «Настройки → Склады».
+    Свёрнут в аккордеон, чтобы не занимать место в шапке.
+*@
+@if (Model != null && Model.Count > 0)
+{
+    <details class="stores-mobile">
+        <summary class="stores-mobile__summary">
+            <span class="stores-mobile__title">Магазины</span>
+            <span class="stores-mobile__count">@Model.Count</span>
+        </summary>
+        <ul class="stores-mobile__list">
+            @foreach (var store in Model)
+            {
+                <li class="stores-mobile__item">
+                    <div class="stores-mobile__line">
+                        <span class="stores__dot" aria-hidden="true"></span>
+                        <strong class="stores-mobile__city">@store.Name</strong>
+                        @if (store.Address.IsNotEmpty())
+                        {
+                            if (store.UrlPath.IsNotEmpty())
+                            {
+                                <a class="stores-mobile__address" href="@Url.AbsoluteRouteUrl("WarehousesPage", new { warehouseUrl = store.UrlPath })">@store.Address</a>
+                            }
+                            else
+                            {
+                                <span class="stores-mobile__address">@store.Address</span>
+                            }
+                        }
+                    </div>
+                    @if (store.Phone.IsNotEmpty())
+                    {
+                        <a class="stores-mobile__phone" href="tel:@(store.PhoneHref ?? store.Phone)">@store.Phone</a>
+                    }
+                </li>
+            }
+        </ul>
+    </details>
+}

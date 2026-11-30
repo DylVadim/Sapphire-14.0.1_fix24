@@ -78,3 +78,11 @@
         </div>
     </div>
 }
+
+@* Vadim_Dyl_381073705: блок «Магазины» (данные из админки «Настройки → Склады»). *@
+@if (Model.Stores != null && Model.Stores.Count > 0)
+{
+    <div class="container container-fluid">
+        @Html.Partial("~/Templates/Neo/Views/Common/_Stores.cshtml", Model.Stores)
+    </div>
+}

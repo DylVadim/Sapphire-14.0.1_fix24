@@ -15,7 +15,11 @@ namespace AdvantShop.Handlers.Warehouse
         {
             var model = new List<WarehouseInfoModel>();
 
-            var warehouses = WarehouseService.GetList(enabled: true);
+            // Vadim_Dyl_381073705: на странице «Магазины» (/shops) показываем только точки
+            // с режимом «Везде»; «Только в шапке» и «Только в наличии» сюда не попадают.
+            var warehouses = WarehouseService.GetList(enabled: true)
+                .Where(x => x.ShowIn == WarehouseShowIn.All)
+                .ToList();
 
             var selectedWarehouses = GetWarehousesOfCity(warehouses, cityId);
 
