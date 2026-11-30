@@ -25,6 +25,10 @@
                                             tooltip-trigger="'click'" tooltip-class="cart-page__url-share"
                                             tooltip-placement="bottom-right">
                                     </button>
+                                    @*Vadim_Dyl_381073705: печать корзины (T-18)*@
+                                    <a href="@Url.RouteUrl("PrintCart")" target="_blank" rel="noopener"
+                                       title="Печать корзины"
+                                       class="btn btn-small btn-icon btn-action btn--two-column cart-print-btn cart__print-btn"></a>
                                 </div>
                             </div>
                         </div>
@@ -66,6 +70,19 @@
                              data-cart-data="cartFull.cartData"
                              data-on-refresh="cartFull.refresh()"></div>
                     </div>
+                    @*Vadim_Dyl_381073705: T-18 — блок под «Ваша корзина», контент из админки
+                      (Дизайн → Страницы и блоки → Блоки, ключ cart_upsell). Сюда вставляется код Rees46.*@
+                    @{
+                        var cartUpsellBlock = Html.StaticBlock("cart_upsell");
+                    }
+                    @if (!string.IsNullOrWhiteSpace(cartUpsellBlock.ToHtmlString()))
+                    {
+                        <div class="cart-page__upsell cs-bg-4">
+                            @*Vadim_Dyl_381073705: заголовок по умолчанию; код Rees46 вставляется в блок cart_upsell*@
+                            <div class="cart-page__upsell-title">Товары, которые часто покупают вместе с вашими</div>
+                            @cartUpsellBlock
+                        </div>
+                    }
                     <div class="cart-page__banner-in-shopping-cart">
                         @Html.RenderModules("cart_right_column")
                     </div>

@@ -52,7 +52,7 @@ textarea {
     }
 
     &[readonly] {
-        background-color: #f9f9f9;
+        background-color: var(--cs-11, #fff);
     }
 
     &:disabled {
@@ -60,7 +60,7 @@ textarea {
     }
 }
 
-input[type="password"] {
+input[type='password'] {
     &:has(+ .showhidepass) {
         &::-ms-reveal,
         &::-ms-clear {

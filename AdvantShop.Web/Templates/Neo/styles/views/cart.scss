@@ -1,4 +1,5 @@
 ﻿@use '../../features/block-as-card/block-as-card';
+@use '../custom/components/cart';
 
 .cart-page {
     border-radius: var(--adv-rounded-4);
@@ -58,6 +59,16 @@
     height: 21px;
     background-color: var(--cs-5);
     mask-image: url('../../images/icons/delete.svg');
+    mask-size: 21px;
+}
+
+// Vadim_Dyl_381073705: T-18 — печать корзины в шапке
+.cart-print-btn::after {
+    content: "";
+    width: 21px;
+    height: 21px;
+    background-color: var(--cs-5);
+    mask-image: url('../../images/icons/print.svg');
     mask-size: 21px;
 }
 .cart-page__url-share-input{

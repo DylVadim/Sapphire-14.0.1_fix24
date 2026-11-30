@@ -50,6 +50,13 @@ namespace AdvantShop.Handlers.Checkout
 
             model.ProductsPrice = productPrice.FormatPrice(currency);
 
+            // Vadim_Dyl_381073705: T-18 — скидки на товары не входят в cart.TotalDiscount,
+            // поэтому в старой логике строка «Скидка» в печати пропадала. Показываем разницу.
+            if (string.IsNullOrEmpty(model.OrderDiscount) && productPrice - cart.TotalPrice > 0)
+            {
+                model.OrderDiscount = (productPrice - cart.TotalPrice).FormatPrice(currency);
+            }
+
             if ((cart.TotalDiscount != 0 || cart.DiscountPercentOnTotalPrice != 0) && productPrice - productsIgnoreDiscountPrice > 0)
             {
                 model.OrderDiscount = PriceFormatService.FormatDiscountPercent(productPrice - productsIgnoreDiscountPrice, cart.TotalDiscount,

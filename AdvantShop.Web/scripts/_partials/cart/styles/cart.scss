@@ -810,10 +810,12 @@ body.swal2-no-backdrop .swal2-shown.swal2-top.mobile-cart-popover-container {
 
 .cart-add-container {
     --_cart-add-container-width: var(
-            --cart-add-container-width,
-            max(calc(var(--_cart-add-width) + var(--cart-add-pad-left, 10px) + var(--cart-add-pad-right, 10px)), calc(var(--_cart-add-spinbox-width) + var(--_cart-add-spinbox-width) + 3ch))
+        --cart-add-container-width,
+        max(
+            calc(var(--_cart-add-width) + var(--cart-add-pad-left, 10px) + var(--cart-add-pad-right, 10px)),
+            calc(var(--_cart-add-spinbox-width) + var(--_cart-add-spinbox-width) + 3ch)
+        )
     );
-
     --_cart-add-height: var(--cart-add-height, initial);
     --_cart-add-spinbox-color: var(--cart-add-spinbox-color, currentColor);
     --_cart-add-spinbox-br-color: var(--cart-add-spinbox-br-color, var(--_cart-add-spinbox-color));
@@ -821,7 +823,7 @@ body.swal2-no-backdrop .swal2-shown.swal2-top.mobile-cart-popover-container {
     --_cart-add-spinbox-br-width: var(--cart-add-spinbox-br-width, 0px);
     --_cart-add-spinbox-width: var(--cart-add-spinbox-width, 24px);
     --_cart-add-spinbox-height: var(--cart-add-spinbox-height, 100%);
-    --_cart-add-spinbox-input-bg: var(--cart-add-spinbox-input-bg, #f9f9f9);
+    --_cart-add-spinbox-input-bg: var(--cart-add-spinbox-input-bg, var(--cs-11, #fff));
     --_cart-add-width: var(--cart-add-width, 100%);
     --_cart-add-rounded: var(--cart-add-rounded, 5px);
     --_cart-add-background: var(--cart-add-background, rgb(238 238 238 / 30%));
@@ -829,11 +831,9 @@ body.swal2-no-backdrop .swal2-shown.swal2-top.mobile-cart-popover-container {
     width: var(--_cart-add-container-width, 100%);
 }
 
-
 .cart-add--simple {
     height: var(--_cart-add-height);
 }
-
 
 .cart-add__button-add,
 .cart-add__spinbox-input,

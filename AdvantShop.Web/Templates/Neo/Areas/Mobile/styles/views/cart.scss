@@ -1,5 +1,108 @@
-﻿.cart-page {
-    .cart-title{
+﻿@use '../../../../styles/custom/components/cart';
+
+.cart-page {
+    // Vadim_Dyl_381073705: T-18 — карточка товара на mobile: обводка и новая структура.
+    .cart-full-mobile__product {
+        border: 1px solid var(--cs-2);
+        // Одинаковые отступы от краёв карточки (высота и ширина).
+        padding: 12px !important;
+
+        // Верх: фото слева, справа — цена и под ней название с артикулом.
+        .cart-full-mobile__top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .cart-full-product__photo {
+            width: 100px !important;
+            height: 100px;
+            flex-shrink: 0;
+
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+        }
+
+        .cart-full-mobile__info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        // Скидка слева от текущей цены — в одну строку, без переноса.
+        .cart-full-mobile__price-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 6px;
+        }
+
+        .cart-full-product__cost {
+            font-size: var(--adv-text-2);
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+
+        // Старая цена — под текущей, мельче.
+        .cart-full-product__price {
+            margin-top: 2px;
+            font-size: var(--adv-text-5);
+            line-height: 1.2;
+        }
+
+        .cart-full-mobile-price__discount {
+            flex-shrink: 0;
+        }
+
+        // Название и артикул — в правом столбце, под ценой.
+        .cart-full-mobile__body {
+            margin-top: 8px;
+        }
+
+        .cart-full-product__name {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+
+            font-size: var(--adv-text-3);
+            line-height: 1.3;
+        }
+
+        .cart-full-product__sku {
+            font-size: var(--adv-text-5);
+        }
+
+        // Низ: количество слева, сердечко и удалить справа — всё по центру по вертикали.
+        .cart-full-mobile__bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .cart-full-product__amount {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            text-align: left;
+        }
+
+        .cart-full-amount-control {
+            margin-bottom: 0 !important;
+        }
+
+        .cart-full-product__btns {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    }
+
+    .cart-title {
         padding-bottom: var(--adv-m-5);
     }
     .main-title {
@@ -8,7 +111,8 @@
 
     &__cart-btns-wrap {
         .cart-clear-btn,
-        .cart-share-btn {
+        .cart-share-btn,
+        .cart-print-btn {
             width: auto;
             min-width: auto;
             align-items: flex-end;
@@ -44,10 +148,101 @@
 }
 
 .cart-clear-btn,
-.cart-share-btn {
+.cart-share-btn,
+.cart-print-btn {
     padding: 0;
     min-width: auto;
 }
+
+// Vadim_Dyl_381073705: T-18 — иконки шапки корзины и печать на mobile
+.cart-print-btn::after {
+    content: "";
+    width: 21px;
+    height: 21px;
+    background-color: var(--cs-5);
+    mask-image: url('../../images/icons/print.svg');
+    mask-size: 21px;
+}
+
+.cart-share-btn::after {
+    content: "";
+    width: 21px;
+    height: 21px;
+    background-color: var(--cs-5);
+    mask-image: url('../../images/icons/share.svg');
+    mask-size: 21px;
+}
+
+.cart-clear-btn::after {
+    content: "";
+    width: 21px;
+    height: 21px;
+    background-color: var(--cs-5);
+    mask-image: url('../../images/icons/delete.svg');
+    mask-size: 21px;
+}
+
+// Vadim_Dyl_381073705: T-18 — итоги корзины на mobile (НДС, вес, красная скидка)
+// Классы есть и в шаблоне темы (cart-full-mobile__row), и в платформенном (cart-full-mobile-summary-row).
+.cart-full-mobile__row--discount,
+.cart-full-mobile-summary-row--discount {
+    .cart-full-mobile__summary-name,
+    .cart-full-mobile__summary-price,
+    .cart-full-mobile-summary-name,
+    .cart-full-mobile-summary-price {
+        color: var(--adv-cart-discount-color);
+        font-weight: 600;
+    }
+}
+
+.cart-full-mobile__row--small,
+.cart-full-mobile-summary-row--small {
+    margin-top: 4px;
+
+    .cart-full-mobile__summary-name,
+    .cart-full-mobile-summary-name {
+        font-size: var(--adv-text-4);
+        color: var(--cs-3);
+        font-weight: 400;
+    }
+
+    .cart-full-mobile__summary-price,
+    .cart-full-mobile-summary-price {
+        font-size: var(--adv-text-4);
+        color: var(--cs-3);
+        font-weight: 400;
+    }
+}
+
+// Vadim_Dyl_381073705: T-18 — бейдж скидки в строке цены на mobile
+.cart-full-mobile-price__discount {
+    display: inline-block;
+    margin-right: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: var(--adv-cart-discount-color);
+    color: #fff;
+    font-size: var(--adv-text-4);
+    font-weight: 700;
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+// Vadim_Dyl_381073705: T-18 — блок из админки (cart_upsell) под итогами на mobile
+.cart-page__upsell--mobile {
+    margin: 16px;
+    padding: 15px;
+    border-radius: var(--adv-rounded-4);
+    overflow: hidden;
+}
+
+// Vadim_Dyl_381073705: T-18 — кнопка «Оформить» выше для удобства клика
+.cart-full-mobile-buttons .cart-full-mobile-btn {
+    min-height: 56px;
+    line-height: 56px;
+    font-size: var(--adv-text-1);
+}
+
 
 //.cart-clear-btn {
 //    &::after {

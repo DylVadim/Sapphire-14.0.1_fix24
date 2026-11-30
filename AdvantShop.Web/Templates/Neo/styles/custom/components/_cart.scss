@@ -1,0 +1,142 @@
+// Vadim_Dyl_381073705: T-18 — корзина (desktop): бейдж скидки у фото, артикул,
+// расчётный блок (красная скидка, НДС, вес). Цвета — только токены, схема не меняется.
+
+// Бейдж скидки поверх фото товара.
+.cart-full-product__photo {
+    position: relative;
+}
+
+.cart-full-product__discount {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: auto;
+    z-index: 1;
+
+    max-width: calc(100% - 4px);
+    padding: 1px 5px;
+    border-radius: 4px;
+
+    background-color: var(--adv-cart-discount-color);
+    color: #fff;
+
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+// Артикул: подпись тёмным, номер — акцентным (как в плитке товара, T-17).
+// Селектор усилен: в теме есть .cart-page .cart-full-product__sku-value { color: --cs-3 }.
+.cart-page .cart-full-product__sku .cart-full-product__sku-name,
+.checkout-page .cart-full-product__sku .cart-full-product__sku-name {
+    color: var(--cs-3);
+    font-weight: 600;
+}
+
+.cart-page .cart-full-product__sku .cart-full-product__sku-value,
+.checkout-page .cart-full-product__sku .cart-full-product__sku-value {
+    color: var(--cs-6);
+    font-weight: 600;
+}
+
+// Скидка в расчётном блоке — красная.
+.cart-full-summary__row--discount {
+    .cart-full-summary__price-item-name,
+    .cart-full-summary__price-item-value {
+        color: var(--adv-cart-discount-color);
+        font-weight: 600;
+    }
+}
+
+// НДС и вес — мелким серым, как в 12.0.5.
+.cart-full-summary__row--small {
+    margin-top: 4px;
+
+    .cart-full-summary__price-item-name {
+        font-size: var(--adv-text-4);
+        color: var(--cs-3);
+        font-weight: 400;
+    }
+
+    .cart-full-summary__price-item-value {
+        font-size: var(--adv-text-4);
+        color: var(--cs-3);
+        font-weight: 400;
+    }
+}
+
+// Контейнер для блока из админки (ключ cart_upsell) под расчётным блоком.
+.cart-page__upsell {
+    margin-top: 16px;
+    padding: 15px;
+    border: 1px solid var(--cs-6);
+    border-radius: var(--adv-rounded-4);
+    overflow: hidden;
+}
+
+// Заголовок блока рекомендаций (по умолчанию, внутри контейнера).
+.cart-page__upsell-title {
+    margin-bottom: 12px;
+    font-size: var(--adv-text-2);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--cs-1);
+}
+
+// Карточки корзины: белый фон и тонкая сероватая обводка (цвета — из схемы).
+.cart-page .cart-full-items__product.cart-full-product {
+    border: 1px solid var(--cs-2);
+}
+
+// Итоговый блок «Ваша корзина» — тоже только тонкая обводка.
+.cart-page .cart-page__products-summary {
+    border: 1px solid var(--cs-2);
+}
+
+// Строка товара в корзине: фото, название, цена, количество и сумма — по центру по вертикали.
+// Сетка колонок задана в `Templates/Neo/scripts/_partials/cart/styles/cart-full-product.scss`
+// (там `!important`): товар — остаток, стоимость — по содержимому, количество — 165 px.
+.cart-page .cart-full-items .cart-full-product {
+    align-items: center;
+    column-gap: 20px;
+
+    .cart-full-product__info {
+        align-items: center;
+    }
+
+    .cart-full-product__price,
+    .cart-full-product__amount {
+        align-self: center;
+    }
+
+    .cart-full-product__cost,
+    .cart-full-product__price-with-discount {
+        white-space: nowrap;
+    }
+}
+
+// Заголовки колонок корзины (desktop, не в checkout).
+.cart-page .cart-full-items--head {
+    margin-bottom: 8px;
+}
+
+.cart-page .cart-full-items--head .cart-full-product--head {
+    column-gap: 20px;
+    align-items: end;
+
+    padding: 0 20px;
+    background: transparent;
+    box-shadow: none;
+}
+
+.cart-page .cart-full-product__head-cell {
+    font-size: var(--adv-text-4);
+    line-height: 1.2;
+    color: var(--cs-3);
+}
+
+// Заголовок «Количество» выровнен по левому краю спинбокса (колонка 165, спинбокс 136 → отступ 14).
+.cart-page .cart-full-product__head-cell--amount {
+    padding-left: 14px;
+}

@@ -1,5 +1,13 @@
-﻿<div data-ng-switch="cartFullItems.cartData.CartProducts.length > 0">
+<div data-ng-switch="cartFullItems.cartData.CartProducts.length > 0">
     <div data-ng-switch-when="true" class="cart-full-items-wrap">
+        <!-- Vadim_Dyl_381073705: T-18 — заголовки колонок под текущую 3-колоночную форму (не в checkout) -->
+        <div class="cart-full-items cart-full-items--head" data-ng-if="cartFullItems.isCheckout != true && cartFullItems.isCheckout != 'true'">
+            <div class="cart-full-product cart-full-product--head">
+                <span class="cart-full-product__head-cell">Товар</span>
+                <span class="cart-full-product__head-cell cart-full-product__head-cell--cost">Стоимость</span>
+                <span class="cart-full-product__head-cell cart-full-product__head-cell--amount">Количество</span>
+            </div>
+        </div>
         <div class="cart-full-items">
             <div
                 class="cart-full-items__product cart-full-product cs-bg-7"
@@ -22,6 +30,11 @@
                             data-offer-id="item.OfferId">
                             <img data-ng-src="{{item.PhotoSmallPath}}" loading="lazy" alt="{{item.PhotoAlt}}" />
                         </a>
+                        <!-- Vadim_Dyl_381073705: бейдж скидки у фото (T-18) -->
+                        <span
+                            class="cart-full-product__discount"
+                            data-ng-if="item.Discount.HasValue && !item.IsGift"
+                            data-ng-bind="item.Discount.Type === 0 ? '-' + (item.Discount.Percent | number:0) + '%' : '-' + item.DiscountText"></span>
                     </figure>
 
                     <div class="cart-full-product__attributes" data-ng-switch="cartFullItems.linkAsQuickview">

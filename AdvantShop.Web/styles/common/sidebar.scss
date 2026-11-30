@@ -166,7 +166,7 @@ body.sidebar_open {
     z-index: 2;
     padding: 26px 33px 23px 30px;
     color: #000;
-    background-color: #f9f9f9;
+    background-color: var(--cs-11, #fff);
     border-top: 1px solid #efeff4;
     text-align: right;
 }

@@ -39,11 +39,12 @@
                                 <div class="cart-full-mobile-price cart-full-mobile-item-price" ng-switch="item.Discount.HasValue && !item.IsGift">
                                     <div ng-switch-when="true">
                                         <div class="price-old cs-t-3"><span class="price-number" data-ng-bind="item.Price"></span></div>
+                                        <!-- Vadim_Dyl_381073705: бейдж скидки у фото/цены (T-18) -->
+                                        <span
+                                            class="cart-full-mobile-price__discount"
+                                            data-ng-bind="item.Discount.Type === 0 ? '-' + (item.Discount.Percent | number:0) + '%' : '-' + item.DiscountText"></span>
                                         <div class="cart-full-mobile-price__current inline" data-ng-bind="item.PriceWithDiscount"></div>
                                         <span data-ng-if="cartMFull.cartData.IsShowUnits && item.Unit" data-ng-bind="'/' + item.Unit"></span>
-                                        <div class="price-discount">
-                                            {{::'Js.Cart.Discount' | translate }}: <span data-ng-bind="item.DiscountText"></span>
-                                        </div>
                                     </div>
                                     <div ng-switch-when="false">
                                         <div class="cart-full-mobile-price__current inline" data-ng-bind="item.PriceWithDiscount"></div>
@@ -132,11 +133,11 @@
                             </div>
                         </div>
                     </div>
-                    <div class="cart-amount-error-wrap" data-ng-if="item.Avalible !== ''"><div class="cart-amount-error" data-ng-bind="item.Avalible"></div></div>
+                    <div class="cart-amount-error-wrap" data-ng-if="item.Avalible !== ''">
+                        <div class="cart-amount-error" data-ng-bind="item.Avalible"></div>
+                    </div>
                     <div class="cart-amount-error-wrap" data-ng-if="item.Avalible == '' && item.AvailableAmount == 0">
-                        <div class="cart-amount-error">
-                            {{ ::'Js.Cart.PreOrder' | translate }}
-                        </div>
+                        <div class="cart-amount-error">{{ ::'Js.Cart.PreOrder' | translate }}</div>
                     </div>
                     <div class="cart-full-mobile__row" data-ng-if="cartMFull.showOnlyItems !== true">
                         <span class="cart-full-mobile__col cart-full-mobile__col--left">
@@ -172,16 +173,28 @@
         </label>
             </div>-->
 
-            <div class="panel cs-br-1 cart-full-mobile-result" data-ng-if="cartMFull.showOnlyItems !== true">
+            <div
+                class="panel cs-br-1 cart-full-mobile-result"
+                data-ng-if="cartMFull.showOnlyItems !== true && (cartMFull.cartData.BonusPlus != null || cartMFull.cartData.DiscountPrice != null || cartMFull.cartData.DiscountOnTotalPrice != null || cartMFull.cartData.Certificate != null || cartMFull.cartData.Coupon != null)">
                 <div
                     data-ng-if="cartMFull.cartData.TotalProductPrice != null"
                     data-ng-show="cartMFull.cartData.TotalPrice != cartMFull.cartData.TotalProductPrice">
                     <span class="cart-full-mobile-summary-name"> {{ ::'Js.Cart.Sum' | translate }}: </span>
                     <span class="cart-full-mobile-summary-price" data-ng-bind="cartMFull.cartData.TotalProductPrice"></span>
                 </div>
-                <div data-ng-if="cartMFull.cartData.DiscountPrice != null" data-ng-show="cartMFull.cartData.DiscountPrice != null">
+                <div
+                    data-ng-if="cartMFull.cartData.DiscountPrice != null"
+                    data-ng-show="cartMFull.cartData.DiscountPrice != null"
+                    class="cart-full-mobile-summary-row cart-full-mobile-summary-row--discount">
                     <span class="cart-full-mobile-summary-name"> {{ ::'Js.Cart.Discount' | translate }}: </span>
                     <span class="cart-full-mobile-summary-price" data-ng-bind="cartMFull.cartData.DiscountPrice"></span>
+                </div>
+                <!-- Vadim_Dyl_381073705: скидка от суммы заказа (T-18) -->
+                <div
+                    data-ng-if="cartMFull.cartData.DiscountOnTotalPrice != null"
+                    class="cart-full-mobile-summary-row cart-full-mobile-summary-row--discount">
+                    <span class="cart-full-mobile-summary-name"> Скидка от суммы заказа: </span>
+                    <span class="cart-full-mobile-summary-price" data-ng-bind="cartMFull.cartData.DiscountOnTotalPriceAmount"></span>
                 </div>
                 <div data-ng-if="cartMFull.cartData.Certificate != null">
                     <span class="cart-full-mobile-summary-name"> {{ ::'Js.Cart.Certificate' | translate }}: </span>
@@ -214,6 +227,15 @@
                 <div>
                     <span class="cart-full-mobile-result-name"> {{ ::'Js.Cart.Total' | translate }}: </span>
                     <span class="cart-full-mobile-result-price" data-ng-bind="cartMFull.cartData.TotalPrice"></span>
+                </div>
+                <!-- Vadim_Dyl_381073705: НДС и вес заказа в расчётном блоке (T-18) -->
+                <div class="cart-full-mobile-summary-row cart-full-mobile-summary-row--small" data-ng-if="cartMFull.cartData.TaxesNames != ''">
+                    <span class="cart-full-mobile-summary-name">в т.ч. <span data-ng-bind="cartMFull.cartData.TaxesNames"></span>:</span>
+                    <span class="cart-full-mobile-summary-price" data-ng-bind="cartMFull.cartData.TaxesPrice"></span>
+                </div>
+                <div class="cart-full-mobile-summary-row cart-full-mobile-summary-row--small">
+                    <span class="cart-full-mobile-summary-name">Вес заказа:</span>
+                    <span class="cart-full-mobile-summary-price" data-ng-bind="cartMFull.cartData.TotalWeight"></span>
                 </div>
             </div>
 

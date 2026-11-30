@@ -1,4 +1,4 @@
-﻿@use "../../../../../../styles/variables";
+@use "../../../../../../styles/variables";
 
 .products-view-item:hover {
     box-shadow: none;
@@ -169,7 +169,7 @@
 }
 .products-view-sort {
     .products-view-sort-select--fill {
-        background-color: #f9f9f9;
+        background-color: #fff;
         .choices[data-type*=select-one] .choices__input {
             background-color:inherit;
         }
