@@ -28,12 +28,12 @@
                         <div class="cart-full-mobile__info">
                             <div class="cart-full-mobile__price">
                                 <div class="cart-full-mobile__price-row">
-                                    <!-- Vadim_Dyl_381073705: бейдж скидки слева от цены, в одну строку (T-18) -->
+                                    <div class="cart-full-product__cost" data-ng-bind="item.Cost"></div>
+                                    <!-- Vadim_Dyl_381073705: бейдж скидки справа от цены, в одну строку (T-18) -->
                                     <span
                                         class="cart-full-mobile-price__discount"
                                         data-ng-if="item.Discount.HasValue && !item.IsGift"
                                         data-ng-bind="item.Discount.Type === 0 ? '-' + (item.Discount.Percent | number:0) + '%' : '-' + item.DiscountText"></span>
-                                    <div class="cart-full-product__cost" data-ng-bind="item.Cost"></div>
                                 </div>
                                 <!-- старая цена — под текущей, мельче -->
                                 <div class="cart-full-product__price">
@@ -58,10 +58,6 @@
                                     data-offer-id="item.OfferId"
                                     data-ng-bind="item.Name">
                                 </a>
-                                <div class="cart-full-product__sku">
-                                    <span class="cart-full-product__sku-name" data-ng-bind="('Js.Cart.Sku' | translate) + ': '"></span>
-                                    <span class="cart-full-product__sku-value" data-ng-bind="item.Sku"></span>
-                                </div>
                                 <ul class="cart-full-product__properties" data-ng-if="item.ColorName || item.SizeName || item.SelectedOptions.length > 0">
                                     <li class="cart-full-product__properties-item" data-ng-if="item.ColorName">
                                         <div class="cart-full-product__properties-name" data-ng-bind="(cartMFull.cartData.ColorHeader + ':')"></div>
@@ -101,6 +97,31 @@
                         </div>
                     </div>
                     <div class="cart-full-mobile__bottom">
+                        <!-- Vadim_Dyl_381073705: T-18 — корзина → сердечко → количество, справа артикул -->
+                        <div class="cart-full-product__btns">
+                            <a
+                                href="javascript:void(0)"
+                                role="link"
+                                data-ng-if="!item.IsGift"
+                                data-ng-click="cartMFull.remove(item.ShoppingCartItemId)"
+                                class="cart-full-product__remove-btn btn cart-full-remove-item-btn icon-cancel-circled-before link-text-decoration-none cs-l-3"
+                                title="{{ ::'Js.Cart.Delete' | translate }}"></a>
+                            <label
+                                data-ng-if="cartMFull.cartData.IsWishListVisibility"
+                                class="cart-full-product__wishlist-control wishlist-control btn ng-cloak cart-full-wishlist"
+                                data-wishlist-control="item.OfferId"
+                                data-ng-init="wishlistControl.isAdded = item.InWishlist"
+                                data-ng-class="{'wishlist-state-add ': wishlistControl.isAdded, 'wishlist-state-not-add': !wishlistControl.isAdded}">
+                                <input
+                                    type="checkbox"
+                                    class="custom-input-native wishlist-checkbox"
+                                    data-ng-model="wishlistControl.isAdded"
+                                    data-ng-change="wishlistControl.change(item.OfferId, wishlistControl.isAdded)" />
+                                <span
+                                    class="icon-heart-after wishlist-control__icon"
+                                    data-ng-class="{'cs-t-6': wishlistControl.isAdded, 'cs-l-3': !wishlistControl.isAdded}"></span>
+                            </label>
+                        </div>
                         <div class="cart-full-product__amount">
                             <div
                                 class="cart-full-product__amount-control cart-full-amount-control spinbox--mobile"
@@ -121,29 +142,9 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="cart-full-product__btns">
-                            <label
-                                data-ng-if="cartMFull.cartData.IsWishListVisibility"
-                                class="cart-full-product__wishlist-control wishlist-control btn ng-cloak cart-full-wishlist"
-                                data-wishlist-control="item.OfferId"
-                                data-ng-init="wishlistControl.isAdded = item.InWishlist"
-                                data-ng-class="{'wishlist-state-add ': wishlistControl.isAdded, 'wishlist-state-not-add': !wishlistControl.isAdded}">
-                                <input
-                                    type="checkbox"
-                                    class="custom-input-native wishlist-checkbox"
-                                    data-ng-model="wishlistControl.isAdded"
-                                    data-ng-change="wishlistControl.change(item.OfferId, wishlistControl.isAdded)" />
-                                <span
-                                    class="icon-heart-after wishlist-control__icon"
-                                    data-ng-class="{'cs-t-6': wishlistControl.isAdded, 'cs-l-3': !wishlistControl.isAdded}"></span>
-                            </label>
-                            <a
-                                href="javascript:void(0)"
-                                role="link"
-                                data-ng-if="!item.IsGift"
-                                data-ng-click="cartMFull.remove(item.ShoppingCartItemId)"
-                                class="cart-full-product__remove-btn btn cart-full-remove-item-btn icon-cancel-circled-before link-text-decoration-none cs-l-3"
-                                title="{{ ::'Js.Cart.Delete' | translate }}"></a>
+                        <div class="cart-full-mobile__sku cart-full-product__sku">
+                            <span class="cart-full-product__sku-name" data-ng-bind="('Js.Cart.Sku' | translate) + ': '"></span>
+                            <span class="cart-full-product__sku-value" data-ng-bind="item.Sku"></span>
                         </div>
                     </div>
                 </div>

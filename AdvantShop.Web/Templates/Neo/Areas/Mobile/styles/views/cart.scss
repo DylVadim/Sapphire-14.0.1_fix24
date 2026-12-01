@@ -75,12 +75,13 @@
             font-size: var(--adv-text-5);
         }
 
-        // Низ: количество слева, сердечко и удалить справа — всё по центру по вертикали.
+        // Низ: корзина, сердечко, количество — слева, артикул — справа.
         .cart-full-mobile__bottom {
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 8px;
             margin-top: 12px;
         }
 
@@ -92,13 +93,21 @@
         }
 
         .cart-full-amount-control {
+            width: 116px !important;
             margin-bottom: 0 !important;
         }
 
         .cart-full-product__btns {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 4px;
+        }
+
+        .cart-full-mobile__sku {
+            margin-left: auto;
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: nowrap;
         }
     }
 
