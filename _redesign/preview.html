@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Sapphire 14.0.1 — скриншоты для редизайна</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 28px 60px; font: 14px/1.5 Inter, system-ui, sans-serif; color: #1b1b1f; background: #f3f4f6; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: #6b7280; margin-bottom: 24px; }
+  h2 { font-size: 17px; margin: 32px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.05); overflow: hidden; display: flex; flex-direction: column; }
+  .card .head { padding: 12px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eceff3; }
+  .card .head b { font-size: 14px; }
+  .card .head span { margin-left: auto; font-size: 12px; color: #6b7280; }
+  .card .shot { background: #eef0f3; max-height: 520px; overflow: hidden; position: relative; }
+  .card .shot img { display: block; width: 100%; height: auto; }
+  .card .shot::after { content: ""; position: absolute; inset: auto 0 0 0; height: 80px; background: linear-gradient(transparent, rgba(238,240,243,.95)); }
+  .card .foot { padding: 10px 14px; display: flex; gap: 14px; font-size: 12px; }
+  .card a { color: #0d99ff; text-decoration: none; }
+  .card a:hover { text-decoration: underline; }
+  .mob .shot { max-height: 620px; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #eef2ff; color: #4354a8; }
+  .note { margin-top: 28px; padding: 14px 16px; border-radius: 10px; background: #fff; color: #374151; font-size: 13px; }
+  code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+  <h1>Скриншоты для редизайна</h1>
+  <div class="sub">Стенд localhost:8848 · шаблон Neo 14.0.1 · полная страница, DPR 2</div>
+
+  <h2>Desktop — 1440</h2>
+  <div class="grid" id="desktop"></div>
+
+  <h2>Mobile — 390</h2>
+  <div class="grid mob" id="mobile"></div>
+
+  <div class="note">
+    Импорт в Figma: плагин <code>_redesign/figma-plugin</code> (Plugins → Development → Import plugin from manifest).
+    JSON-деревья — в <code>_redesign/out/trees</code>. Подробности — в <code>_redesign/README.md</code>.
+  </div>
+
+<script>
+  const items = [
+    { dev: 'desktop', key: 'product',  label: 'Карточка товара', size: '1440 × 1812' },
+    { dev: 'desktop', key: 'cart',     label: 'Корзина',         size: '1440 × 1072' },
+    { dev: 'desktop', key: 'checkout', label: 'Оформление заказа', size: '1440 × 3123' },
+    { dev: 'mobile',  key: 'product',  label: 'Карточка товара', size: '390 × 3157' },
+    { dev: 'mobile',  key: 'cart',     label: 'Корзина',         size: '390 × 1374' },
+    { dev: 'mobile',  key: 'checkout', label: 'Оформление заказа', size: '390 × 3605' },
+  ];
+
+  function render(list, host) {
+    host.innerHTML = list.map(i => {
+      const base = `${i.key}--${i.dev}`;
+      return `<div class="card">
+        <div class="head"><b>${i.label}</b><span class="tag">${i.dev}</span><span>${i.size}</span></div>
+        <div class="shot"><a href="out/shots/${base}.png" target="_blank"><img src="out/shots/${base}.png" alt="${i.label}" loading="lazy"></a></div>
+        <div class="foot">
+          <a href="out/shots/${base}.png" target="_blank">PNG</a>
+          <a href="out/trees/${base}.json" target="_blank">JSON для Figma</a>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  render(items.filter(i => i.dev === 'desktop'), document.getElementById('desktop'));
+  render(items.filter(i => i.dev === 'mobile'), document.getElementById('mobile'));
+</script>
+</body>
+</html>
