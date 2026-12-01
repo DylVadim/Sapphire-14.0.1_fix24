@@ -74,6 +74,29 @@ const ALWAYS_LAYOUT_SELECTOR_PREFIXES = [
 // Vadim_Dyl_381073705
 const getFunctionSource = (fn: { toString(): string }): string => fn.toString().replace(/__name\([^)]*\);?/gu, '');
 
+// Vadim_Dyl_381073705 (T-20): внешние скрипты (Яндекс.Метрика, Adfox, rees46,
+// share2, чаты) на стенде часто не отвечают, и page.goto(load)/networkidle
+// висит до таймаута. Критическому CSS внешние ресурсы не нужны — блокируем
+// всё, что не с hostname стенда.
+const isExternalUrl = (raw: string, base: URL): boolean => {
+    try {
+        const url = new URL(raw);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+        return url.hostname !== base.hostname;
+    } catch {
+        return false;
+    }
+};
+
+export async function blockExternalRequests(context: BrowserContext, baseURL: URL): Promise<void> {
+    await context.route('**/*', (route) => {
+        if (isExternalUrl(route.request().url(), baseURL)) {
+            return route.abort();
+        }
+        return route.continue();
+    });
+}
+
 interface PreparedPageData {
     url: string[];
     context?: BrowserContext;
@@ -381,10 +404,12 @@ class Cratocss {
 
         const context = await browser.newContext(contextOptions);
         context.setDefaultTimeout(this.timeout);
+        await blockExternalRequests(context, this.baseURL);
 
         const dataUrlsWithContext = await this.preparePages(data, async () => {
             const contextCustom = await browser.newContext(contextOptions);
             contextCustom.setDefaultTimeout(this.timeout);
+            await blockExternalRequests(contextCustom, this.baseURL);
             return contextCustom;
         });
 
@@ -688,11 +713,13 @@ class Cratocss {
                 try {
                     // Vadim_Dyl_381073705: одна медленная/битая страница не должна
                     // валить сборку критического CSS для остальных ключей.
+                    // Внешние запросы уже заблокированы, поэтому load ждёт только
+                    // локальные ресурсы; ограничиваем его 15 секундами.
                     // eslint-disable-next-line no-await-in-loop
-                    await page.goto(urlListItem);
+                    await page.goto(urlListItem, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
                     // eslint-disable-next-line no-await-in-loop
-                    await page.waitForLoadState();
+                    await page.waitForLoadState('load', { timeout: 15000 }).catch(() => undefined);
 
                     // Vadim_Dyl_381073705: даём Angular инициализировать карусели,
                     // popover/города и cookies — их правила позиционирования тоже

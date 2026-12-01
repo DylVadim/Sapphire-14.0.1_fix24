@@ -1,5 +1,5 @@
 import process from 'node:process';
-import { Cratocss } from './cratocss';
+import { Cratocss, blockExternalRequests } from './cratocss';
 import fs from 'fs';
 import path from 'path';
 import yargs from 'yargs';
@@ -143,17 +143,19 @@ async function runInBrowser<TResult>(func: RunInBrowserCallbackFunction<TResult>
 async function getAuthorizeCookie(browserContext: BrowserContext): Promise<Cookie[]> {
     const page = await browserContext.newPage();
     browserContext.setDefaultTimeout(90000);
+    // Внешние скрипты админки (метрика, чаты) не должны держать логин.
+    await blockExternalRequests(browserContext, new URL(__baseUrl));
 
     const urlObj = new URL(`${__baseUrl}adminv2/login`);
 
-    await page.goto(urlObj.toString());
+    await page.goto(urlObj.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
 
     // Vadim_Dyl_381073705: логин/пароль можно переопределить через env,
     // чтобы не зависеть от демо-учётки admin/123123 на конкретном стенде.
     await page.getByPlaceholder('Логин').fill(process.env.CRITICAL_CSS_LOGIN || 'admin');
     await page.getByPlaceholder('Пароль').fill(process.env.CRITICAL_CSS_PASSWORD || '123123');
     await page.getByRole('button').click();
-    await page.waitForLoadState('networkidle').catch(() => undefined);
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => undefined);
 
     if ((await page.locator('#txtLogin').count()) > 0) {
         throw new Error(`не удалось войти как "${process.env.CRITICAL_CSS_LOGIN || 'admin'}": форма логина всё ещё на странице`);
@@ -363,10 +365,11 @@ export async function installTemplate(templateId: string, cookies: Cookie[]): Pr
 
     const context = await browser.newContext();
     context.setDefaultTimeout(90000);
+    await blockExternalRequests(context, new URL(__baseUrl));
 
     await context.addCookies(cookies);
     const page = await context.newPage();
-    await page.goto(urlObj.toString());
+    await page.goto(urlObj.toString(), { waitUntil: 'domcontentloaded', timeout: 60000 });
 
     await browser.close();
 }
@@ -376,10 +379,11 @@ export async function assertIsInstallTemplate(templateId: string): Promise<void>
 
     const context = await browser.newContext();
     context.setDefaultTimeout(90000);
+    await blockExternalRequests(context, new URL(__baseUrl));
 
     const page = await context.newPage();
 
-    const response = await page.goto(__baseUrl);
+    const response = await page.goto(__baseUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
     try {
         if (response == null) {
