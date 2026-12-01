@@ -1,6 +1,4 @@
-(function (ng) {
-    
-
+(function () {
     const CartCountCtrl = function ($filter, cartService) {
         const ctrl = this;
 
@@ -24,7 +22,8 @@
                         result = ctrl.cartData.TotalPrice;
                         break;
                     default:
-                        result = $filter('number')(ctrl.cartData.TotalItems);
+                        // Vadim_Dyl_394482551: в бейдже не показываем больше 99+.
+                        result = ctrl.cartData.TotalItems > 100 ? '99+' : $filter('number')(ctrl.cartData.TotalItems);
                 }
             }
             return result;
@@ -34,4 +33,4 @@
     angular.module('cart').controller('CartCountCtrl', CartCountCtrl);
 
     CartCountCtrl.$inject = ['$filter', 'cartService'];
-})(angular);
+})();

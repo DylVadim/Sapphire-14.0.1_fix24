@@ -177,6 +177,7 @@ var menuTopDisplaySubItems = TemplateSettingsProvider.GetSettingValue("MenuTopDi
                         </svg>
                         <span
                             class="site-head-button__badge cs-bg-6 cs-t-4 @(ShoppingCartService.CurrentCompare.Count == 0 ? "ng-cloak" : "")"
+                            style="height:25px;min-width:25px;font-size:12px"
                             data-compare-count data-ng-show="compareCount.countObj.count > 0"
                             data-start-count="@ShoppingCartService.CurrentCompare.Count"
                             data-ng-bind="compareCount.countObj.count">@ShoppingCartService.CurrentCompare.Count</span>
@@ -204,9 +205,10 @@ var menuTopDisplaySubItems = TemplateSettingsProvider.GetSettingValue("MenuTopDi
                         </svg>
                         <span
                             class="site-head-button__badge cs-bg-6 cs-t-4 @(ShoppingCartService.CurrentWishlist.Count == 0 ? "ng-cloak" : "")"
+                            style="height:25px;min-width:25px;font-size:12px"
                             data-wishlist-count data-ng-show="wishlistCount.countObj.count > 0"
                             data-start-count="@ShoppingCartService.CurrentWishlist.Count"
-                            data-ng-bind="wishlistCount.countObj.count">@topPanelModel.WishCount</span>
+                            data-ng-bind="wishlistCount.countObj.count > 100 ? '99+' : wishlistCount.countObj.count">@(Convert.ToInt32(topPanelModel.WishCount) > 100 ? "99+" : topPanelModel.WishCount)</span>
                     </span>
                 @if (showTextIconsInHeader)
                 {

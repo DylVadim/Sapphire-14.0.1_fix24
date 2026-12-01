@@ -147,6 +147,13 @@ namespace AdvantShop.Handlers.ProductDetails
                     model.Availble = LocalizationService.GetResource("Product.AvailablePreorder");
                 }
 
+                // Vadim_Dyl_394482551: состояния карточки товара для шаблона.
+                // IsAvailable выше может быть подменён на «под заказ», поэтому
+                // реальное наличие и режимы храним отдельно.
+                model.IsReallyAvailable = isAvailable;
+                model.IsPreOrderOnly = _product.AllowPreOrder && (finalPrice <= 0 || amount <= 0);
+                model.IsPriceOnRequest = offer != null && offer.RoundedPrice <= 0 && isAvailable && !model.IsPreOrderOnly;
+
                 var currencyIso3 = CurrencyService.CurrentCurrency.Iso3;
                 model.MicrodataOffers = new List<MicrodataOffer>();
                 float? highPrice = null;

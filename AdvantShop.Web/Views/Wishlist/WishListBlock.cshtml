@@ -11,9 +11,11 @@
     }
 
     <div  data-wishlist-control="@Model.NgOfferId" class="wishlist-control-wrap" @Html.Raw(popoverTrigger)>
+        @* Vadim_Dyl_394482551: без ng-cloak — сердечко видно сразу,
+           не ждём инициализации Angular. *@
         @if (SettingsDesign.IsMobileTemplate)
         {
-            <label class="wishlist-control ng-cloak @(Model.CssClass.IsNotEmpty() ? Model.CssClass : string.Empty)"
+            <label class="wishlist-control @(Model.CssClass.IsNotEmpty() ? Model.CssClass : string.Empty)"
                    data-ng-class="{'wishlist-state-add': wishlistControl.isAdded, 'wishlist-state-not-add': !wishlistControl.isAdded}"
                    @Html.Raw(popover)>
                 <input type="checkbox"
@@ -36,7 +38,7 @@
         else
         {
             <label
-                class="wishlist-control ng-cloak @(Model.CssClass.IsNotEmpty() ? Model.CssClass : string.Empty)"
+                class="wishlist-control @(Model.CssClass.IsNotEmpty() ? Model.CssClass : string.Empty)"
                 data-ng-class="{'wishlist-state-add cs-l-1': wishlistControl.isAdded, 'wishlist-state-not-add cs-l-2': !wishlistControl.isAdded}"
                 @Html.Raw(popover)>
                 <input type="checkbox"

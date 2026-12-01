@@ -10,6 +10,12 @@
     var isCart = (string)Request.RequestContext.RouteData.Values["controller"] == "Cart";
     var isAccountPage = (string)Request.RequestContext.RouteData.Values["controller"] == "User" || (string)Request.RequestContext.RouteData.Values["controller"] == "MyAccount";
     var isRegistred = CustomerContext.CurrentCustomer.RegistredUser;
+
+    // Vadim_Dyl_394482551: в бейджах не показываем больше 99+.
+    var cartCount = ShoppingCartService.CurrentShoppingCart.TotalItems;
+    var cartCountText = cartCount > 100 ? "99+" : cartCount.ToString();
+    var wishlistCount = ShoppingCartService.CurrentWishlist.Count;
+    var wishlistCountText = wishlistCount > 100 ? "99+" : wishlistCount.ToString();
 }
 
 <div class="bottom-panel bottom-panel--theme-default">
@@ -75,7 +81,7 @@
                     <path d="M4.5 9H20.5L19.6654 18.1811C19.5717 19.2112 18.708 20 17.6736 20H7.32643C6.29202 20 5.42829 19.2112 5.33464 18.1811L4.5 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
                     <path d="M8.5 11V8C8.5 5.79086 10.2909 4 12.5 4C14.7091 4 16.5 5.79086 16.5 8V11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
-                <span class="mobile-header__cart-count cs-bg-6 cs-t-4 ng-cloak" data-ng-show="cartCount.cartData.TotalItems > 0" data-cart-count data-ng-bind-html="cartCount.getValue()">@ShoppingCartService.CurrentShoppingCart.TotalItems</span>
+                <span class="mobile-header__cart-count cs-bg-6 cs-t-4 ng-cloak" style="top:-4px;right:0;min-width:20px;min-height:20px;font-size:10px" data-ng-show="cartCount.cartData.TotalItems > 0" data-cart-count data-ng-bind-html="cartCount.getValue()">@cartCountText</span>
             </div>
             <div class="bottom-panel__menu-descr">@T("Common.BottomPanel.Cart")</div>
         </a>
@@ -86,7 +92,7 @@
                     <svg width="21" height="18" viewBox="0 0 21 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M17.5714 10.1422L11.9146 15.7991C11.1335 16.5801 9.86721 16.5801 9.08616 15.7991L3.42931 10.1422C1.47669 8.1896 1.47669 5.02378 3.42931 3.07116C5.38193 1.11853 8.54776 1.11853 10.5004 3.07116C12.453 1.11853 15.6188 1.11853 17.5714 3.07116C19.5241 5.02378 19.5241 8.1896 17.5714 10.1422Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <span class="mobile-header__wishlist-count cs-bg-6 cs-t-4 ng-cloak" data-ng-show="wishlistCount.countObj.count > 0" data-wishlist-count data-start-count="@ShoppingCartService.CurrentWishlist.Count" data-ng-bind="wishlistCount.countObj.count">@ShoppingCartService.CurrentWishlist.Count</span>
+                    <span class="mobile-header__wishlist-count cs-bg-6 cs-t-4 ng-cloak" style="top:-4px;right:0;min-width:20px;min-height:20px;font-size:10px" data-ng-show="wishlistCount.countObj.count > 0" data-wishlist-count data-start-count="@ShoppingCartService.CurrentWishlist.Count" data-ng-bind="wishlistCount.countObj.count > 100 ? '99+' : wishlistCount.countObj.count">@wishlistCountText</span>
                 </div>
                 <div class="bottom-panel__menu-descr">@T("Common.BottomPanel.WishList")</div>
             </a>

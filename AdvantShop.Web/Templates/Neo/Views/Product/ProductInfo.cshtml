@@ -224,16 +224,21 @@
 
 @if (offer != null)
 {
-    <div class="details-row details-amount" data-ng-if="(product.offerSelected.IsAvailable === true && product.offerSelected.AmountBuy != null) || @(Model.AllowBuyOutOfStockProducts.ToLowerString()) && product.data.AllowPreOrder">
-        <div class="m-b-sm" data-ng-init="product.offerSelected.IsAvailable = @(Model.IsAvailable ? "true" : "false");">
-            <span data-ng-if="(product.offerSelected.IsAvailable && @Model.ShowAvaliableLabelInProduct.ToLowerString())
-                             || (!product.offerSelected.IsAvailable && @Model.ShowNotAvaliableLabelInProduct.ToLowerString())"
-                  class="availability cs-t-1 @(Model.IsAvailable ? "available" : "not-available")"
-                  @Html.Raw(SettingsCatalog.ShowAvaliableLableInProduct && SettingsCatalog.ShowAvailableInWarehouseInProduct ? "show-stocks" : "")
-                  data-ng-class="{'available': product.offerSelected.IsAvailable === true, 'not-available' : product.offerSelected.IsAvailable === false}">
+    <div class="details-row details-amount">
+        <div class="m-b-sm">
+            @* Vadim_Dyl_394482551: цвет и текст статуса зависят от реального наличия:
+               зелёный — есть, красный — нет/под заказ, «под заказ» не считается наличием. *@
+            <span data-ng-if="product.offerSelected.IsPreOrderOnly
+                              || (product.offerSelected.IsReallyAvailable && @Model.ShowAvaliableLabelInProduct.ToLowerString())
+                              || (!product.offerSelected.IsReallyAvailable && !product.offerSelected.IsPreOrderOnly && @Model.ShowNotAvaliableLabelInProduct.ToLowerString())"
+                  class="availability cs-t-1 @(Model.IsReallyAvailable && !Model.IsPreOrderOnly ? "available" : "not-available")"
+                  @Html.Raw(Model.IsReallyAvailable && !Model.IsPreOrderOnly && SettingsCatalog.ShowAvaliableLableInProduct && SettingsCatalog.ShowAvailableInWarehouseInProduct ? "show-stocks" : "")
+                  data-ng-class="{'available': product.offerSelected.IsReallyAvailable && !product.offerSelected.IsPreOrderOnly,
+                                  'not-available': !product.offerSelected.IsReallyAvailable || product.offerSelected.IsPreOrderOnly}">
+                <span data-ng-if="product.offerSelected.IsPreOrderOnly">@T("Product.NotAvailable")</span>
                 @*data-bind-html-compile - for inplace on change avalable*@
-                <div data-bind-html-compile="product.offerSelected.Available"></div>
-                <div data-ng-if="product.offerSelected.Available == null">@Html.Raw(Model.Availble)</div>
+                <div data-ng-if="!product.offerSelected.IsPreOrderOnly" data-bind-html-compile="product.offerSelected.Available"></div>
+                <div data-ng-if="!product.offerSelected.IsPreOrderOnly && product.offerSelected.Available == null">@Html.Raw(Model.Availble)</div>
             </span>
         </div>
         @if (SettingsDesign.CartAddType != SettingsDesign.eCartAddTypeButton.WithSpinbox)
@@ -292,9 +297,14 @@
         @Html.Action("CustomOptions", "Product", new { product.ProductId })
     }
 
-    <div class="details-row">
-        @Html.RenderModules("product_info", new { product, offer })
-    </div>
+    @* Vadim_Dyl_394482551: «Уведомить о поступлении» перенесён в правый блок карточки;
+       для быстрого просмотра оставляем на месте. *@
+    if (isQuickView)
+    {
+        <div class="details-row">
+            @Html.RenderModules("product_info", new { product, offer })
+        </div>
+    }
     if (Model.SizeChart != null)
     {
         <div class="details-row">

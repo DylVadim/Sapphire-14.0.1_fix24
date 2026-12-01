@@ -13,7 +13,7 @@
 
 <div data-ng-controller="ProductCtrl as product">
     <div
-        data-ng-init="product.loadData(@product.ProductId, @(Model.ColorId != null ? Model.ColorId.ToString() : "null"), @(Model.SizeId != null ? Model.SizeId.ToString() : "null"), @Model.HidePrice.ToLowerString(), @filterPhotosEnable.ToLowerString(), true)">
+        data-ng-init="product.loadData(@product.ProductId, @(Model.ColorId != null ? Model.ColorId.ToString() : "null"), @(Model.SizeId != null ? Model.SizeId.ToString() : "null"), @Model.HidePrice.ToLowerString(), @filterPhotosEnable.ToLowerString(), true); product.offerSelected.IsAvailable = @Model.IsAvailable.ToLowerString(); product.offerSelected.IsReallyAvailable = @Model.IsReallyAvailable.ToLowerString(); product.offerSelected.IsPreOrderOnly = @Model.IsPreOrderOnly.ToLowerString(); product.offerSelected.IsPriceOnRequest = @Model.IsPriceOnRequest.ToLowerString(); product.offerSelected.IsAvailableForPurchase = @Model.IsAvailableForPurchase.ToLowerString();">
     </div>
     <div
         class="row product-card product-card--quickview @(Model.ProductPageAsQuickView ? "product-card--quickview-onepagecatalog" : "")">

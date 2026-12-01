@@ -23,7 +23,7 @@
 <div class="mobile-body__inner">
     @Html.RenderModules("product_page_before", new { product, offer, Model.FinalPrice, Model.FinalDiscount, area = "" })
     <div
-        data-ng-init="product.loadData(@product.ProductId, @(Model.ColorId != null ? Model.ColorId.ToString() : "null"), @(Model.SizeId != null ? Model.SizeId.ToString() : "null"),@Model.HidePrice.ToLowerString(), @filterPhotosEnable.ToLowerString())">
+        data-ng-init="product.loadData(@product.ProductId, @(Model.ColorId != null ? Model.ColorId.ToString() : "null"), @(Model.SizeId != null ? Model.SizeId.ToString() : "null"),@Model.HidePrice.ToLowerString(), @filterPhotosEnable.ToLowerString()); product.offerSelected.IsAvailable = @Model.IsAvailable.ToLowerString(); product.offerSelected.IsReallyAvailable = @Model.IsReallyAvailable.ToLowerString(); product.offerSelected.IsPreOrderOnly = @Model.IsPreOrderOnly.ToLowerString(); product.offerSelected.IsPriceOnRequest = @Model.IsPriceOnRequest.ToLowerString(); product.offerSelected.IsAvailableForPurchase = @Model.IsAvailableForPurchase.ToLowerString();">
     </div>
 
     <div id="content" class="mobile-product-page"
@@ -124,7 +124,40 @@
                         </div>
                     }
                 </div>
-                <div class="">
+
+                @* Vadim_Dyl_394482551: статус и маркер распродажи — до цены, чтобы попасть в первый экран *@
+                @if (offer != null)
+                {
+                    <div class="details-row details-availability-mobile">
+                        <div class="details-availability" style="padding-left:0;">
+                            <span data-ng-if="product.offerSelected.IsPreOrderOnly
+                                              || (product.offerSelected.IsReallyAvailable && @Model.ShowAvaliableLabelInProduct.ToLowerString())
+                                              || (!product.offerSelected.IsReallyAvailable && !product.offerSelected.IsPreOrderOnly && @Model.ShowNotAvaliableLabelInProduct.ToLowerString())"
+                                  class="availability @(Model.IsReallyAvailable && !Model.IsPreOrderOnly ? "available" : "not-available")"
+                                  @Html.Raw(Model.IsReallyAvailable && !Model.IsPreOrderOnly && SettingsCatalog.ShowAvaliableLableInProduct && SettingsCatalog.ShowAvailableInWarehouseInProduct ? "show-stocks" : "")
+                                  data-ng-class="{'available': product.offerSelected.IsReallyAvailable && !product.offerSelected.IsPreOrderOnly,
+                                                  'not-available': !product.offerSelected.IsReallyAvailable || product.offerSelected.IsPreOrderOnly}">
+                                <span data-ng-if="product.offerSelected.IsPreOrderOnly">@T("Product.NotAvailable")</span>
+                                <span data-ng-if="!product.offerSelected.IsPreOrderOnly" data-ng-bind-html="product.offerSelected.Available"></span>
+                                <span data-ng-if="!product.offerSelected.IsPreOrderOnly && product.offerSelected.Available == null">@Html.Raw(Model.Availble)</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    if (product.Discount != null && product.Discount.HasValue && !Model.IsPreOrderOnly &&
+                        (Model.IsReallyAvailable || Model.IsPriceOnRequest))
+                    {
+                        var isWeekMarker = product.Discount.Type == DiscountType.Percent && product.Discount.Percent == 25;
+                        <div class="adv-product-promo">
+                            <span class="adv-product-promo__item adv-product-promo__item--@(isWeekMarker ? "week" : "price")">
+                                @(isWeekMarker ? "ТОВАРЫ НЕДЕЛИ" : "ВЫГОДНАЯ ЦЕНА")
+                            </span>
+                        </div>
+                    }
+                }
+
+                <div class="adv-product-price-wrap @(!Model.IsReallyAvailable || Model.IsPreOrderOnly || Model.IsPriceOnRequest ? "ng-hide" : "")"
+                     data-ng-if="product.offerSelected.IsReallyAvailable && !product.offerSelected.IsPreOrderOnly && !product.offerSelected.IsPriceOnRequest">
                     <div class="details-payment-cell"
                          data-ng-init="product.discount=@product.Discount.Percent.ToInvariantString(); product.discountAmount=@product.Discount.Amount.ToInvariantString(); product.Price.PriceNumber=@Model.FinalPrice.ToInvariantString(); product.visibilityFirstPaymentButton = @(Model.IsAvailableForPurchaseOnCredit.ToLowerString());">
                         <div class="price">
@@ -203,36 +236,140 @@
                 </div>
 
 
-                @if (offer != null)
-                {
-                    <div class="bi-time">
-                        @Html.RenderModules("product_info", new { area = "", product, offer })
-                    </div>
-                    <div class="details-row ">
-                        <div class="row middle-xs between-xs">
-                            <div class="col-xs-12 relative">
-                                <div class="col-xs-12 details-availability"
-                                     data-ng-init="product.offerSelected.IsAvailable = @(Model.IsAvailable ? " true" : "false");"
-                                     style="padding-left:0;">
-                                    <div
-                                        data-ng-if="(product.offerSelected.IsAvailable && @Model.ShowAvaliableLabelInProduct.ToLowerString())
-                                                          || (!product.offerSelected.IsAvailable && @Model.ShowNotAvaliableLabelInProduct.ToLowerString())"
-                                        class="availability @(Model.IsAvailable ? " available" : "not-available")"
-                                        @Html.Raw(SettingsCatalog.ShowAvaliableLableInProduct && SettingsCatalog.ShowAvailableInWarehouseInProduct ? "show-stocks" : "")
-                                        data-ng-class="{'available': product.offerSelected.IsAvailable === true, 'not-available' : product.offerSelected.IsAvailable === false}">
-                                        <div data-ng-bind-html="product.offerSelected.Available"></div>
-                                        <div
-                                            data-ng-if="product.offerSelected.Available == null">
-                                            @Html.Raw(Model.Availble)
-                                        </div>
-                                    </div>
+                <div class="product__buttons--wrapper" data-sticky-element
+                     data-bottom="@(SettingsMobile.ShowBottomPanel ? 80 : 0)">
+                    <div class="product__buttons">
+                        @if (product.Multiplicity != 1)
+                        {
+                            <div class="details-row m-b-sm" data-ng-if="product.Price.PriceNumber != 0"
+                                 data-ng-init="product.Price.AmountPriceString = '@(Model.AmountPriceString)'">
+                                <div class="details-param-name"
+                                     data-ng-if="product.offerSelected.IsAvailable === true || @(Model.AllowBuyOutOfStockProducts.ToLowerString()) && product.data.AllowPreOrder">
+                                    Выбрано <span data-ng-bind="product.offerSelected.AmountBuy"></span>
+                                    <span
+                                        data-ng-bind="product.data.Unit">
+                                    </span> на сумму
+                                    <span
+                                        data-ng-bind="product.Price.AmountPriceString">
+                                    </span>
                                 </div>
+                            </div>
+                        }
+                        @if (Model.ShowAddButton)
+                        {
+                            <div
+                                class="details-payment-item @(!Model.IsAvailableForPurchase || Model.IsPriceOnRequest ? "ng-hide" : string.Empty)"
+                                data-ng-class="{'ng-hide': product.dirty === false ? @(!Model.IsAvailableForPurchase || Model.IsPriceOnRequest ? "true" : "false") : (!product.offerSelected.IsAvailableForPurchase || product.offerSelected.IsPriceOnRequest)}">
 
+                                @Html.Partial("_CartAdd", new CartAddViewModel()
+                                {
+                                    NgCartAddValid = "product.validate()",
+                                    NgOfferId = "product.offerSelected.OfferId",
+                                    ProductId = product.ProductId,
+                                    Source = "mobile",
+                                    NgAmount = "product.offerSelected.AmountBuy",
+                                    BtnContent = SettingsCatalog.BuyButtonText,
+                                    NgAttributesXml = "product.customOptions.xml",
+                                    Classes = "btn btn-confirm btn-block",
+                                    Href = @Url.AbsoluteRouteUrl("Cart"),
+                                    CartAddType = SettingsDesign.eCartAddTypeButton.WithSpinbox
+                                })
                             </div>
 
-                        </div>
+                            @* Vadim_Dyl_394482551: «цена по запросу» — добавление в корзину с ценой 0 *@
+                            <div
+                                class="details-payment-item @(!Model.IsPriceOnRequest ? "ng-hide" : string.Empty)"
+                                data-ng-if="product.offerSelected.IsPriceOnRequest">
+                                @Html.Partial("_CartAdd", new CartAddViewModel()
+                                {
+                                    NgCartAddValid = "product.validate()",
+                                    NgOfferId = "product.offerSelected.OfferId",
+                                    ProductId = product.ProductId,
+                                    Source = "mobile",
+                                    NgAmount = "product.offerSelected.AmountBuy",
+                                    BtnContent = "Цена по запросу",
+                                    NgAttributesXml = "product.customOptions.xml",
+                                    Classes = "btn btn-confirm btn-block adv-product-btn--price-request",
+                                    CartAddType = SettingsDesign.eCartAddTypeButton.Classic,
+                                    AllowAddProductToCart = true
+                                })
+                            </div>
+                        }
+                        @if (Model.ShowPreOrderButton)
+                        {
+                            <div
+                                class="details-payment-item details-payment-inline @(!Model.IsPreOrderOnly ? "ng-hide" : string.Empty)"
+                                data-ng-if="product.offerSelected.IsPreOrderOnly">
+                                <a href="javascript:void(0)"
+                                   class="btn btn-middle btn-action btn-block adv-product-btn--preorder"
+                                   data-pre-order-trigger
+                                   data-pre-order-modal="modalPreOrder_@product.ProductId">
+                                    @Model.PreOrderButtonText
+                                    <div id="modalPreOrder_@product.ProductId" class="modal ng-hide"
+                                         data-modal-control
+                                         data-callback-close="preOrderTrigger.modalCallbackClose(modalScope)">
+                                        <div data-modal-header class="modal-header">
+                                            @Model.PreOrderButtonText
+                                        </div>
+                                        <div class="modal-content">
+                                            <div data-pre-order-form="true"
+                                                 data-form-init="preOrderTrigger.formInit(form)"
+                                                 data-success-fn="preOrderTrigger.successFn(result)"
+                                                 data-offer-id="product.offerSelected.OfferId"
+                                                 data-product-id="@product.ProductId"
+                                                 data-amount="product.offerSelected.AmountBuy"
+                                                 data-pre-order-valid="product.validate()"
+                                                 data-attributes-xml="product.customOptions.xml">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        }
+
+                        @* Vadim_Dyl_394482551: «Уведомить о поступлении» — в блоке кнопки, вместо цены *@
+                        @Html.RenderModules("product_info", new { area = "", product, offer })
+
+                        @if (Model.ShowBuyOneClick && AdvantShop.Core.Services.Configuration.Settings.SettingsMobile.IsFullCheckout)
+                        {
+                            <div
+                                class="details-payment-item @(!Model.IsAvailableForPurchaseOnBuyOneClick ? "ng-hide" : string.Empty)"
+                                data-ng-class="{'ng-hide': product.dirty === false ? @(!Model.IsAvailableForPurchaseOnBuyOneClick ? "true" : "false") : !product.offerSelected.IsAvailableForPurchaseOnBuyOneClick}">
+                                <div class="details-buy-one-click">
+                                    <button type="button" class="btn btn-middle btn-action btn-block"
+                                            data-buy-one-click-trigger
+                                            data-buy-one-click-modal="modalBuyOneClick_@product.ProductId">
+                                        @SettingsCheckout.BuyInOneClickLinkText
+                                        <div id="modalBuyOneClick_@product.ProductId" class="modal ng-hide"
+                                             data-modal-control
+                                             data-modal-overlay-class="buy-one-ckick-very-top"
+                                             data-modal-class="buy-one-click-dialog"
+                                             data-callback-close="buyOneClickTrigger.modalCallbackClose(modalScope)">
+                                            <div data-modal-header class="modal-header">
+                                                @T("Product.BuyInOneClick.BuyInOneClickHeader")
+                                            </div>
+                                            <div class="modal-content">
+                                                <div data-buy-one-click-form="true"
+                                                     data-form-init="buyOneClickTrigger.formInit(form)"
+                                                     data-success-fn="buyOneClickTrigger.successFn(result)"
+                                                     data-page="@AdvantShop.Orders.BuyInOneclickPage.Product"
+                                                     data-order-type="@AdvantShop.Core.Services.Orders.OrderType.OneClick"
+                                                     data-offer-id="product.offerSelected.OfferId"
+                                                     data-product-id="@product.ProductId"
+                                                     data-amount="product.offerSelected.AmountBuy"
+                                                     data-buy-one-click-valid="product.validate()"
+                                                     data-attributes-xml="product.customOptions.xml"
+                                                     data-enable-phone-mask="@SettingsMain.EnablePhoneMask.ToLowerString()">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+                        }
                     </div>
-                }
+                </div>
+
                 @* Описание товара в мобильной версии *@
                 <div class="product__info">
                     @Html.Partial("_ProductInfo", Model)
@@ -379,119 +516,7 @@
                         </div>
                     }
                 }
-                <div class="product__buttons--wrapper" data-sticky-element
-                     data-bottom="@(SettingsMobile.ShowBottomPanel ? 80 : 0)">
-                    <div class="product__buttons">
-                        @if (product.Multiplicity != 1)
-                        {
-                            <div class="details-row m-b-sm" data-ng-if="product.Price.PriceNumber != 0"
-                                 data-ng-init="product.Price.AmountPriceString = '@(Model.AmountPriceString)'">
-                                <div class="details-param-name"
-                                     data-ng-if="product.offerSelected.IsAvailable === true || @(Model.AllowBuyOutOfStockProducts.ToLowerString()) && product.data.AllowPreOrder">
-                                    Выбрано <span data-ng-bind="product.offerSelected.AmountBuy"></span>
-                                    <span
-                                        data-ng-bind="product.data.Unit">
-                                    </span> на сумму
-                                    <span
-                                        data-ng-bind="product.Price.AmountPriceString">
-                                    </span>
-                                </div>
-                            </div>
-                        }
-                        @if (Model.ShowAddButton)
-                        {
-                            var IsAvailableForPurchase = !Model.IsAvailableForPurchase ? "true" : "false";
-                            <div
-                                class="details-payment-item @(!Model.IsAvailableForPurchase ? "ng-hide" : string.Empty)"
-                                data-ng-class="{'ng-hide': product.dirty === false ? @(IsAvailableForPurchase) : !product.offerSelected.IsAvailableForPurchase }">
-
-                                @Html.Partial("_CartAdd", new CartAddViewModel()
-                                {
-                                    NgCartAddValid = "product.validate()",
-                                    NgOfferId = "product.offerSelected.OfferId",
-                                    ProductId = product.ProductId,
-                                    Source = "mobile",
-                                    NgAmount = "product.offerSelected.AmountBuy",
-                                    BtnContent = SettingsCatalog.BuyButtonText,
-                                    NgAttributesXml = "product.customOptions.xml",
-                                    Classes = "btn btn-confirm btn-block",
-                                    Href = @Url.AbsoluteRouteUrl("Cart"),
-                                    CartAddType = SettingsDesign.eCartAddTypeButton.WithSpinbox
-                                })
-                            </div>
-                        }
-                        @if (Model.ShowPreOrderButton)
-                        {
-                            <div
-                                class="details-payment-item details-payment-inline @(Model.IsAvailableForPurchase ? "ng-hide" : string.Empty)"
-                                data-ng-class="{'ng-hide': product.dirty === false ? @(Model.IsAvailableForPurchase ? "true" : "false") : product.offerSelected.IsAvailableForPurchase}">
-                                <a href="javascript:void(0)"
-                                   class="btn btn-middle btn-action btn-block"
-                                   data-pre-order-trigger
-                                   data-pre-order-modal="modalPreOrder_@product.ProductId">
-                                    @Model.PreOrderButtonText
-                                    <div id="modalPreOrder_@product.ProductId" class="modal ng-hide"
-                                         data-modal-control
-                                         data-callback-close="preOrderTrigger.modalCallbackClose(modalScope)">
-                                        <div data-modal-header class="modal-header">
-                                            @Model.PreOrderButtonText
-                                        </div>
-                                        <div class="modal-content">
-                                            <div data-pre-order-form="true"
-                                                 data-form-init="preOrderTrigger.formInit(form)"
-                                                 data-success-fn="preOrderTrigger.successFn(result)"
-                                                 data-offer-id="product.offerSelected.OfferId"
-                                                 data-product-id="@product.ProductId"
-                                                 data-amount="product.offerSelected.AmountBuy"
-                                                 data-pre-order-valid="product.validate()"
-                                                 data-attributes-xml="product.customOptions.xml">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        }
-
-                        @if (Model.ShowBuyOneClick && AdvantShop.Core.Services.Configuration.Settings.SettingsMobile.IsFullCheckout)
-                        {
-                            <div
-                                class="details-payment-item @(!Model.IsAvailableForPurchaseOnBuyOneClick ? "ng-hide" : string.Empty)"
-                                data-ng-class="{'ng-hide': product.dirty === false ? @(!Model.IsAvailableForPurchaseOnBuyOneClick ? "true" : "false") : !product.offerSelected.IsAvailableForPurchaseOnBuyOneClick}">
-                                <div class="details-buy-one-click">
-                                    <button type="button" class="btn btn-middle btn-action btn-block"
-                                            data-buy-one-click-trigger
-                                            data-buy-one-click-modal="modalBuyOneClick_@product.ProductId">
-                                        @SettingsCheckout.BuyInOneClickLinkText
-                                        <div id="modalBuyOneClick_@product.ProductId" class="modal ng-hide"
-                                             data-modal-control
-                                             data-modal-overlay-class="buy-one-ckick-very-top"
-                                             data-modal-class="buy-one-click-dialog"
-                                             data-callback-close="buyOneClickTrigger.modalCallbackClose(modalScope)">
-                                            <div data-modal-header class="modal-header">
-                                                @T("Product.BuyInOneClick.BuyInOneClickHeader")
-                                            </div>
-                                            <div class="modal-content">
-                                                <div data-buy-one-click-form="true"
-                                                     data-form-init="buyOneClickTrigger.formInit(form)"
-                                                     data-success-fn="buyOneClickTrigger.successFn(result)"
-                                                     data-page="@AdvantShop.Orders.BuyInOneclickPage.Product"
-                                                     data-order-type="@AdvantShop.Core.Services.Orders.OrderType.OneClick"
-                                                     data-offer-id="product.offerSelected.OfferId"
-                                                     data-product-id="@product.ProductId"
-                                                     data-amount="product.offerSelected.AmountBuy"
-                                                     data-buy-one-click-valid="product.validate()"
-                                                     data-attributes-xml="product.customOptions.xml"
-                                                     data-enable-phone-mask="@SettingsMain.EnablePhoneMask.ToLowerString()">
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </button>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                </div>
-                @if (offer != null)
+                                @if (offer != null)
                 {
                     <div class="cs-bg-4 block-exuding">
                         @if (Model.RenderShippings)
@@ -526,8 +551,6 @@
                                 </div>
                             </div>
                         }
-
-                        @Html.Action("SocialButtons", "Common", new { area = "" })
                     </div>
                 }
                 <div class="block-exuding-row cs-bg">

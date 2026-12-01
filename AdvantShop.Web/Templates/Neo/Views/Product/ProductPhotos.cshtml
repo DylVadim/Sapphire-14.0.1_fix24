@@ -1,9 +1,18 @@
 ﻿@model AdvantShop.ViewModel.ProductDetails.ProductPhotosViewModel
 @{
     int photoHeight = Model.CarouselPhotoHeight;
-    var labels = @Html.RenderLabels(Model.Product.Recomended, Model.Product.OnSale, Model.Product.BestSeller, Model.Product.New, Model.Discount, customLabels: Model.Labels, warranty: Model.Product.ExportOptions.ManufacturerWarranty);
+    var labels = Html.RenderLabels(Model.Product.Recomended, Model.Product.OnSale, Model.Product.BestSeller, Model.Product.New, Model.Discount, customLabels: Model.Labels, warranty: Model.Product.ExportOptions.ManufacturerWarranty);
     var videoLocation = TemplateSettingsProvider.Items["ProductVideosLocation"];
     var videoFirst = Model.VideosList.Any() ? Model.VideosList.First() : null;
+
+    // Vadim_Dyl_394482551: бейдж «−19,32%» на фото (вместо текстового лейбла «Скидка»).
+    var photoDiscountText = string.Empty;
+    if (Model.Discount != null && Model.Discount.HasValue)
+    {
+        photoDiscountText = Model.Discount.Type == AdvantShop.Catalog.DiscountType.Percent
+            ? "−" + Model.Discount.Percent.ToString("0.##").Replace('.', ',') + "%"
+            : "−" + Model.Discount.Amount.FormatPrice();
+    }
 }
 <div class="gallery-block"
      data-ng-init="product.setPreview({'colorId': @(Model.MainPhoto.ColorID != null ? Model.MainPhoto.ColorID.ToString() : " null"), 
@@ -110,6 +119,10 @@
                              @Html.InplaceImageProduct(Model.MainPhoto.PhotoId, Model.Product.ProductId, AdvantShop.FilePath.ProductImageType.Middle)/>
                     </a>
                     <span class="gallery-picture-labels">@labels</span>
+                    @if (!string.IsNullOrEmpty(photoDiscountText))
+                    {
+                        <span class="adv-photo-discount">@photoDiscountText</span>
+                    }
                 </div>
                 <div data-ng-switch-when="video" class="ng-cloak flex-grow-1">
                     <div data-videos data-video-id="product.video.videoId" data-only-player="true"></div>

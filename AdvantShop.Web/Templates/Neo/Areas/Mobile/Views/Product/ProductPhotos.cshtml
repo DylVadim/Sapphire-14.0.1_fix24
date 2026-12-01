@@ -4,9 +4,18 @@
 @using AdvantShop.FilePath
 @using AdvantShop.Orders
 @{
-var labels = @Html.RenderLabels(Model.Product.Recomended, Model.Product.OnSale, Model.Product.BestSeller, Model.Product.New, Model.Discount, customLabels: Model.Labels, warranty: Model.Product.ExportOptions.ManufacturerWarranty);
+var labels = Html.RenderLabels(Model.Product.Recomended, Model.Product.OnSale, Model.Product.BestSeller, Model.Product.New, Model.Discount, customLabels: Model.Labels, warranty: Model.Product.ExportOptions.ManufacturerWarranty);
 
 var isShowIconTriggers = Model.Video != null || Model.ActiveThreeSixtyView;
+
+// Vadim_Dyl_394482551: бейдж «−19,32%» на фото (mobile).
+var photoDiscountText = string.Empty;
+if (Model.Discount != null && Model.Discount.HasValue)
+{
+    photoDiscountText = Model.Discount.Type == DiscountType.Percent
+        ? "−" + Model.Discount.Percent.ToString("0.##").Replace('.', ',') + "%"
+        : "−" + Model.Discount.Amount.FormatPrice();
+}
 }
 
 @helper IconTriggerVideo()
@@ -64,7 +73,7 @@ if (Model.ActiveThreeSixtyView)
     {
     <div class="gallery-photos-slider__wrap">
             <div class="carousel gallery-photos-slider gallery-photos-slider--main carousel--not-hidden-on-update"
-                 style="height: @(SettingsMobile.BlockProductPhotoMiddleHeight)px">
+                 style="height: var(--adv-mobile-product-photo-h, @(SettingsMobile.BlockProductPhotoMiddleHeight)px)">
             <div class="carousel-inner" data-photo-viewer
                  data-photo-viewer-on-load="product.addChangeSizeAndColorCallback(photoViewer.update)">
                 <div id="carousel"
@@ -92,7 +101,7 @@ if (Model.ActiveThreeSixtyView)
                                     onerror="this.src = '@PhotoService.GetNoPhotoPath(ProductImageType.Middle)'"
                                     width="375"
                                     height="150"
-                                    style="max-height: @(SettingsMobile.BlockProductPhotoMiddleHeight)px"
+                                    style="max-height: var(--adv-mobile-product-photo-h, @(SettingsMobile.BlockProductPhotoMiddleHeight)px)"
                                     @Html.Raw(i == 0 ? "itemprop=\"image\"" : "")/>
                             </a>
                         </figure>
@@ -102,9 +111,16 @@ if (Model.ActiveThreeSixtyView)
                 </div>
             </div>
             <div class="gallery-picture-labels">@labels</div>
+            @if (!string.IsNullOrEmpty(photoDiscountText))
+            {
+                <span class="adv-photo-discount">@photoDiscountText</span>
+            }
             @if (Model.Offer != null)
             {
             <div class="product-item-action-list">
+                @* Vadim_Dyl_394482551: «Поделиться» рядом с избранным и сравнением, как в 12.0.5 *@
+                @Html.Partial("~/Templates/Neo/Views/Common/SocialButtonsIcon.cshtml")
+
                 @Html.Action("WishListBlock", "Wishlist", new
                 {
                 OfferId = Model.Offer.OfferId,

@@ -1,0 +1,552 @@
+// Vadim_Dyl_394482551 (T-20): карточка товара (desktop + mobile).
+// Только карточка товара: бейдж скидки, маркер распродажи, статусы наличия,
+// кнопки по состояниям и компактный первый экран mobile.
+// Цвета — из custom/_tokens.scss (--adv-tile-*), схему не меняем.
+
+// Бейдж скидки на фото: правый верхний угол, как в макете.
+.details-block .gallery-picture,
+.gallery-photos-slider__wrap {
+    position: relative;
+}
+
+.adv-photo-discount {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    background-color: var(--adv-tile-sale-bg);
+    color: var(--cs-4);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+}
+
+// Маркер распродажи в правом блоке (desktop) и над ценой (mobile).
+.details-aside .adv-product-promo,
+.mobile-product-main-info .adv-product-promo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 var(--adv-m-3);
+}
+
+.adv-product-promo__item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.adv-product-promo__item--week {
+    background-color: var(--adv-tile-week-bg);
+    color: var(--cs-4);
+}
+
+.adv-product-promo__item--price {
+    background-color: var(--adv-tile-price-bg);
+    color: var(--adv-tile-price-color);
+}
+
+// Артикул: подпись нейтральная, номер — акцентный.
+.details-sku .details-param-value {
+    color: var(--cs-6);
+    font-weight: 600;
+}
+
+.details-sku--under-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+    margin: 8px 0 var(--adv-m-3);
+    font-size: var(--adv-text-3);
+}
+
+.details-sku--under-title .details-param-name {
+    color: var(--cs-3);
+}
+
+// «Поделиться» рядом с избранным/сравнением (desktop и mobile).
+// Yandex share оставляем, но прячем подпись и рисуем иконку маской
+// в цвете соседних иконок.
+$adv-share-mask: url("data:image/svg+xml,%3Csvg width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.7973 3.67369C13.1056 4.2012 13.678 4.55556 14.3331 4.55556C15.315 4.55556 16.1109 3.75962 16.1109 2.77778C16.1109 1.79594 15.315 1 14.3331 1C13.3513 1 12.5553 1.79594 12.5553 2.77778C12.5553 3.10449 12.6435 3.41062 12.7973 3.67369ZM12.7973 3.67369L5.20231 8.10408M5.20231 8.10408C4.89393 7.57658 4.32157 7.22222 3.66645 7.22222C2.68461 7.22222 1.88867 8.01816 1.88867 9C1.88867 9.98184 2.68461 10.7778 3.66645 10.7778C4.32157 10.7778 4.89393 10.4234 5.20231 9.89592M5.20231 8.10408C5.35609 8.36715 5.44423 8.67328 5.44423 9C5.44423 9.32672 5.35609 9.63285 5.20231 9.89592M5.20231 9.89592L12.7973 14.3263M12.7973 14.3263C13.1056 13.7988 13.678 13.4444 14.3331 13.4444C15.315 13.4444 16.1109 14.2404 16.1109 15.2222C16.1109 16.2041 15.315 17 14.3331 17C13.3513 17 12.5553 16.2041 12.5553 15.2222C12.5553 14.8955 12.6435 14.5894 12.7973 14.3263Z' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+// Ширина колонки фиксированная, чтобы иконка не сдвигалась, когда
+// Яндекс-скрипт подменяет placeholder на свою кнопку.
+.adv-product-actions-row .social-btns {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    width: 28px;
+    min-width: 28px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    color: var(--cs-7);
+    line-height: 1;
+}
+
+.adv-product-actions-row .social-btns .adv-share-placeholder {
+    display: inline-block;
+    width: 20px;
+    height: 18px;
+    line-height: 0;
+}
+
+.adv-product-actions-row .social-btns .adv-share-placeholder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.adv-product-actions-row .social-btns .ya-share2:not(:empty) ~ .adv-share-placeholder {
+    display: none;
+}
+
+.adv-product-actions-row .social-btns > span:not(.adv-share-placeholder) {
+    display: none;
+}
+
+.adv-product-actions-row .social-btns .ya-share2,
+.adv-product-actions-row .social-btns .ya-share2__container,
+.adv-product-actions-row .social-btns .ya-share2__list,
+.adv-product-actions-row .social-btns .ya-share2__item_more {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__link_more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 18px;
+    padding: 0;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__badge_more {
+    width: 20px;
+    height: 18px;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__icon_more {
+    width: 20px;
+    height: 18px;
+    background-image: none !important;
+    background-color: var(--cs-7);
+    -webkit-mask: $adv-share-mask center / contain no-repeat;
+    mask: $adv-share-mask center / contain no-repeat;
+}
+
+// Mobile: та же иконка в белом круге, как избранное/сравнение.
+.product-item-action-list .social-btns {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    color: var(--cs-7);
+}
+
+.product-item-action-list .social-btns .adv-share-placeholder {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    line-height: 0;
+}
+
+.product-item-action-list .social-btns .adv-share-placeholder svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.product-item-action-list .social-btns .ya-share2:not(:empty) ~ .adv-share-placeholder {
+    display: none;
+}
+
+// Сердечко из встроенного SVG видно сразу, не ждём CSS-маску.
+.product-item-action-list .wishlist-state-not-add .wishlist-control__icon::after {
+    display: none !important;
+}
+
+.product-item-action-list .wishlist-state-not-add .wishlist-control__icon {
+    color: var(--cs-5);
+}
+
+.product-item-action-list .wishlist-state-not-add .wishlist-control__icon svg {
+    display: block !important;
+    width: 24px;
+    height: 24px;
+}
+
+.product-item-action-list .social-btns > span:not(.adv-share-placeholder) {
+    display: none;
+}
+
+.product-item-action-list .social-btns .ya-share2,
+.product-item-action-list .social-btns .ya-share2__container,
+.product-item-action-list .social-btns .ya-share2__list,
+.product-item-action-list .social-btns .ya-share2__item_more {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.product-item-action-list .social-btns .ya-share2__link_more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.product-item-action-list .social-btns .ya-share2__badge_more {
+    width: 24px;
+    height: 24px;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0;
+}
+
+.product-item-action-list .social-btns .ya-share2__icon_more {
+    width: 24px;
+    height: 24px;
+    background-image: none !important;
+    background-color: var(--cs-7);
+    -webkit-mask: $adv-share-mask center / contain no-repeat;
+    mask: $adv-share-mask center / contain no-repeat;
+}
+
+// Yandex mobile bottom sheet (popup_mobile/popup-content) позиционируется
+// от ближайшего transform-контейнера. Пока лист открыт, снимаем transform
+// с карусели, иначе нижний лист «прилипает» к фото и обрезается.
+.mobile-product-page .gallery-photos-slider__wrap:has(.ya-share2__popup_mobile.ya-share2__popup_visible) {
+    position: relative;
+    z-index: 10000;
+}
+
+.mobile-product-page .gallery-photos-slider:has(.ya-share2__popup_mobile.ya-share2__popup_visible) {
+    position: relative;
+    z-index: 10000;
+    transform: none !important;
+}
+
+// Нижний лист Яндекса после переноса в body: выше нижней панели,
+// с отступом снизу, чтобы кнопка «Скопировать ссылку» была видна.
+.ya-share2__popup_mobile {
+    z-index: 100000 !important;
+}
+
+.ya-share2__popup_mobile .ya-share2__popup-content {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+}
+
+// У Яндекс-иконки закрытия background-repeat: repeat и контейнер 40px —
+// в шапке нижнего листа она тайлится в несколько крестиков.
+.ya-share2__popup_mobile .ya-share2__icon_closing-cross {
+    background-repeat: no-repeat !important;
+    background-size: 20px 20px !important;
+    background-position: center !important;
+}
+
+// В нижнем листе Яндекса подписи сервисов не должны быть ссылками
+// с подчёркиванием — это иконки-кнопки.
+.ya-share2__popup_mobile a,
+.ya-share2__popup_mobile .ya-share2__link,
+.ya-share2__popup_mobile .ya-share2__title,
+.ya-share2__popup_mobile .ya-share2__mobile-popup-service-title {
+    text-decoration: none !important;
+    border-bottom: 0 !important;
+}
+
+// Подписи сервисов — по центру под иконками.
+.ya-share2__popup_mobile .ya-share2__item,
+.ya-share2__popup_mobile .ya-share2__link {
+    text-align: center !important;
+}
+
+.ya-share2__popup_mobile .ya-share2__title,
+.ya-share2__popup_mobile .ya-share2__mobile-popup-service-title {
+    display: block !important;
+    text-align: center !important;
+}
+
+// Иконки сервисов в мобильном листе: у Яндекса background-repeat: repeat,
+// из-за чего логотип тайлится внутри круглой плашки.
+.ya-share2__popup_mobile .ya-share2__mobile-popup-badge .ya-share2__icon {
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 32px 32px !important;
+}
+
+// Плейсхолдер ссылки в шапке листа тоже тайлился.
+.ya-share2__popup_mobile .ya-share2__icon_og-image-stub {
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 24px 25px !important;
+}
+
+// Desktop: компактный поповер под иконкой, а не длинная строка поверх заголовка.
+// Мобильный вариант Яндекс-шаринга (ya-share2__popup_mobile / popup-content)
+// не трогаем: он сам открывается нижним листом.
+.adv-product-actions-row .social-btns .ya-share2__popup {
+    top: 30px !important;
+    right: 0 !important;
+    left: auto !important;
+    box-sizing: border-box;
+    width: 220px !important;
+    height: auto !important;
+    padding: 8px !important;
+    background-color: var(--cs-4) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 16%) !important;
+    z-index: 9999;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__popup .ya-share2__list {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: normal !important;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__popup .ya-share2__item {
+    display: flex !important;
+    justify-content: flex-start;
+    min-width: 0;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__popup .ya-share2__link {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    width: 100% !important;
+    padding: 6px !important;
+    border-radius: 8px;
+    background-color: transparent !important;
+    color: var(--cs-1);
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__popup .ya-share2__badge {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+}
+
+.adv-product-actions-row .social-btns .ya-share2__popup .ya-share2__title {
+    display: inline-block;
+    min-width: 0;
+    color: var(--cs-1);
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+// Статус наличия: зелёный/красный текст, без плашки.
+.details-block .availability.available,
+.mobile-product-page .availability.available {
+    padding: 0;
+    background-color: transparent;
+    color: var(--adv-tile-success);
+    font-weight: 500;
+}
+
+.details-block .availability.not-available,
+.mobile-product-page .availability.not-available {
+    padding: 0;
+    background-color: transparent;
+    color: var(--adv-tile-danger);
+    font-weight: 500;
+}
+
+.details-block .availability[show-stocks],
+.mobile-product-page .availability[show-stocks] {
+    cursor: pointer;
+}
+
+// Старый текстовый лейбл «Скидка 19,32%» в карточке заменён бейджем на фото.
+.details-block .gallery-picture-labels .products-view-label:has(.products-view-label-discount),
+.mobile-product-page .gallery-picture-labels .products-view-label:has(.products-view-label-discount) {
+    display: none;
+}
+
+// В карточке товара оставляем текущую и старую цену, без строки «Выгода».
+.details-payment-price .price-discount {
+    display: none;
+}
+
+.details-payment-price .price-old {
+    color: var(--cs-3);
+}
+
+// Кнопка «В корзину» не должна выходить за карточку: платформенный
+// .cart-add-container добавляет боковые отступы к 100%.
+.details-actions-list .cart-add-container,
+.product__buttons .cart-add-container {
+    width: 100%;
+}
+
+// Кнопка «Под заказ» — красная, по макету.
+.details-actions-list .adv-product-btn--preorder,
+.product__buttons .adv-product-btn--preorder {
+    background-color: var(--adv-tile-danger);
+    border-color: var(--adv-tile-danger);
+    color: var(--cs-4);
+}
+
+.details-actions-list .adv-product-btn--preorder:hover,
+.details-actions-list .adv-product-btn--preorder:focus,
+.product__buttons .adv-product-btn--preorder:hover,
+.product__buttons .adv-product-btn--preorder:focus {
+    background-color: var(--adv-tile-danger);
+    border-color: var(--adv-tile-danger);
+    color: var(--cs-4);
+    filter: brightness(0.94);
+}
+
+// «Уведомить о поступлении» — белая кнопка с красной обводкой.
+.details-actions-list .remind-about-receipt-button-wrapper .btn,
+.product__buttons .remind-about-receipt-button-wrapper .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    background-color: var(--cs-4);
+    border: 1px solid var(--adv-tile-danger);
+    border-radius: var(--adv-rounded-2);
+    color: var(--adv-tile-danger);
+    font-weight: 500;
+}
+
+.details-actions-list .remind-about-receipt-button-wrapper .btn:hover,
+.details-actions-list .remind-about-receipt-button-wrapper .btn:focus,
+.product__buttons .remind-about-receipt-button-wrapper .btn:hover,
+.product__buttons .remind-about-receipt-button-wrapper .btn:focus {
+    background-color: var(--adv-tile-danger);
+    color: var(--cs-4);
+}
+
+// Mobile: компактный первый экран и слайдер «полосками».
+.mobile-product-page {
+    --adv-mobile-product-photo-h: min(72vw, 320px);
+}
+
+.mobile-product-page .gallery-photos-mobile {
+    margin-bottom: var(--adv-m-4);
+}
+
+// На mobile лейблы фото скрываем (как в 12.0.5), а бейдж скидки уводим
+// влево: справа стоят избранное и сравнение.
+.mobile-product-page .gallery-picture-labels {
+    display: none;
+}
+
+.mobile-product-page .adv-photo-discount {
+    right: auto;
+    left: 12px;
+}
+
+.mobile-product-page .gallery-photos-slider.gallery-photos-slider--main {
+    height: var(--adv-mobile-product-photo-h);
+}
+
+.mobile-product-page .gallery-photos-slider .gallery-photos-item-obj {
+    max-height: var(--adv-mobile-product-photo-h);
+    object-fit: contain;
+}
+
+.mobile-product-page .product-title-mobile-container {
+    gap: 4px;
+    margin-bottom: var(--adv-m-2);
+}
+
+.mobile-product-page .details-availability-mobile {
+    margin: 0 0 var(--adv-m-2);
+}
+
+.mobile-product-page .adv-product-promo {
+    margin-bottom: var(--adv-m-3);
+}
+
+.mobile-product-page .product__buttons--wrapper {
+    margin-top: var(--adv-m-3);
+}
+
+.mobile-product-page .product__buttons .details-payment-item + .details-payment-item {
+    margin-top: var(--adv-m-2);
+}
+
+// Круглые точки карусели -> короткие полоски (выбранная — акцентная).
+.mobile-product-page .gallery-photos-slider .carousel-dots {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin-top: var(--adv-m-2);
+}
+
+.mobile-product-page .gallery-photos-slider .carousel-dots-item {
+    flex: 0 0 auto;
+    opacity: 1;
+    padding: 4px 2px;
+}
+
+.mobile-product-page .gallery-photos-slider .carousel-dots-item-inner {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background-color: var(--cs-2);
+    box-shadow: none;
+}
+
+.mobile-product-page .gallery-photos-slider .carousel-dots-selected {
+    transform: none;
+}
+
+.mobile-product-page .gallery-photos-slider .carousel-dots-selected .carousel-dots-item-inner {
+    background-color: var(--cs-6);
+}
