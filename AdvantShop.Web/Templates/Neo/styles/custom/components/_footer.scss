@@ -1,0 +1,23 @@
+// Vadim_Dyl_381073705: длинный текст в нижней строке футера (оферта/политика)
+// не должен растягивать страницу по горизонтали. Платформенный `.col-xs-slim`
+// имеет flex-shrink: 0 и max-width: none — из-за этого появлялся горизонтальный скролл.
+.footer-bottom-level {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .col-xs-slim {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .static-block {
+    max-width: 100%;
+  }
+
+  .static-block p {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+}
