@@ -184,16 +184,12 @@ class Cratocss {
 
                     for (const el of elements) {
                         boundingBox = el.getBoundingClientRect();
-                        if (boundingBox.height === 0 || boundingBox.width === 0) {
-                            if ((el as HTMLElement).style.getPropertyValue('display') === 'none') {
-                                (el as HTMLElement).style.setProperty('display', 'initial', 'important');
-                            }
-                            if (['hidden', 'collapse'].some((item) => (el as HTMLElement).style.getPropertyValue('visibility') === item)) {
-                                (el as HTMLElement).style.setProperty('visibility', 'visible', 'important');
-                            }
-                            boundingBox = el.getBoundingClientRect();
-                        }
 
+                        // Vadim_Dyl_381073705 (T-20): не меняем display/visibility
+                        // у скрытых элементов. Каждое такое изменение вызывало
+                        // принудительный reflow на большой странице (brandItem —
+                        // минуты). Layout-правила скрытых блоков собирает
+                        // processCSSDocument отдельным проходом.
                         if (boundingBox.y <= window.innerHeight) {
                             resultEvaluate.push(el);
                         }
@@ -687,11 +683,19 @@ class Cratocss {
         }
 
         for (const item of urls) {
-            // eslint-disable-next-line no-await-in-loop
-            response = await fetch(item, {
-                method: 'GET',
-                headers,
-            });
+            try {
+                // eslint-disable-next-line no-await-in-loop
+                response = await fetch(item, {
+                    method: 'GET',
+                    headers,
+                    // Проверка доступности не должна вешать весь прогон.
+                    signal: AbortSignal.timeout(20000),
+                });
+            } catch (error) {
+                // eslint-disable-next-line no-console
+                console.warn(`Cratocss: проверка URL "${item}" не удалась: ${error instanceof Error ? error.message : String(error)}`);
+                continue;
+            }
             if (!response.ok && options?.ignoreStatusCodeError !== true) {
                 // eslint-disable-next-line no-console
                 console.error(`Response returned ${response.status} "${response.statusText}" by url ${item}`);
@@ -711,6 +715,8 @@ class Cratocss {
 
             for (const urlListItem of urlList) {
                 try {
+                    // eslint-disable-next-line no-console
+                    console.log(`Cratocss: ${name} — ${urlListItem}`);
                     // Vadim_Dyl_381073705: одна медленная/битая страница не должна
                     // валить сборку критического CSS для остальных ключей.
                     // Внешние запросы уже заблокированы, поэтому load ждёт только

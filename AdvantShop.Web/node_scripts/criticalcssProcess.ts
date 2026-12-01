@@ -209,7 +209,7 @@ function withCriticalParams(url: string): string {
 
 async function fetchText(url: string): Promise<string | null> {
     try {
-        const response = await fetch(url);
+        const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
         return response.ok ? await response.text() : null;
     } catch {
         return null;
