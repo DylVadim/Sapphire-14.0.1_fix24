@@ -32,6 +32,8 @@
         }
     </script>
     @Html.Action("Favicon", "Common", new { area = "" })
+    @*Vadim_Dyl_394482551: отложенная загрузка сторонних скриптов — до _HeadScripts.*@
+    @Html.Partial("~/Templates/Neo/Views/Shared/_DeferThirdPartyScripts.cshtml")
     @Html.Partial("_HeadScripts", new { area = "Mobile" })
 </head>
 @{

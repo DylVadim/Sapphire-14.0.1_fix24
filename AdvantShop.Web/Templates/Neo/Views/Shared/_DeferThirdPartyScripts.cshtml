@@ -1,0 +1,172 @@
+@* Vadim_Dyl_394482551: отложенная загрузка сторонних скриптов (desktop + mobile).
+   Метрика, rees46, share2 и рекламные скрипты Яндекса стартуют во время загрузки
+   страницы и занимают главный поток. Перехватываем динамическую вставку <script src>
+   для известных хостов: аналитика — после load + idle, реклама/рекомендации —
+   по первому взаимодействию или позднему fallback. Ничего не отключаем: очереди
+   ym / r46 / yaContextCb буферизуют вызовы. Отключение: ?perfdebug=1. *@
+<script>
+    (function (w, d) {
+        'use strict';
+
+        if (w.__advDeferThirdParty) {
+            return;
+        }
+
+        var nativeAppend = Node.prototype.appendChild;
+        var nativeInsert = Node.prototype.insertBefore;
+
+        function insertNow(node, parent, ref) {
+            try {
+                if (ref && ref.parentNode === parent) {
+                    nativeInsert.call(parent, node, ref);
+                } else {
+                    nativeAppend.call(parent || d.head, node);
+                }
+            } catch (e) { /* сторонний скрипт не должен ломать страницу */ }
+        }
+
+        function loadNow(src) {
+            var s = d.createElement('script');
+            s.async = true;
+            s.src = src;
+            nativeAppend.call(d.head, s);
+            return s;
+        }
+
+        var debugOff = /[?&]perfdebug=1(?:&|$)/.test(w.location.search || '');
+        if (debugOff) {
+            w.__advDeferThirdParty = {
+                disabled: true,
+                load: function (src) { return loadNow(src); },
+                flush: function () { }
+            };
+            return;
+        }
+
+        var GROUP_ANALYTICS = 'analytics';
+        var GROUP_ADS = 'ads';
+        var GROUP_LAZY = 'lazy';
+        var GROUP_TIMEOUTS = {};
+        GROUP_TIMEOUTS[GROUP_LAZY] = 15000;
+        GROUP_TIMEOUTS[GROUP_ADS] = 20000;
+
+        var rules = [
+            { test: function (url, host) { return /(^|\.)mc\.yandex\.ru$/.test(host); }, group: GROUP_ANALYTICS },
+            { test: function (url, host) { return /(^|\.)(google-analytics\.com|googletagmanager\.com)$/.test(host); }, group: GROUP_ANALYTICS },
+            { test: function (url, host) { return /\/share2\//.test(url); }, group: GROUP_LAZY },
+            { test: function (url, host) { return /(^|\.)rees46\.(ru|com)$/.test(host); }, group: GROUP_LAZY },
+            { test: function (url, host) { return /(^|\.)(yandex\.ru|yastatic\.net|adfox\.ru|an\.yandex\.ru)$/.test(host); }, group: GROUP_ADS }
+        ];
+
+        var queue = [];
+        var flushed = {};
+
+        function resolveGroup(src) {
+            var url = String(src || '');
+            var host = '';
+            try {
+                host = new URL(url, w.location.href).hostname.toLowerCase();
+            } catch (e) {
+                return null;
+            }
+            for (var i = 0; i < rules.length; i++) {
+                if (rules[i].test(url.toLowerCase(), host)) {
+                    return rules[i].group;
+                }
+            }
+            return null;
+        }
+
+        function enqueue(node, parent, ref, group) {
+            if (flushed[group]) {
+                insertNow(node, parent, ref);
+                return;
+            }
+            queue.push({ node: node, parent: parent, ref: ref, group: group });
+        }
+
+        function flush(group) {
+            if (flushed[group]) {
+                return;
+            }
+            flushed[group] = true;
+
+            for (var i = 0; i < queue.length; i++) {
+                var item = queue[i];
+                if (item.group === group) {
+                    insertNow(item.node, item.parent, item.ref);
+                }
+            }
+        }
+
+        Node.prototype.appendChild = function (node) {
+            if (node && node.tagName === 'SCRIPT' && node.src) {
+                var group = resolveGroup(node.src);
+                if (group) {
+                    enqueue(node, this, null, group);
+                    return node;
+                }
+            }
+            return nativeAppend.apply(this, arguments);
+        };
+
+        Node.prototype.insertBefore = function (node, ref) {
+            if (node && node.tagName === 'SCRIPT' && node.src) {
+                var group = resolveGroup(node.src);
+                if (group) {
+                    enqueue(node, this, ref, group);
+                    return node;
+                }
+            }
+            return nativeInsert.apply(this, arguments);
+        };
+
+        function firstInteraction() {
+            flush(GROUP_LAZY);
+            flush(GROUP_ADS);
+        }
+
+        ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'keydown'].forEach(function (name) {
+            w.addEventListener(name, firstInteraction, { once: true, passive: true, capture: true });
+        });
+
+        function afterLoad(fn) {
+            if (d.readyState === 'complete') {
+                fn();
+            } else {
+                w.addEventListener('load', fn, { once: true });
+            }
+        }
+
+        function idle(fn, timeout) {
+            if ('requestIdleCallback' in w) {
+                w.requestIdleCallback(fn, { timeout: timeout || 2500 });
+            } else {
+                setTimeout(fn, 1500);
+            }
+        }
+
+        afterLoad(function () {
+            idle(function () { flush(GROUP_ANALYTICS); }, 2500);
+            setTimeout(function () { flush(GROUP_LAZY); }, GROUP_TIMEOUTS[GROUP_LAZY]);
+            setTimeout(function () { flush(GROUP_ADS); }, GROUP_TIMEOUTS[GROUP_ADS]);
+        });
+
+        w.__advDeferThirdParty = {
+            disabled: false,
+            load: function (src, group) {
+                group = group || resolveGroup(src) || GROUP_LAZY;
+                var s = d.createElement('script');
+                s.async = true;
+                s.src = src;
+                if (flushed[group]) {
+                    insertNow(s, d.head, null);
+                } else {
+                    enqueue(s, d.head, null, group);
+                }
+                return s;
+            },
+            flush: flush
+        };
+    })(window, document);
+</script>
