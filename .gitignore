@@ -359,3 +359,6 @@ dist
 # redesign capture artifacts (local)
 _redesign/out/
 _redesign/state.json
+
+# playwright mcp artifacts (local)
+.playwright-mcp/
