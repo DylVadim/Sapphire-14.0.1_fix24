@@ -17,8 +17,8 @@
     var styleWidths = widthDefault + widthLg + widthWl;
     var uidCssClass = "products-view--" + Guid.NewGuid();
     var uidCssClassInStyle = "." + uidCssClass;
-    // Vadim_Dyl_356009222: ╨▓╤Л╤Б╨╛╤В╨░ ╤Б╨╗╨╛╤В╨░ ╨┐╨╛╨┤ ╨▒╨╡╨╣╨┤╨╢╨╕ ╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╤Г╨╡╤В╤Б╤П ╤Г ╨▓╤Б╨╡╤Е ╨║╨░╤А╤В╨╛╤З╨╡╨║ ╤Б╨┐╨╕╤Б╨║╨░,
-    // ╨╡╤Б╨╗╨╕ ╤Е╨╛╤В╤П ╨▒╤Л ╤Г ╨╛╨┤╨╜╨╛╨╣ ╨╡╤Б╤В╤М ╨╝╨░╤А╨║╨╡╤А/╨╗╨╡╨╣╨▒╨╗ (╨║╨░╨║ ╨▓ 12.0.5); ╨╜╨░ ╨│╨╗╨░╨▓╨╜╨╛╨╣ HideMarkers ╨▓╤Л╨║╨╗╤О╤З╨░╨╡╤В ╨▒╨╗╨╛╨║.
+    // Vadim_Dyl_356009222: высота слота под бейджи резервируется у всех карточек списка,
+    // если хотя бы у одной есть маркер/лейбл (как в 12.0.5); на главной HideMarkers выключает блок.
     var hasAnyBadges = !Model.HideMarkers && Model.Products.Any(p =>
         p.Discount == 25 || p.Discount > 0 || p.DiscountAmount > 0 ||
         p.Recomend || p.Sales || p.Bestseller || p.New || p.TotalDiscount.HasValue ||
@@ -243,7 +243,7 @@
                        class="products-view-name-link" title="@product.Name">@product.Name</a>
                 </div>
                 <div class="products-view-meta products-view-meta-sku-review-count-wrap">
-                    @*Vadim_Dyl_393158024: ╨░╤А╤В╨╕╨║╤Г╨╗ ╨╜╨░ ╨┐╨╗╨╕╤В╨║╨╡ тАФ ╨▓╤Б╨╡╨│╨┤╨░, ╨┐╨╛╨┤╨┐╨╕╤Б╤М ╤В╤С╨╝╨╜╨░╤П, ╨╜╨╛╨╝╨╡╤А ╤Б╨╕╨╜╨╕╨╣*@
+                    @*Vadim_Dyl_393158024: артикул на плитке — всегда, подпись тёмная, номер синий*@
                     <div class="products-view-meta-item products-view-meta-item-sku-wrap cs-br-1 adv-tile-artno">
                         <span class="products-view-tile-element">@T("Shared.ProductView.Sku"): </span><span
                             class="products-view-meta-item-artNo">@Html.Raw(product.ArtNo)</span>
@@ -321,10 +321,10 @@
             @if (showLabelsBlock)
             {
             <div class="products-view-labels">
-                @*Vadim_Dyl_393158024: ╨┐╤А╨╛╨╝╨╛-╨╝╨░╤А╨║╨╡╤А╤Л ╨┐╨╗╨╕╤В╨║╨╕ тАФ ╨║╨░╨║ ╨╜╨░ ╤А╨░╨▒╨╛╤З╨╡╨╣ ╨▓╨╡╤А╤Б╨╕╨╕ (┬л╨в╨╛╨▓╨░╤А╤Л ╨╜╨╡╨┤╨╡╨╗╨╕┬╗ / ┬л╨Т╤Л╨│╨╛╨┤╨╜╨░╤П ╤Ж╨╡╨╜╨░┬╗)*@
+                @*Vadim_Dyl_393158024: промо-маркеры плитки — как на рабочей версии («Товары недели» / «Выгодная цена»)*@
                 @if (!Model.HideMarkers && (product.Discount == 25 || product.Discount > 0 || product.DiscountAmount > 0))
                 {
-                    var promoTitle = product.Discount == 25 ? "╨в╨Ю╨Т╨Р╨а╨л ╨Э╨Х╨Ф╨Х╨Ы╨Ш" : "╨Т╨л╨У╨Ю╨Ф╨Э╨Р╨п ╨ж╨Х╨Э╨Р";
+                    var promoTitle = product.Discount == 25 ? "ТОВАРЫ НЕДЕЛИ" : "ВЫГОДНАЯ ЦЕНА";
                     var promoModifier = product.Discount == 25 ? "week" : "price";
                     <div class="adv-tile-promo products-view-list-element-hidden products-view-table-element-hidden">
                         <span class="adv-tile-promo__item adv-tile-promo__item--@promoModifier">@promoTitle</span>
@@ -386,7 +386,7 @@
                                         class="text-floating price-text-instead ">@Html.Raw(Model.TextInsteadOfPrice)</span>
                             </div>
                         }
-                        @*Vadim_Dyl_393158024: ╤Б╤В╨░╤В╤Г╤Б ╨╜╨░╨╗╨╕╤З╨╕╤П ╨╜╨░ ╨┐╨╗╨╕╤В╨║╨╡ (╨╜╨░╤В╨╕╨▓╨╜╨╛, ╨▒╨╡╨╖ OneSApi)*@
+                        @*Vadim_Dyl_393158024: статус наличия на плитке (нативно, без OneSApi)*@
                         <div class="adv-product-tile-stock @(isAvailable ? "adv-product-tile-stock--in" : "adv-product-tile-stock--out") products-view-list-element-hidden products-view-table-element-hidden">
                             @(isAvailable ? T("Product.Available") : T("Product.NotAvailable"))
                         </div>

@@ -46,3 +46,12 @@
     align-items: center;
     gap: var(--adv-m-3);
 }
+
+// Vadim_Dyl_381073705: T-19 — бейджи плитки имеют z-index 6 и перекрывали
+// выпадающий список сортировки (choices по умолчанию z-index 1).
+.catalog-sorting .choices__list--dropdown,
+.catalog-sorting .choices__list[aria-expanded],
+.products-view-sort .choices__list--dropdown,
+.products-view-sort .choices__list[aria-expanded] {
+    z-index: 20;
+}

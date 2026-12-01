@@ -4,7 +4,7 @@
 @model AdvantShop.Areas.Mobile.Models.Home.MainPageProductsMobileViewModel
 @{
     var defaultViewMode = Model.Products.ProductViewMode.ToString().ToLower();
-    // Vadim_Dyl_356009222: ╨╜╨░ ╨│╨╗╨░╨▓╨╜╨╛╨╣ ╨▓ ╤Б╨┐╨╡╤Ж╨┐╤А╨╡╨┤╨╗╨╛╨╢╨╡╨╜╨╕╤П╤Е ╨┐╤А╨╛╨╝╨╛-╨╝╨░╤А╨║╨╡╤А╤Л ╨╜╨╡ ╨▓╤Л╨▓╨╛╨┤╨╕╨╝ (╨║╨░╨║ ╨▓ 12.0.5)
+    // Vadim_Dyl_356009222: на главной в спецпредложениях промо-маркеры не выводим (как в 12.0.5)
     Model.Products.HideMarkers = true;
     var routeParams = new
     {

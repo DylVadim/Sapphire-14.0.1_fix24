@@ -1,0 +1,43 @@
+// Vadim_Dyl_381073705: T-19 — единая обводка поверхностей, которые в 12.0.5
+// читались за счёт фона #f9f9f9 ($c15 в схеме Sapphire).
+// Фон не возвращаем: --cs-11 и cs-bg-4 сейчас #fff, иначе посереет весь сайт.
+// Граница — из цветовой схемы (--cs-2), как у карточек корзины в T-18.
+// Селекторы усилены: стили корзины (cart.module.js) подключаются после custom/index.scss.
+
+$surface-border: 1px solid var(--adv-surface-border-color, var(--cs-2));
+
+// Мини-корзина: позиция товара.
+.cart-mini-list .cart-mini-list__item {
+    border: $surface-border;
+}
+
+// Мини-корзина: «Оформить» — раньше выделялась серой заливкой, теперь только текст.
+.cart-mini-buttons .cart-mini-buttons-checkout {
+    box-sizing: border-box;
+    border: $surface-border;
+    background-color: var(--cs-11);
+    color: var(--cs-6);
+
+    &:hover {
+        border-color: var(--cs-6);
+        background-color: var(--cs-2);
+        color: var(--cs-6);
+    }
+}
+
+// История заказов: карточка заказа.
+.order-history-list .order-history-list__item {
+    border: $surface-border;
+}
+
+// Блоки товара/главной, которым фон давал cs-bg-4.
+.block-exuding.cs-bg-4,
+.recently-viewed-block.cs-bg-4,
+.news-block-row.cs-bg-4 {
+    border: $surface-border;
+}
+
+// Плашка cookies (mobile): фон был единственным выделением.
+.cookies-policy-block {
+    border: $surface-border;
+}
