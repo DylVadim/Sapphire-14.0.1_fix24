@@ -32,6 +32,8 @@
         }
     </script>
     @Html.Action("Favicon", "Common", new { area = "" })
+    @*Vadim_Dyl_394482551: отложенная загрузка сторонних скриптов — до _HeadScripts.*@
+    @Html.Partial("~/Templates/Neo/Views/Shared/_DeferThirdPartyScripts.cshtml")
     @Html.Partial("_HeadScripts", new { area = "Mobile" })
 </head>
 @{
@@ -66,6 +68,34 @@
     @Html.Partial("_BottomContainer")
     @Html.Action("CookiesPolicy", "Common", new { area = "" })
     @Html.RenderModules("mobile_body_end")
+    @*Vadim_Dyl_381073705: включаем отложенные CSS сразу, как только ссылки появились в DOM.
+       Платформенный onload ждёт загрузку ВСЕХ ссылок: один 404/зависший CSS оставлял страницу без стилей. *@
+    <script>
+        (function () {
+            'use strict';
+            function enableLazyStyles() {
+                var container = document.getElementById('linksLazy');
+                if (!container) {
+                    return false;
+                }
+                for (var i = 0; i < container.children.length; i++) {
+                    var link = container.children[i];
+                    if (link.tagName === 'LINK' && link.media === 'print') {
+                        link.media = 'all';
+                    }
+                }
+                return true;
+            }
+            if (!enableLazyStyles()) {
+                var observer = new MutationObserver(function () {
+                    if (enableLazyStyles()) {
+                        observer.disconnect();
+                    }
+                });
+                observer.observe(document.documentElement, { childList: true, subtree: true });
+            }
+        })();
+    </script>
     @Html.Partial("_FooterMobileScripts", new { area = "Mobile" })
     @Html.GetNotifyMessages()
     @Html.Action("MobileScript", "SocialWidget", new { area = "" })

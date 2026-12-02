@@ -3,6 +3,16 @@ using AdvantShop.SEO;
 
 namespace AdvantShop.Core.Services.Catalog.Warehouses
 {
+    /// <summary>
+    /// Vadim_Dyl_381073705: где показывать точку продаж на витрине.
+    /// </summary>
+    public enum WarehouseShowIn
+    {
+        All = 0,
+        TopPanelOnly = 1,
+        AvailabilityOnly = 2
+    }
+
     public class Warehouse
     {
         public int Id { get; set; }
@@ -24,6 +34,11 @@ namespace AdvantShop.Core.Services.Catalog.Warehouses
         public int SortOrder { get; set; }
 
         public bool Enabled { get; set; }
+
+        /// <summary>
+        /// Vadim_Dyl_381073705: шапка / вкладка «Наличие» / везде.
+        /// </summary>
+        public WarehouseShowIn ShowIn { get; set; }
 
         public int? CityId { get; set; }
 

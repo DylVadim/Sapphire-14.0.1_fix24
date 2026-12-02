@@ -30,7 +30,16 @@ namespace AdvantShop.ViewModel.ProductDetails
         public string Availble { get; set; }
 
         public bool IsAvailable { get; set; }
-        
+
+        // Vadim_Dyl_394482551: реальное наличие на складе (без подмены «под заказ»)
+        public bool IsReallyAvailable { get; set; }
+
+        // Vadim_Dyl_394482551: товар только под заказ (нет остатка или нет цены)
+        public bool IsPreOrderOnly { get; set; }
+
+        // Vadim_Dyl_394482551: цена по запросу (нулевая цена в каталоге)
+        public bool IsPriceOnRequest { get; set; }
+
         public bool IsAvailableForPurchase { get; set; }
         public bool IsAvailableForPurchaseOnCredit { get; set; }
         public bool IsAvailableForPurchaseOnBuyOneClick { get; set; }

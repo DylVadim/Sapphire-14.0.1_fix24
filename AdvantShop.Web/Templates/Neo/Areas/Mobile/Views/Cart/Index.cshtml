@@ -1,0 +1,63 @@
+@model AdvantShop.ViewModel.Cart.CartViewModel
+@{
+    Html.AddAsset("cart");
+}
+@*Vadim_Dyl_381073705: T-18 — мобильная корзина Neo на основе нативной Areas/Mobile/Views/Cart/Index.cshtml, добавлена печать корзины*@
+<div class="cart-page cart">
+    <div class="page-title-row cart-title-row">
+        <div class="cart-title page-title relative flex between-xs mobile-container-fluid middle-xs panel no-borders cs-br-1">
+            <h1 class="main-title p-n">@T("Cart.Index.ShoppingCart")</h1>
+            <div class="cart-page__cart-btns-wrap" data-ng-if="cartPage.cartData != null && cartPage.cartData.CartProducts.length > 0">
+                <a href="@Url.RouteUrl("PrintCart")" target="_blank" rel="noopener" title="Печать корзины"
+                   class="btn btn-small btn-icon btn--two-column cart-print-btn"></a>
+                <button type="button" class="btn btn-small btn-icon btn--two-column cart-share-btn" data-ng-click="cartPage.getUrlShareCart()" uib-tooltip-template="'UrlShare.html'" tooltip-trigger="'click'" tooltip-class="cart-page__url-share" tooltip-placement="bottom-right">
+                </button>
+                <button type="button" data-clear-cart="" data-ng-click="cartFull.clear($event)" class="btn btn-small btn-icon btn--two-column cart-clear-btn">
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    
+    <div data-module data-key="fullcartmessage" class="cart-fullcartmessage">
+        @Html.RenderModules("fullcartmessage")
+    </div>
+    @if (Model.ShowPriceAmountNextDiscountsInCart)
+    {
+        <div data-price-amount-cart data-is-mobile="true"></div>
+    }
+    <div data-cart-mobile-full data-link-as-quickview="@SettingsDesign.OnePageCatalog.ToLowerString()">
+        <div class="cart-full-loading">
+            <span class="icon-spinner-before icon-animate-spin-before cart-full-loading-text">
+                @T("Cart.Loading")
+            </span>
+        </div>
+    </div>
+    @Html.StaticBlock("shoppingcart")
+    @Html.RenderModules("shoppingcart")
+
+    @*Vadim_Dyl_381073705: T-18 — тот же блок, что на desktop (Rees46 и т.п.), ключ cart_upsell*@
+    @{
+        var cartUpsellBlock = Html.StaticBlock("cart_upsell");
+    }
+    @if (!string.IsNullOrWhiteSpace(cartUpsellBlock.ToHtmlString()))
+    {
+        <div class="cart-page__upsell cart-page__upsell--mobile cs-bg-4">
+            @*Vadim_Dyl_381073705: заголовок по умолчанию; код Rees46 вставляется в блок cart_upsell*@
+            <div class="cart-page__upsell-title">Товары, которые часто покупают вместе с вашими</div>
+            @cartUpsellBlock
+        </div>
+    }
+    
+    @Html.RenderModules("shoppingcart_after")
+</div>
+
+<script type="text/ng-template" id="UrlShare.html">
+    <div class="cart-page__url-share-block">
+        <input class="input-small" id="urlShareCart" ng-model="cartPage.urlShareCart" />
+        <button class="btn btn-small" data-ng-click="cartPage.copyToClipboard()">
+            <svg aria-hidden="true" focusable="false" class="octicon octicon-copy" viewBox="0 0 16 16" width="13" height="13" fill="currentColor" style="display: inline-block; user-select: none; vertical-align: text-bottom; overflow: visible;"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>
+        </button>
+    </div>
+</script>

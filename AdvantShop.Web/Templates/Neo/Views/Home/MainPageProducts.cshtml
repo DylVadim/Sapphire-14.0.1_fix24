@@ -1,4 +1,4 @@
-﻿@using AdvantShop.Catalog
+@using AdvantShop.Catalog
 @using AdvantShop.Helpers
 @model AdvantShop.ViewModel.Home.MainPageProductsViewModel
 
@@ -43,6 +43,7 @@
                     }
                 </header>
                 <div class="products-view products-view-tile row">
+                    @{ productList.HideMarkers = true; }
                     @Html.Partial("_ProductView", productList)
                 </div>
             </article>

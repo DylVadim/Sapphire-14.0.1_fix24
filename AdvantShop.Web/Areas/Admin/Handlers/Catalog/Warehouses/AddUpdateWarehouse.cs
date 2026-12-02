@@ -48,6 +48,7 @@ namespace AdvantShop.Web.Admin.Handlers.Catalog.Warehouses
             warehouse.TypeId = _model.TypeId;
             warehouse.SortOrder = _model.SortOrder;
             warehouse.Enabled = _model.Enabled;
+            warehouse.ShowIn = _model.ShowIn;
             warehouse.CityId = _model.CityId;
             warehouse.Address = _model.Address;
             warehouse.Longitude = _model.Longitude.TryParseFloat(true);

@@ -18,10 +18,11 @@ list.set('brandItem', 'manufacturers/brand1');
 list.set('bonusPage', 'getbonuscard');
 list.set('cart', 'cart');
 list.set('catalog', [
-    'categories/kategoriya-1?viewmode=Tile',
-    'categories/kategoriya-1?viewmode=List',
-    'categories/kategoriya-1?viewmode=Table',
-    'categories/kategoriya-1?viewmode=Single',
+    'catalog',
+    'categories/molotki?viewmode=Tile',
+    'categories/molotki?viewmode=List',
+    'categories/molotki?viewmode=Table',
+    'categories/poroshki?viewmode=Tile',
 ]);
 list.set('catalogsearch', 'search?q=%D0%BF%D0%BB%D0%B0%D1%82%D1%8C%D0%B5');
 list.set('checkout', 'checkout');

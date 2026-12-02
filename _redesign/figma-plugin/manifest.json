@@ -1,0 +1,11 @@
+{
+  "name": "Sapphire 14 — импорт вёрстки",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": ["*"],
+    "reasoning": "Загружает изображения товаров и иконки со стенда localhost:8848 и внешние картинки, которые встречаются на странице."
+  }
+}

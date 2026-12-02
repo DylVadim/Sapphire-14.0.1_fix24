@@ -1,4 +1,16 @@
 ﻿.bottom-panel {
+    &__menu-link {
+        .mobile-header__cart-count,
+        .mobile-header__wishlist-count {
+            top: -4px !important;
+            right: 0% !important;
+            font-size: 10px !important;
+            min-width: 20px !important;
+            min-height: 20px !important;
+            color: #fff !important;
+        }
+    }
+
     &__menu-icon {
         line-height: normal;
         min-height: 28px;

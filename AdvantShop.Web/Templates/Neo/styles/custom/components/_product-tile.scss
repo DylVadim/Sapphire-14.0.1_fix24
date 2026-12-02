@@ -1,0 +1,778 @@
+// Vadim_Dyl_393158024 (T-17): единая плитка товара — desktop + mobile.
+// Правки касаются только режима «плитка» (.products-view-tile / .products-view-mobile-modern-tile),
+// list/table и карточку товара не трогаем.
+// Селекторы намеренно с .products-view-item: стили плитки Neo подключаются после custom,
+// иначе равная специфичность перекрывает эти правила.
+
+@mixin adv-tile-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.products-view-tile {
+    .products-view-block {
+        display: flex;
+        height: 100%;
+    }
+
+    .products-view-block > .products-view-item {
+        flex: 1 1 auto;
+        height: auto;
+        // платформенное правило плитки запрещает padding-left (!important) — возвращаем внутренний отступ
+        padding-left: 12px !important;
+    }
+
+    .products-view-block,
+    .products-view-block > .products-view-item,
+    .products-view-pictures,
+    .products-view-picture-link {
+        min-width: 0;
+    }
+
+    .products-view-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 12px 12px 14px;
+        border-radius: 10px;
+        background-color: var(--cs-4);
+        box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+        box-sizing: border-box;
+        transition: box-shadow 0.2s ease;
+
+        &:hover {
+            box-shadow: 0 4px 16px rgb(0 0 0 / 16%);
+        }
+
+        // Фото: по центру, без искажений, одинаковая область у всех карточек.
+        .products-view-pictures {
+            order: 1;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            max-height: none;
+            aspect-ratio: 1 / 1;
+            margin: 0;
+            padding: 0 !important;
+            border-radius: 8px;
+            background-color: var(--cs-4);
+            overflow: hidden;
+        }
+
+        .products-view-picture-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100% !important;
+        }
+
+        .products-view-picture {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            object-fit: contain;
+            color: transparent;
+            font-size: 0;
+        }
+
+        // Маркеры под фото; бейдж скидки — отдельно, в левом верхнем углу.
+        .products-view-labels {
+            order: 2;
+            position: static;
+            align-items: flex-start;
+            gap: 4px;
+            min-height: 26px;
+            margin: 10px 0 6px;
+        }
+
+        .products-view-label {
+            margin: 0 0 4px;
+            text-align: left;
+        }
+
+        .products-view-label-inner {
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .products-view-label:has(.products-view-label-discount) {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: auto;
+            z-index: 6;
+            margin: 0;
+        }
+
+        .products-view-label-discount {
+            padding: 5px 9px;
+            border-radius: 4px;
+            background-color: var(--adv-tile-sale-bg);
+            color: var(--cs-4);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .products-view-label-recommend {
+            background-color: var(--cs-6);
+            color: var(--cs-4);
+        }
+
+        .products-view-label-sales {
+            background-color: var(--adv-tile-week-bg);
+            color: var(--cs-4);
+        }
+
+        // Дублирующий лейбл «нет в наличии» не нужен: ниже выводится статус наличия.
+        .products-view-label.availability {
+            display: none;
+        }
+
+        .adv-tile-promo {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .adv-tile-promo__item {
+            @include adv-tile-label;
+        }
+
+        .adv-tile-promo__item--week {
+            background-color: var(--adv-tile-week-bg);
+            color: var(--cs-4);
+        }
+
+        .adv-tile-promo__item--price {
+            background-color: var(--adv-tile-price-bg);
+            color: var(--adv-tile-price-color);
+        }
+
+        // Информация: артикул, затем название в 1–3 строки.
+        .products-view-info {
+            order: 3;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            margin-top: 0;
+        }
+
+        .products-view-meta {
+            order: -2;
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.3;
+        }
+
+        .products-view-meta-item-sku-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            overflow: visible;
+            font-size: 15px;
+            line-height: 1.3;
+        }
+
+        .products-view-tile-element {
+            color: var(--cs-1);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .products-view-meta-item-artNo {
+            color: var(--cs-6);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .products-view-name {
+            order: -1;
+            margin-top: 8px;
+            min-height: 3.75em;
+            font-size: 17px;
+            line-height: 1.25;
+        }
+
+        .products-view-name-link {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: var(--cs-1);
+            font-weight: 400;
+        }
+
+        // Цена: текущая крупным жирным, старая — справа, серым и меньшим кеглем.
+        .product-view-price-data {
+            order: 4;
+            width: 100%;
+            margin: 0;
+        }
+
+        // Место под цену зарезервировано: карточки без цены не должны быть ниже остальных.
+        .product-view-price-data:not(:has(.products-view-buttons-cell)) {
+            min-height: 40px;
+        }
+
+        .product-view-price-data:has(.products-view-buttons-cell) {
+            order: 5;
+            margin-top: auto;
+            padding-top: 6px;
+        }
+
+        .products-view-price {
+            width: 100%;
+            height: auto;
+            padding: 10px 0 0;
+
+            &::before {
+                display: none;
+            }
+        }
+
+        .price {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 2px 10px;
+            width: 100%;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .price-new {
+            order: -1;
+            font-size: 23px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--cs-1);
+        }
+
+        .price-old {
+            order: 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--cs-3);
+        }
+
+        .price-old .price-number,
+        .price-new .price-number {
+            font-size: inherit;
+        }
+
+        .price-discount {
+            display: none;
+        }
+
+        .adv-product-tile-stock {
+            margin: 2px 0 10px;
+            font-size: 13px;
+            line-height: 1.3;
+            text-transform: lowercase;
+        }
+
+        .adv-product-tile-stock--in {
+            color: var(--adv-tile-success);
+        }
+
+        .adv-product-tile-stock--out {
+            color: var(--adv-tile-danger);
+        }
+
+        // Кнопка «В корзину»: синяя, на всю ширину плитки.
+        .products-view-buttons-cell {
+            width: 100%;
+            margin-top: 0;
+        }
+
+        .products-view-buttons {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        // Кнопки модулей («Уведомить» и т.п.) приходят в своих div-обёртках — растягиваем их.
+        .products-view-buttons > div {
+            width: 100%;
+        }
+
+        .cart-add-container {
+            width: 100%;
+            --cart-add-container-width: 100%;
+            --cart-add-width: 100%;
+        }
+
+        .cart-add {
+            width: 100%;
+        }
+
+        .cart-add__button-add,
+        .products-view-buy,
+        .rar-product-view {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 8px;
+            background-color: var(--cs-6);
+            color: var(--cs-4);
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.2;
+
+            &::before {
+                display: none;
+            }
+
+            &:hover {
+                background-color: var(--cs-6);
+                color: var(--cs-4);
+                filter: brightness(0.94);
+            }
+        }
+
+        // «Уведомить» (нет в наличии) — та же ширина/высота, но родные цвета модуля.
+        .rar-product-view {
+            height: 47px;
+            min-height: 47px;
+            border: 0;
+            background-color: var(--cs-11);
+            color: var(--cs-6);
+
+            &:hover {
+                background-color: var(--cs-10);
+                color: var(--cs-6);
+                filter: none;
+            }
+        }
+
+        // Сравнение и избранное — в правом верхнем углу, всегда видимы.
+        .product-view-action {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            left: auto;
+            z-index: 7;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .compare-control,
+        .wishlist-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: 1px solid var(--cs-2);
+            border-radius: 4px;
+            background-color: var(--cs-4);
+            color: var(--cs-3);
+        }
+
+        .compare-control__icon,
+        .wishlist-control__icon {
+            font-size: 16px;
+        }
+
+        .compare-control.compare-state-add,
+        .wishlist-control.wishlist-state-add {
+            border-color: var(--cs-6);
+            color: var(--cs-6);
+        }
+    }
+}
+
+.products-view-mobile-modern-tile {
+    .mobile-product-view-item {
+        height: 100%;
+    }
+
+    .mobile-product-view-item > .mobile-product-view-item__inner {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 10px;
+        border-radius: 10px;
+        background-color: var(--cs-4);
+        box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+        box-sizing: border-box;
+    }
+
+    .mobile-product-view-item-image-wrap {
+        order: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        margin: 0 0 8px;
+        overflow: hidden;
+    }
+
+    .mobile-product-view-item-image-block {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .mobile-product-view-item,
+    .mobile-product-view-item-image-wrap,
+    .mobile-product-view-item-image-block {
+        min-width: 0;
+    }
+
+    .mobile-product-view-item-image {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        object-fit: contain;
+        color: transparent;
+        font-size: 0;
+    }
+
+    // Быстрый просмотр оставляем, но уводим вниз, чтобы не мешал иконкам.
+    .mobile-product-view-item__controls {
+        top: auto;
+        right: 8px;
+        bottom: 8px;
+        z-index: 8;
+    }
+
+    .products-view-labels {
+        order: 2;
+        position: static;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        width: 100%;
+        min-height: 26px;
+        margin: 6px 0 0;
+    }
+
+    .products-view-label {
+        margin: 0 0 4px;
+        text-align: left;
+    }
+
+    .products-view-label-inner {
+        border-radius: 4px;
+        padding: 4px 8px;
+    }
+
+    .products-view-label:has(.products-view-label-discount) {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: auto;
+        z-index: 6;
+        margin: 0;
+    }
+
+    .products-view-label-discount {
+        padding: 4px 8px;
+        border-radius: 4px;
+        background-color: var(--adv-tile-sale-bg);
+        color: var(--cs-4);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .products-view-label-recommend {
+        background-color: var(--cs-6);
+        color: var(--cs-4);
+    }
+
+    .products-view-label-sales {
+        background-color: var(--adv-tile-week-bg);
+        color: var(--cs-4);
+    }
+
+    .products-view-label.availability {
+        display: none;
+    }
+
+    .adv-tile-promo {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+    }
+
+    .adv-tile-promo__item {
+        @include adv-tile-label;
+    }
+
+    .adv-tile-promo__item--week {
+        background-color: var(--adv-tile-week-bg);
+        color: var(--cs-4);
+    }
+
+    .adv-tile-promo__item--price {
+        background-color: var(--adv-tile-price-bg);
+        color: var(--adv-tile-price-color);
+    }
+
+    .mobile-prod-info-wrap {
+        order: 2;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .mobile-prod-artno {
+        order: -2;
+        display: flex;
+        align-items: baseline;
+        gap: 5px;
+        margin: 0 0 6px;
+        color: var(--cs-1);
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    .adv-tile-artno-label {
+        color: var(--cs-1);
+        font-weight: 700;
+    }
+
+    .products-view-meta-item-artNo-mobile {
+        color: var(--cs-6);
+        font-weight: 700;
+    }
+
+    .mobile-product-view-item__name {
+        order: -1;
+        min-height: 3.9em;
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 1.3;
+    }
+
+    .mobile-product-view-item__name .prod-name {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        color: var(--cs-1);
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner > .mobile-product-view-item-price-data {
+        order: 0;
+        min-height: 24px;
+        padding: 0 0 2px;
+        margin: 0;
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item-price-data {
+        order: 3;
+        width: 100%;
+        margin: 4px 0 0;
+        padding: 0;
+    }
+
+    .products-view__meta,
+    .mobile-product-view-item__colors-wrap {
+        order: 1;
+    }
+
+    .products-view-price {
+        width: 100%;
+        padding: 6px 0 0;
+
+        &::before {
+            display: none;
+        }
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner .price {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 8px;
+        width: 100%;
+        margin: 0;
+        font-weight: 400;
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner .price-new {
+        order: -1;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--cs-1);
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner .price-old {
+        order: 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--cs-3);
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner .price-old .price-number,
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner .price-new .price-number {
+        font-size: inherit;
+    }
+
+    .mobile-prod-info-wrap > .mobile-product-view-item__inner .price-discount {
+        display: none;
+    }
+
+    .adv-product-tile-stock {
+        margin: 2px 0 8px;
+        font-size: 12px;
+        line-height: 1.3;
+        text-transform: lowercase;
+    }
+
+    .adv-product-tile-stock--in {
+        color: var(--adv-tile-success);
+    }
+
+    .adv-product-tile-stock--out {
+        color: var(--adv-tile-danger);
+    }
+
+    .mobile-product-view-item > .mobile-product-view-item-price-data {
+        order: 3;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .mobile-product-view-item__btn-wrap,
+    .products-view-buttons-cell,
+    .products-view-buttons,
+    .cart-add-container,
+    .cart-add {
+        width: 100%;
+    }
+
+    .products-view-buttons {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .products-view-buttons > div {
+        width: 100%;
+    }
+
+    .cart-add-container {
+        --cart-add-container-width: 100%;
+        --cart-add-width: 100%;
+    }
+
+    .cart-add__button-add,
+    .products-view-buy,
+    .rar-product-view {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 8px;
+        background-color: var(--cs-6);
+        color: var(--cs-4);
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+
+        &::before {
+            display: none;
+        }
+
+        &:hover {
+            background-color: var(--cs-6);
+            color: var(--cs-4);
+            filter: brightness(0.94);
+        }
+    }
+
+    // «Уведомить» (нет в наличии) — та же ширина/высота, родные цвета модуля.
+    .rar-product-view {
+        height: 42px;
+        min-height: 42px;
+        background-color: var(--cs-11);
+        color: var(--cs-6);
+
+        &:hover {
+            background-color: var(--cs-10);
+            color: var(--cs-6);
+            filter: none;
+        }
+    }
+
+    .product-view-action {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        left: auto;
+        z-index: 7;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .compare-control,
+    .wishlist-control {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 1px solid var(--cs-2);
+        border-radius: 4px;
+        background-color: var(--cs-4);
+        color: var(--cs-3);
+    }
+
+    .compare-control__icon,
+    .wishlist-control__icon {
+        font-size: 15px;
+    }
+
+    .compare-control.compare-state-add,
+    .wishlist-control.wishlist-state-add {
+        border-color: var(--cs-6);
+        color: var(--cs-6);
+    }
+}

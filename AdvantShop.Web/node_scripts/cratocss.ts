@@ -7,7 +7,7 @@ import postcss from 'postcss';
 import postcssUrl from 'postcss-url';
 import postcssDiscard, { type PostcssDiscardOptions } from 'postcss-discard';
 import { minify } from 'csso';
-import { processCSS } from './cratocss.helpers';
+import { processCSS, processCSSDocument } from './cratocss.helpers';
 
 interface CratocssOptions {
     baseURL: string;
@@ -23,6 +23,7 @@ interface CratocssOptions {
     cssUrlOptions?: postcssUrl.Options;
     presetStyles?: string;
     browserOptions?: { headless?: boolean };
+    skipMissingPages?: boolean;
 }
 
 interface CSSRuleData {
@@ -40,6 +41,60 @@ type CSSRuleItem = CSSRuleData | CSSMediaRuleData;
 interface ProcessItemGrabResult {
     css: string;
     errors: string;
+}
+
+// Свойства, влияющие на позиционирование/размеры/отступы. Правила с ними
+// добавляем в критический CSS даже для элементов вне первого экрана и скрытых
+// компонентов (popover, cookies, футер) — иначе при загрузке макет «прыгает».
+// Vadim_Dyl_381073705
+const LAYOUT_PROPERTY_SOURCE =
+    '(?:^|[;{])\\s*(?:display|position|inset|inset-[a-z]+|top|right|bottom|left|float|clear|z-index|' +
+    'width|height|min-width|min-height|max-width|max-height|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|' +
+    'gap|row-gap|column-gap|flex|flex-basis|flex-direction|flex-wrap|flex-grow|flex-shrink|order|' +
+    'align-content|align-items|align-self|justify-content|justify-items|justify-self|' +
+    'grid|grid-template(?:-[a-z]+)?|grid-auto(?:-[a-z]+)?|grid-column(?:-[a-z]+)?|grid-row(?:-[a-z]+)?|' +
+    'aspect-ratio|overflow(?:-[xy])?|box-sizing|columns|column-count|column-width|object-fit)\\s*:';
+
+// Компоненты, которые создаются JS-ом уже после первого рендера (город-попап,
+// модалки, подсказки поиска). В debug-режиме их может не быть в DOM, но правила
+// позиционирования нужны сразу — иначе блок рендерится в потоке и сдвигает макет.
+const ALWAYS_LAYOUT_SELECTOR_PREFIXES = [
+    'adv-popover',
+    'cookies-policy',
+    'modal-',
+    'tooltip',
+    'notify',
+    'search-suggest',
+    'autocomplete',
+    'sticky-element',
+];
+
+// tsx/esbuild добавляет вызовы __name(...) в source функций; в браузере их нет.
+// Убираем их перед передачей функции в page.evaluate/new Function.
+// Vadim_Dyl_381073705
+const getFunctionSource = (fn: { toString(): string }): string => fn.toString().replace(/__name\([^)]*\);?/gu, '');
+
+// Vadim_Dyl_381073705 (T-20): внешние скрипты (Яндекс.Метрика, Adfox, rees46,
+// share2, чаты) на стенде часто не отвечают, и page.goto(load)/networkidle
+// висит до таймаута. Критическому CSS внешние ресурсы не нужны — блокируем
+// всё, что не с hostname стенда.
+const isExternalUrl = (raw: string, base: URL): boolean => {
+    try {
+        const url = new URL(raw);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+        return url.hostname !== base.hostname;
+    } catch {
+        return false;
+    }
+};
+
+export async function blockExternalRequests(context: BrowserContext, baseURL: URL): Promise<void> {
+    await context.route('**/*', (route) => {
+        if (isExternalUrl(route.request().url(), baseURL)) {
+            return route.abort();
+        }
+        return route.continue();
+    });
 }
 
 interface PreparedPageData {
@@ -72,6 +127,7 @@ class Cratocss {
     cacheCSSRules: Map<string, CSSRuleItem[]>;
     presetStyles: string | undefined;
     browserOptions: { headless?: boolean };
+    skipMissingPages: boolean;
 
     constructor(options: CratocssOptions) {
         if (typeof options.baseURL === 'undefined') {
@@ -98,12 +154,13 @@ class Cratocss {
             ],
         };
         this.cssUrlOptions = options.cssUrlOptions;
-        this.timeout = 60000;
+        this.timeout = 120000;
         this.cacheCSSRules = new Map();
         this.presetStyles = options.presetStyles;
         this.browserOptions = options.browserOptions ?? {
             headless: true,
         };
+        this.skipMissingPages = options.skipMissingPages ?? false;
     }
 
     /**
@@ -127,16 +184,12 @@ class Cratocss {
 
                     for (const el of elements) {
                         boundingBox = el.getBoundingClientRect();
-                        if (boundingBox.height === 0 || boundingBox.width === 0) {
-                            if ((el as HTMLElement).style.getPropertyValue('display') === 'none') {
-                                (el as HTMLElement).style.setProperty('display', 'initial', 'important');
-                            }
-                            if (['hidden', 'collapse'].some((item) => (el as HTMLElement).style.getPropertyValue('visibility') === item)) {
-                                (el as HTMLElement).style.setProperty('visibility', 'visible', 'important');
-                            }
-                            boundingBox = el.getBoundingClientRect();
-                        }
 
+                        // Vadim_Dyl_381073705 (T-20): не меняем display/visibility
+                        // у скрытых элементов. Каждое такое изменение вызывало
+                        // принудительный reflow на большой странице (brandItem —
+                        // минуты). Layout-правила скрытых блоков собирает
+                        // processCSSDocument отдельным проходом.
                         if (boundingBox.y <= window.innerHeight) {
                             resultEvaluate.push(el);
                         }
@@ -347,10 +400,12 @@ class Cratocss {
 
         const context = await browser.newContext(contextOptions);
         context.setDefaultTimeout(this.timeout);
+        await blockExternalRequests(context, this.baseURL);
 
         const dataUrlsWithContext = await this.preparePages(data, async () => {
             const contextCustom = await browser.newContext(contextOptions);
             contextCustom.setDefaultTimeout(this.timeout);
+            await blockExternalRequests(contextCustom, this.baseURL);
             return contextCustom;
         });
 
@@ -404,6 +459,11 @@ class Cratocss {
                     url: validUrlList,
                     context,
                 });
+            } else if (this.skipMissingPages) {
+                // Vadim_Dyl_381073705: на стендах нет части демо-страниц (bonusPage и т.п.).
+                // Не валим весь прогон — пропускаем только этот ключ.
+                // eslint-disable-next-line no-console
+                console.warn(`Cratocss: пропущен "${name}" — нет ни одного рабочего URL`);
             } else {
                 throw new Error(`Not founded working page in ${name}`);
             }
@@ -450,47 +510,107 @@ class Cratocss {
         const elementsVisible = await this.getElementsVisible(page);
 
         return await page.evaluate(
-            // eslint-disable-next-line no-shadow
-            ({ elementsVisible, rules, processCSSRaw }: { elementsVisible: Element[]; rules: CSSRuleItem[]; processCSSRaw: string }) => {
+            ({
+                elementsVisible: elements,
+                rules: cssRules,
+                processCSSRaw,
+                processCSSDocumentRaw,
+                layoutPropertySource,
+                alwaysLayoutPrefixes,
+            }: {
+                elementsVisible: Element[];
+                rules: CSSRuleItem[];
+                processCSSRaw: string;
+                processCSSDocumentRaw: string;
+                layoutPropertySource: string;
+                alwaysLayoutPrefixes: string[];
+                // eslint-disable-next-line complexity -- разбор CSS: media, selector и layout-правила
+            }) => {
                 // eslint-disable-next-line no-new-func
                 const processCSSLocal = new Function(`return ${processCSSRaw}`);
+                // eslint-disable-next-line no-new-func
+                const processCSSDocumentLocal = new Function(`return ${processCSSDocumentRaw}`);
+                const layoutPropertyRegExp = new RegExp(layoutPropertySource, 'iu');
                 const result = new Set<string>();
                 let errors = '';
-                for (const ruleItem of rules) {
+
+                for (const ruleItem of cssRules) {
                     if (typeof ruleItem === 'undefined' || ruleItem === null) {
                         continue;
                     }
-                    for (const element of elementsVisible) {
-                        if (
-                            (typeof ruleItem === 'undefined' ||
-                                !('selectorText' in ruleItem) ||
-                                typeof (ruleItem as CSSRuleData).selectorText === 'undefined' ||
-                                (ruleItem as CSSRuleData).selectorText === null) &&
-                            window.matchMedia((ruleItem as CSSMediaRuleData).conditionText).matches
-                        ) {
-                            const mediaRules = new Set<string>();
 
-                            for (const { selectorText, cssText } of (ruleItem as CSSMediaRuleData).rulesMedia) {
+                    const isMediaRule =
+                        !('selectorText' in ruleItem) ||
+                        typeof (ruleItem as CSSRuleData).selectorText === 'undefined' ||
+                        (ruleItem as CSSRuleData).selectorText === null;
+
+                    if (isMediaRule) {
+                        if (!window.matchMedia((ruleItem as CSSMediaRuleData).conditionText).matches) {
+                            continue;
+                        }
+
+                        // Правила для ниже-первого-экрана/скрытых элементов внутри media.
+                        const documentMediaRules = new Set<string>();
+                        for (const { selectorText, cssText } of (ruleItem as CSSMediaRuleData).rulesMedia || []) {
+                            if (!layoutPropertyRegExp.test(cssText)) continue;
+                            if (typeof selectorText === 'string' && alwaysLayoutPrefixes.some((prefix) => selectorText.includes(prefix))) {
+                                const bodyMatch = cssText.match(/\{.+\s*\}$/u);
+                                // eslint-disable-next-line max-depth
+                                if (bodyMatch) {
+                                    documentMediaRules.add(`${selectorText}${bodyMatch[0]}`);
+                                }
+                                continue;
+                            }
+                            processCSSDocumentLocal()(
+                                selectorText,
+                                cssText,
                                 // eslint-disable-next-line no-loop-func
-                                processCSSLocal()(element, selectorText, cssText, ([cssError, css]: [error?: string, css?: string]) => {
+                                ([cssError, css]: [error?: string, css?: string]) => {
                                     if (cssError && cssError.length > 0) {
                                         errors += cssError;
                                     }
                                     if (typeof css === 'string') {
-                                        mediaRules.add(css);
+                                        documentMediaRules.add(css);
                                     }
-                                });
-                            }
+                                },
+                            );
+                        }
+                        if (documentMediaRules.size > 0) {
+                            result.add(`@media ${(ruleItem as CSSMediaRuleData).conditionText}{${Array.from(documentMediaRules).join('')}}`);
+                        }
 
-                            if (mediaRules.size > 0) {
-                                result.add(`@media ${(ruleItem as CSSMediaRuleData).conditionText}{${Array.from(mediaRules).join('')}}`);
+                        const mediaRules = new Set<string>();
+                        for (const { selectorText, cssText } of (ruleItem as CSSMediaRuleData).rulesMedia || []) {
+                            for (const element of elements) {
+                                processCSSLocal()(
+                                    element,
+                                    selectorText,
+                                    cssText,
+                                    // eslint-disable-next-line no-loop-func
+                                    ([cssError, css]: [error?: string, css?: string]) => {
+                                        if (cssError && cssError.length > 0) {
+                                            errors += cssError;
+                                        }
+                                        if (typeof css === 'string') {
+                                            mediaRules.add(css);
+                                        }
+                                    },
+                                );
                             }
-                        } else {
-                            // eslint-disable-next-line no-loop-func
+                        }
+
+                        if (mediaRules.size > 0) {
+                            result.add(`@media ${(ruleItem as CSSMediaRuleData).conditionText}{${Array.from(mediaRules).join('')}}`);
+                        }
+                    } else {
+                        const { selectorText, cssText } = ruleItem as CSSRuleData;
+
+                        for (const element of elements) {
                             processCSSLocal()(
                                 element,
-                                (ruleItem as CSSRuleData).selectorText,
-                                (ruleItem as CSSRuleData).cssText,
+                                selectorText,
+                                cssText,
+                                // eslint-disable-next-line no-loop-func
                                 ([cssError, css]: [error?: string, css?: string]) => {
                                     if (cssError && cssError.length > 0) {
                                         errors += cssError;
@@ -501,8 +621,33 @@ class Cratocss {
                                 },
                             );
                         }
+
+                        if (layoutPropertyRegExp.test(cssText)) {
+                            if (typeof selectorText === 'string' && alwaysLayoutPrefixes.some((prefix) => selectorText.includes(prefix))) {
+                                const bodyMatch = cssText.match(/\{.+\s*\}$/u);
+                                // eslint-disable-next-line max-depth
+                                if (bodyMatch) {
+                                    result.add(`${selectorText}${bodyMatch[0]}`);
+                                }
+                            } else {
+                                processCSSDocumentLocal()(
+                                    selectorText,
+                                    cssText,
+                                    // eslint-disable-next-line no-loop-func
+                                    ([cssError, css]: [error?: string, css?: string]) => {
+                                        if (cssError && cssError.length > 0) {
+                                            errors += cssError;
+                                        }
+                                        if (typeof css === 'string') {
+                                            result.add(css);
+                                        }
+                                    },
+                                );
+                            }
+                        }
                     }
                 }
+
                 return {
                     css: Array.from(result).join(''),
                     errors,
@@ -511,7 +656,10 @@ class Cratocss {
             {
                 elementsVisible,
                 rules,
-                processCSSRaw: processCSS.toString(),
+                processCSSRaw: getFunctionSource(processCSS),
+                processCSSDocumentRaw: getFunctionSource(processCSSDocument),
+                layoutPropertySource: LAYOUT_PROPERTY_SOURCE,
+                alwaysLayoutPrefixes: ALWAYS_LAYOUT_SELECTOR_PREFIXES,
             },
         );
     }
@@ -535,11 +683,19 @@ class Cratocss {
         }
 
         for (const item of urls) {
-            // eslint-disable-next-line no-await-in-loop
-            response = await fetch(item, {
-                method: 'GET',
-                headers,
-            });
+            try {
+                // eslint-disable-next-line no-await-in-loop
+                response = await fetch(item, {
+                    method: 'GET',
+                    headers,
+                    // Проверка доступности не должна вешать весь прогон.
+                    signal: AbortSignal.timeout(20000),
+                });
+            } catch (error) {
+                // eslint-disable-next-line no-console
+                console.warn(`Cratocss: проверка URL "${item}" не удалась: ${error instanceof Error ? error.message : String(error)}`);
+                continue;
+            }
             if (!response.ok && options?.ignoreStatusCodeError !== true) {
                 // eslint-disable-next-line no-console
                 console.error(`Response returned ${response.status} "${response.statusText}" by url ${item}`);
@@ -555,27 +711,50 @@ class Cratocss {
         try {
             const result: [string, string] = ['', ''];
             const page = await context.newPage();
+            let successCount = 0;
 
             for (const urlListItem of urlList) {
-                // eslint-disable-next-line no-await-in-loop
-                await page.goto(urlListItem);
-
-                // eslint-disable-next-line no-await-in-loop
-                await page.waitForLoadState();
-
-                if (this.screenshots) {
-                    const urlCurrent = page.url();
+                try {
+                    // eslint-disable-next-line no-console
+                    console.log(`Cratocss: ${name} — ${urlListItem}`);
+                    // Vadim_Dyl_381073705: одна медленная/битая страница не должна
+                    // валить сборку критического CSS для остальных ключей.
+                    // Внешние запросы уже заблокированы, поэтому load ждёт только
+                    // локальные ресурсы; ограничиваем его 15 секундами.
                     // eslint-disable-next-line no-await-in-loop
-                    await page.screenshot({ path: `${this.output}/${urlCurrent.replaceAll(/\W/gu, '_')}.png` });
-                }
+                    await page.goto(urlListItem, { waitUntil: 'domcontentloaded', timeout: 60000 });
 
-                // eslint-disable-next-line no-await-in-loop
-                const { css, errors } = await this.#processItemGrab(page);
+                    // eslint-disable-next-line no-await-in-loop
+                    await page.waitForLoadState('load', { timeout: 15000 }).catch(() => undefined);
 
-                result[0] += css;
+                    // Vadim_Dyl_381073705: даём Angular инициализировать карусели,
+                    // popover/города и cookies — их правила позиционирования тоже
+                    // должны попасть в критический CSS.
+                    // eslint-disable-next-line no-await-in-loop
+                    await page
+                        .waitForFunction('window.angular && window.angular.element(document).injector()', null, { timeout: 10000 })
+                        .catch(() => undefined);
+                    // eslint-disable-next-line no-await-in-loop
+                    await page.waitForTimeout(500);
 
-                if (errors) {
-                    result[1] += `${errors}\n\r`;
+                    if (this.screenshots) {
+                        const urlCurrent = page.url();
+                        // eslint-disable-next-line no-await-in-loop
+                        await page.screenshot({ path: `${this.output}/${urlCurrent.replaceAll(/\W/gu, '_')}.png` });
+                    }
+
+                    // eslint-disable-next-line no-await-in-loop
+                    const { css, errors } = await this.#processItemGrab(page);
+
+                    result[0] += css;
+                    successCount += 1;
+
+                    if (errors) {
+                        result[1] += `${errors}\n\r`;
+                    }
+                } catch (error) {
+                    // eslint-disable-next-line no-console
+                    console.warn(`Cratocss: пропущен URL "${urlListItem}" (${name}): ${error instanceof Error ? error.message : String(error)}`);
                 }
             }
 
@@ -584,6 +763,12 @@ class Cratocss {
             if (result[1].length > 0) {
                 // eslint-disable-next-line no-console
                 console.error(result[1]);
+            }
+
+            if (successCount === 0) {
+                // eslint-disable-next-line no-console
+                console.warn(`Cratocss: "${name}" пропущен — ни одна страница не загрузилась`);
+                return;
             }
 
             const resultMinified = minify((this.presetStyles ?? '') + result[0]).css;
@@ -597,7 +782,7 @@ class Cratocss {
             await writeFile(path.resolve(output, this.#getFilenameCriticalCSS(name)), resultMinified);
         } catch (err) {
             process.stderr.write(`Page: ${name}\n\r${(err as Error).message}\n\r${(err as Error).stack}`);
-            process.exit(1);
+            if (!this.skipMissingPages) process.exit(1);
         }
     }
 }

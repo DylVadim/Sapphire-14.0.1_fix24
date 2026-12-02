@@ -188,7 +188,8 @@ namespace AdvantShop.Handlers.Cart
                 IsWishListVisibility = SettingsDesign.WishListVisibility,
 
                 //GlorySoft_006
-                TotalWeight = string.Format("{0} {1}", _cart.Where(x => x.Offer != null).Sum(x => x.Offer.GetWeight() * x.Amount).ToString("F3"), LocalizationService.GetResource("Product.ProductInfo.Kg")),
+                // Vadim_Dyl_381073705: T-18 — ключ Product.ProductInfo.Kg удалён в 13.0.6; в 14.0.1 единица — Product.Weight.Kg.
+                TotalWeight = string.Format("{0} {1}", _cart.Where(x => x.Offer != null).Sum(x => x.Offer.GetWeight() * x.Amount).ToString("F3"), LocalizationService.GetResource("Product.Weight.Kg")),
                 TaxesNames = taxes.Select(tax => tax.Name).AggregateString(','),
                 TaxesPrice = taxes.Any(x => x.Sum.HasValue) ? taxes.Sum(x => x.Sum).Value.FormatPrice(SettingsCatalog.DefaultCurrency) : "-",
             };
@@ -227,7 +228,31 @@ namespace AdvantShop.Handlers.Cart
                 }
             }
 
+            // Vadim_Dyl_381073705: T-18 — цены с неразрывным пробелом: «100 000 000 ₽» не переносится.
+            foreach (var cartProduct in model.CartProducts)
+            {
+                cartProduct.Price = ToNbsp(cartProduct.Price);
+                cartProduct.PriceWithDiscount = ToNbsp(cartProduct.PriceWithDiscount);
+                cartProduct.Cost = ToNbsp(cartProduct.Cost);
+                cartProduct.CostWithoutDiscount = ToNbsp(cartProduct.CostWithoutDiscount);
+            }
+
+            model.TotalProductPrice = ToNbsp(model.TotalProductPrice);
+            model.TotalPrice = ToNbsp(model.TotalPrice);
+            model.DiscountPrice = ToNbsp(model.DiscountPrice);
+            model.DiscountOnTotalPriceAmount = ToNbsp(model.DiscountOnTotalPriceAmount);
+            model.Certificate = ToNbsp(model.Certificate);
+            model.TaxesPrice = ToNbsp(model.TaxesPrice);
+
+            if (model.Coupon != null)
+                model.Coupon.Price = ToNbsp(model.Coupon.Price);
+
             return model;
+        }
+
+        private static string ToNbsp(string value)
+        {
+            return value?.Replace(" ", "\u00A0");
         }
     }
 }

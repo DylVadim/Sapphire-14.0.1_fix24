@@ -48,6 +48,11 @@ namespace AdvantShop.ViewModel.ProductDetails
         public float AmountBuy { get; }
         public bool Main { get; }
         public bool IsAvailable { get; }
+        // Vadim_Dyl_394482551: состояния карточки товара (реальное наличие,
+        // «под заказ», «цена по запросу») — чтобы шаблон не путал их с IsAvailable.
+        public bool IsReallyAvailable { get; }
+        public bool IsPreOrderOnly { get; }
+        public bool IsPriceOnRequest { get; }
         public string Available { get; }
         public bool AllowBuyOutOfStockProducts { get; }
         public bool IsAvailableForPurchase { get; }
@@ -87,6 +92,12 @@ namespace AdvantShop.ViewModel.ProductDetails
             AllowBuyOutOfStockProducts = product.AllowBuyOutOfStockProducts();
             IsAvailable = isAvailable || AllowBuyOutOfStockProducts;
 
+            // Vadim_Dyl_394482551: «под заказ» — только если товара нет или нет цены,
+            // а не любой товар с включённым AllowPreOrder (как было раньше).
+            IsReallyAvailable = isAvailable;
+            IsPreOrderOnly = product.AllowPreOrder && (finalPrice <= 0 || amountByMultiplicity <= 0);
+            IsPriceOnRequest = offer.RoundedPrice <= 0 && isAvailable && !IsPreOrderOnly;
+
             var showCountWarehousesWithAvailable = 
                 isAvailable 
                 && SettingsCatalog.ShowAvailableInWarehouseInProduct 
@@ -117,8 +128,10 @@ namespace AdvantShop.ViewModel.ProductDetails
                     ? string.Format(availableInWarehouseText, warehouseAmount)
                     : string.Empty);
 
-            if (product.AllowPreOrder && Amount > 0/*GlorySoft_022 (RoundedPrice <= 0 || Amount <= 0)*/)
+            if (IsPreOrderOnly)
             {
+                // Vadim_Dyl_394482551: статус «под заказ» показываем красным,
+                // но покупку не блокируем — в шаблоне будет кнопка «Под заказ».
                 IsAvailable = true;
                 Available = LocalizationService.GetResource("Product.AvailablePreorder");
             }

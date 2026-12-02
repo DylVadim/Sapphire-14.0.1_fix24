@@ -17,9 +17,16 @@
     @Html.GetPageKeywords(asMetaLink: true)
     @Html.GetNoFollowTag()
     @Html.GetCanonicalTag()
+    @*Vadim_Dyl_394482551: загрузчик сторонних скриптов ставим до _Head,
+      чтобы он перехватил динамические вставки Метрики/rees46/share2/Adfox.*@
+    @if (string.Equals(Html.GetAdvTemplate()?.ToString(), "neo", StringComparison.OrdinalIgnoreCase))
+    {
+        @Html.Partial("~/Templates/Neo/Views/Shared/_DeferThirdPartyScripts.cshtml")
+    }
     @Html.Partial("_Head")
     @Html.Action("Favicon", "Common")
-	<meta name="viewport" content="width=device-width, initial-scale=0.1, user-scalable=yes" />
+	@*Vadim_Dyl_381073705: initial-scale=0.1 давал кратковременный zoom/«другой размер» на mobile.*@
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes" />
     <script>
         window.v = '@(hash > 0 ? hash : -hash)';
     </script>

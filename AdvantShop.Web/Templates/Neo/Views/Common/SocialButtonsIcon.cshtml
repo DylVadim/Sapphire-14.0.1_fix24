@@ -1,0 +1,97 @@
+@using AdvantShop.Configuration
+@using System.Text.RegularExpressions
+@{
+    // Vadim_Dyl_394482551: иконка «Поделиться» без подписи.
+    // В SocialShareCustomCode подпись «Поделиться:» приходит из настроек,
+    // поэтому вырезаем её до отрисовки — иначе она мелькает до загрузки CSS
+    // и сдвигает сетку карточки.
+    var shareCode = SettingsSocial.SocialShareCustomCode;
+    var showShare = SettingsSocial.SocialShareEnabled && !string.IsNullOrEmpty(shareCode);
+
+    if (showShare)
+    {
+        shareCode = Regex.Replace(shareCode, @"<span[^>]*>.*?</span>", string.Empty, RegexOptions.Singleline | RegexOptions.IgnoreCase);
+    }
+}
+@if (showShare)
+{
+    <div class="social-btns">
+        @Html.Raw(shareCode)
+        @* Пока Яндекс-скрипт не отрисовал кнопку, держим иконку на месте.
+           Inline SVG виден сразу, без ожидания CSS и шрифтов. *@
+        <span class="adv-share-placeholder" aria-hidden="true" style="display:inline-block;line-height:0">
+            <svg width="20" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.7973 3.67369C13.1056 4.2012 13.678 4.55556 14.3331 4.55556C15.315 4.55556 16.1109 3.75962 16.1109 2.77778C16.1109 1.79594 15.315 1 14.3331 1C13.3513 1 12.5553 1.79594 12.5553 2.77778C12.5553 3.10449 12.6435 3.41062 12.7973 3.67369ZM12.7973 3.67369L5.20231 8.10408M5.20231 8.10408C4.89393 7.57658 4.32157 7.22222 3.66645 7.22222C2.68461 7.22222 1.88867 8.01816 1.88867 9C1.88867 9.98184 2.68461 10.7778 3.66645 10.7778C4.32157 10.7778 4.89393 10.4234 5.20231 9.89592M5.20231 8.10408C5.35609 8.36715 5.44423 8.67328 5.44423 9C5.44423 9.32672 5.35609 9.63285 5.20231 9.89592M5.20231 9.89592L12.7973 14.3263M12.7973 14.3263C13.1056 13.7988 13.678 13.4444 14.3331 13.4444C15.315 13.4444 16.1109 14.2404 16.1109 15.2222C16.1109 16.2041 15.315 17 14.3331 17C13.3513 17 12.5553 16.2041 12.5553 15.2222C12.5553 14.8955 12.6435 14.5894 12.7973 14.3263Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </span>
+    </div>
+
+    <script>
+        (function () {
+            if (window.__advShareMobileFix) {
+                return;
+            }
+            window.__advShareMobileFix = true;
+
+            // Vadim_Dyl_394482551: мобильный Яндекс-шаринг создаётся внутри
+            // карусели с transform, из-за чего position: fixed считается
+            // от неё, а не от viewport. Переносим нижний лист в body.
+            function moveMobileShare() {
+                var popup = document.querySelector('.ya-share2__popup_mobile');
+                if (popup && popup.parentElement !== document.body) {
+                    document.body.appendChild(popup);
+                }
+            }
+
+            function syncSharePlaceholder() {
+                document.querySelectorAll('.social-btns').forEach(function (box) {
+                    var yandex = box.querySelector('.ya-share2');
+                    var placeholder = box.querySelector('.adv-share-placeholder');
+                    if (yandex && placeholder) {
+                        placeholder.style.display = yandex.children.length ? 'none' : '';
+                    }
+                });
+            }
+
+            function syncShare() {
+                moveMobileShare();
+                syncSharePlaceholder();
+            }
+
+            function observeShare(container) {
+                if (!container || container.__advShareObserved) {
+                    return;
+                }
+                container.__advShareObserved = true;
+                new MutationObserver(syncShare).observe(container, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['class']
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                var trigger = e.target.closest('.social-btns .ya-share2__link_more');
+                if (!trigger) {
+                    return;
+                }
+                observeShare(trigger.closest('.ya-share2'));
+                setTimeout(syncShare, 0);
+                setTimeout(syncShare, 120);
+                setTimeout(syncShare, 350);
+            });
+
+            function initShare() {
+                document.querySelectorAll('.social-btns .ya-share2').forEach(observeShare);
+                syncSharePlaceholder();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initShare);
+            } else {
+                initShare();
+            }
+        })();
+    </script>
+}

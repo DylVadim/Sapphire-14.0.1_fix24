@@ -1,0 +1,229 @@
+@using AdvantShop.Catalog
+@using AdvantShop.Core.Services.Catalog
+@using AdvantShop.FilePath
+@model AdvantShop.ViewModel.Checkout.PrintCartViewModel
+@{
+    Html.AddAsset("printorder");
+}
+@*Vadim_Dyl_381073705: T-18 — печать корзины (маршрут printcart). Форма повторяет печать заказа 14.0.1,
+  данные берутся из PrintCartHandler. В 14.0.1 этой вью не было — printcart возвращал 500.*@
+@{
+    Layout = null;
+    var customer = Model.Customer;
+    var contact = Model.Contact ?? new AdvantShop.Customers.CustomerContact();
+    var currency = Model.Currency;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="robots" content="nofollow" />
+    <base href="@UrlService.GetUrl()" />
+    @Html.RenderAssets(stylesLazyLoad: false)
+    <link href="userfiles/extra.css" rel="stylesheet" type="text/css" />
+    <link href="userfiles/saas.css" rel="stylesheet" type="text/css" />
+    @Html.Action("Favicon", "Common")
+    <title>Печать корзины</title>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <div class="phone">
+                <div class="tel">
+                    @SettingsMain.SiteUrlPlain — @T("Cart.Index.ShoppingCart")
+                </div>
+                <div class="inform">
+                    Дата: @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+                </div>
+            </div>
+            <div class="logo">
+                <img src="@FoldersHelper.GetPath(FolderType.Pictures, SettingsMain.LogoImageName, false)" alt="@SettingsMain.SiteUrl" />
+            </div>
+        </div>
+        <div class="order-info">
+            <div class="order-customer-info">
+                <div class="data">
+                    @if (Model.ShowContacts && (!string.IsNullOrEmpty(contact.Country) || !string.IsNullOrEmpty(contact.Region) || !string.IsNullOrEmpty(contact.District) || !string.IsNullOrEmpty(contact.City) || !string.IsNullOrEmpty(contact.Zip)))
+                    {
+                        <div class="data-cell">
+                            <div class="o-title vi">Адрес:</div>
+                            @if (!string.IsNullOrEmpty(contact.Country))
+                            {
+                                <div class="l-row">
+                                    <div class="l-name vi cs-light">@T("Checkout.PrintOrder.Country")</div>
+                                    <div class="l-value vi">@contact.Country</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(contact.Region))
+                            {
+                                <div class="l-row">
+                                    <div class="l-name vi cs-light">@T("Checkout.PrintOrder.Zone")</div>
+                                    <div class="l-value vi">@contact.Region</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(contact.District))
+                            {
+                                <div class="l-row">
+                                    <div class="l-name vi cs-light">@T("Checkout.PrintOrder.District")</div>
+                                    <div class="l-value vi">@contact.District</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(contact.City))
+                            {
+                                <div class="l-row">
+                                    <div class="l-name vi cs-light">@T("Checkout.PrintOrder.City")</div>
+                                    <div class="l-value vi">@contact.City</div>
+                                </div>
+                            }
+                            @if (!string.IsNullOrEmpty(contact.Zip))
+                            {
+                                <div class="l-row">
+                                    <div class="l-name vi cs-light">@T("Checkout.PrintOrder.Zip")</div>
+                                    <div class="l-value vi">@contact.Zip</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="data-cell-inf">
+                    <div class="o-title vi">
+                        Учетные данные:
+                    </div>
+                    <div class="l-row">
+                        <div class="l-name vi cs-light">@T("Checkout.PrintOrder.ContactName")</div>
+                        <div class="l-value vi">@(customer.LastName + " " + customer.FirstName + " " + customer.Patronymic)</div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(customer.EMail))
+                    {
+                        <div class="l-row">
+                            <div class="l-name vi cs-light">@T("Checkout.PrintOrder.Email")</div>
+                            <div class="l-value vi">@customer.EMail</div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(customer.Phone))
+                    {
+                        <div class="l-row">
+                            <div class="l-name vi cs-light">@T("Checkout.PrintOrder.Phone")</div>
+                            <div class="l-value vi">@customer.Phone</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="o-big-title">
+            @T("Checkout.PrintOrder.OrderItems")
+        </div>
+        <table class="orders-table">
+            @if (Model.OrderItems.Count > 0)
+            {
+                <tr class="orders-table-header">
+                    <th class="number"></th>
+                    <th class="photo"></th>
+                    <th class="artno">@T("Checkout.PrintOrder.ItemSku")</th>
+                    <th class="name">@T("Checkout.PrintOrder.ItemName")</th>
+                    <th class="price">@T("Checkout.PrintOrder.ItemPrice")</th>
+                    <th class="amount">@T("Checkout.PrintOrder.ItemAmount")</th>
+                    <th class="total-price">@T("Checkout.PrintOrder.ItemCost")</th>
+                </tr>
+                foreach (var item in Model.OrderItems)
+                {
+                    var product = item.Offer != null ? item.Offer.Product : null;
+                    var photo = product != null && product.ProductPhotos.Count > 0 ? product.ProductPhotos[0] : null;
+                    var color = item.Offer != null ? item.Offer.Color : null;
+                    var size = item.Offer != null ? item.Offer.Size : null;
+                    <tr>
+                        <td class="number"></td>
+                        <td class="photo">
+                            @if (photo != null)
+                            {
+                                <img src="@photo.ImageSrcXSmall()" alt="" />
+                            }
+                        </td>
+                        <td class="artno">
+                            @item.ArtNo
+                        </td>
+                        <td class="name">
+                            <div class="description">
+                                <div class="prod-name">
+                                    <a href="@(product != null ? Url.RouteUrl("Product", new { url = product.UrlPath }) : "")" class="cs-link">@Html.Raw(product != null ? product.Name : item.ArtNo)</a>
+                                </div>
+                                @if (color != null)
+                                {
+                                    <div class="prod-option">
+                                        <span class="cs-light">@SettingsCatalog.ColorsHeader</span>: <span class="value cs-link">@color.ColorName</span>
+                                    </div>
+                                }
+                                @if (size != null)
+                                {
+                                    <div class="prod-option">
+                                        <span class="cs-light">@SettingsCatalog.SizesHeader</span>: <span class="value cs-link">@size.SizeName</span>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                        <td class="p-price">@item.Price.FormatPrice(currency)</td>
+                        <td class="amount">@item.Amount @(product != null && product.Unit != null ? product.Unit.Name : "")</td>
+                        <td class="p-total-price">@(PriceService.SimpleRoundPrice(item.Price * item.Amount, currency).FormatPrice(currency))</td>
+                    </tr>
+                }
+            }
+            <tr>
+                <td class="footer-name" colspan="6">@T("Checkout.PrintOrder.ProductsPrice"):</td>
+                <td class="footer-value">@Html.Raw(Model.ProductsPrice)</td>
+            </tr>
+            @if (!string.IsNullOrEmpty(Model.OrderDiscount))
+            {
+                <tr>
+                    <td class="footer-name" colspan="6">@T("Checkout.PrintOrder.Discount"):</td>
+                    <td class="footer-value">-@Html.Raw(Model.OrderDiscount)</td>
+                </tr>
+            }
+            @if (!string.IsNullOrEmpty(Model.Certificate))
+            {
+                <tr>
+                    <td class="footer-name" colspan="6">@T("Checkout.PrintOrder.Certificate"):</td>
+                    <td class="footer-value">-@Html.Raw(Model.Certificate)</td>
+                </tr>
+            }
+            @if (!string.IsNullOrEmpty(Model.Coupon))
+            {
+                <tr>
+                    <td class="footer-name" colspan="6">@T("Checkout.PrintOrder.Coupon"):</td>
+                    <td class="footer-value">@Html.Raw(Model.Coupon)</td>
+                </tr>
+            }
+            @if (Model.Taxes != null)
+            {
+                foreach (var tax in Model.Taxes)
+                {
+                    <tr>
+                        <td class="footer-name" colspan="6">@((tax.ShowInPrice ? T("Core.Tax.IncludeTax").ToString() : "") + " " + tax.Name):</td>
+                        <td class="footer-value">@(tax.Sum.HasValue ? tax.Sum.Value.FormatPrice(currency) : tax.Name)</td>
+                    </tr>
+                }
+            }
+            <tr>
+                <td class="footer-name bold" colspan="6">@T("Checkout.PrintOrder.TotalPrice"):</td>
+                <td class="footer-value bold">@Html.Raw(Model.TotalPrice)</td>
+            </tr>
+        </table>
+
+        @if (Model.TotalWeight != 0)
+        {
+            <div class="order-dimensions">
+                <span>Общий вес:</span>
+                <span>@Model.TotalWeight.ToString("F3") кг</span>
+            </div>
+        }
+    </div>
+    <script type="text/javascript">
+        window.addEventListener('DOMContentLoaded', loaded, false);
+        function loaded() {
+            window.print();
+        };
+    </script>
+</body>
+</html>

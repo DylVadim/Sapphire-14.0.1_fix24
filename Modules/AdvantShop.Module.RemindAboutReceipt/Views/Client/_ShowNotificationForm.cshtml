@@ -12,7 +12,7 @@
     var version = Html.GetModuleVersion(ModuleSettings.ModuleID);
 }
 
-<div data-oc-lazy-load="[@String.Join(" ,", scripts.Select(x=>"'" + x + "?" + version + "'" ))]" style="width: 100%;">
+<div data-oc-lazy-load="[{files: [@String.Join(", ", scripts.Select(x=>"'" + x + "?" + version + "&v=394482551'" ))]}]" style="width: 100%;">
     <div id="RemindModuleShowNotificationFormBlock" ng-show="!product.offerSelected.IsAvailableForPurchase && !product.offerSelected.IsAvailable && !product.allowPreOrder" class="remind-about-receipt-button-wrapper remind-about-receipt-button-notification">@*GlorySoft_012*@
         <div class="modal-content">
             <rar-show-n-f data-product-offer-id="product.offerSelected.ArtNo" data-product-id="product.productId"></rar-show-n-f>

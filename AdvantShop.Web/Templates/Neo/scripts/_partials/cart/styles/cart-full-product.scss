@@ -2,7 +2,9 @@
 .checkout-page .cart-full-product {
     border-radius: var(--adv-rounded-4);
     display: grid;
-    grid-template-columns: minmax(auto, 2fr) minmax(150px, 1fr) 165px !important;
+    // Vadim_Dyl_381073705: T-18 — стоимость фиксированной ширины (цена «100 000 000 ₽» в одну строку,
+    // в т.ч. с неразрывными пробелами), товар забирает остаток.
+    grid-template-columns: minmax(0, 1fr) 130px 165px !important;
     column-gap: 10px;
     padding: 20px;
 

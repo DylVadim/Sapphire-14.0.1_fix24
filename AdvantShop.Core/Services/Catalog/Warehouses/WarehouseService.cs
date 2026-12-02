@@ -32,9 +32,9 @@ namespace AdvantShop.Core.Services.Catalog.Warehouses
 
             warehouse.Id = SQLDataAccess.ExecuteScalar<int>(
                 @"INSERT INTO [Catalog].[Warehouse]
-	                ([Name],[UrlPath],[Description],[TypeId],[SortOrder],[Enabled],[CityId],[Address],[Longitude],[Latitude],[AddressComment],[Phone],[Phone2],[Email],[DateAdded],[DateModified],[ModifiedBy])
+	                ([Name],[UrlPath],[Description],[TypeId],[SortOrder],[Enabled],[ShowIn],[CityId],[Address],[Longitude],[Latitude],[AddressComment],[Phone],[Phone2],[Email],[DateAdded],[DateModified],[ModifiedBy])
                 VALUES
-	                (@Name,@UrlPath,@Description,@TypeId,@SortOrder,@Enabled,@CityId,@Address,@Longitude,@Latitude,@AddressComment,@Phone,@Phone2,@Email,@DateAdded,@DateModified,@ModifiedBy);
+	                (@Name,@UrlPath,@Description,@TypeId,@SortOrder,@Enabled,@ShowIn,@CityId,@Address,@Longitude,@Latitude,@AddressComment,@Phone,@Phone2,@Email,@DateAdded,@DateModified,@ModifiedBy);
                 SELECT SCOPE_IDENTITY();",
                 CommandType.Text,
                 new SqlParameter("@Name", warehouse.Name ?? (object) DBNull.Value),
@@ -43,6 +43,7 @@ namespace AdvantShop.Core.Services.Catalog.Warehouses
                 new SqlParameter("@TypeId", warehouse.TypeId ?? (object) DBNull.Value),
                 new SqlParameter("@SortOrder", warehouse.SortOrder),
                 new SqlParameter("@Enabled", warehouse.Enabled),
+                new SqlParameter("@ShowIn", (byte)warehouse.ShowIn),
                 new SqlParameter("@CityId", warehouse.CityId ?? (object) DBNull.Value),
                 new SqlParameter("@Address", warehouse.Address ?? (object) DBNull.Value),
                 new SqlParameter("@Longitude", warehouse.Longitude ?? (object) DBNull.Value),
@@ -79,6 +80,7 @@ namespace AdvantShop.Core.Services.Catalog.Warehouses
                       ,[TypeId] = @TypeId
                       ,[SortOrder] = @SortOrder
                       ,[Enabled] = @Enabled
+                      ,[ShowIn] = @ShowIn
                       ,[CityId] = @CityId
                       ,[Address] = @Address
                       ,[Longitude] = @Longitude
@@ -98,6 +100,7 @@ namespace AdvantShop.Core.Services.Catalog.Warehouses
                 new SqlParameter("@TypeId", warehouse.TypeId ?? (object) DBNull.Value),
                 new SqlParameter("@SortOrder", warehouse.SortOrder),
                 new SqlParameter("@Enabled", warehouse.Enabled),
+                new SqlParameter("@ShowIn", (byte)warehouse.ShowIn),
                 new SqlParameter("@CityId", warehouse.CityId ?? (object) DBNull.Value),
                 new SqlParameter("@Address", warehouse.Address ?? (object) DBNull.Value),
                 new SqlParameter("@Longitude", warehouse.Longitude ?? (object) DBNull.Value),
@@ -183,6 +186,7 @@ namespace AdvantShop.Core.Services.Catalog.Warehouses
                 TypeId = SQLDataHelper.GetNullableInt(reader, "TypeId"),
                 SortOrder = SQLDataHelper.GetInt(reader, "SortOrder"),
                 Enabled = SQLDataHelper.GetBoolean(reader, "Enabled"),
+                ShowIn = (WarehouseShowIn)SQLDataHelper.GetInt(reader, "ShowIn"),
                 CityId = SQLDataHelper.GetNullableInt(reader, "CityId"),
                 Address = SQLDataHelper.GetString(reader, "Address"),
                 Longitude = SQLDataHelper.GetNullableFloat(reader, "Longitude"),

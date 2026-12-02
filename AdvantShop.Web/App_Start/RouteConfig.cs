@@ -356,6 +356,15 @@ namespace AdvantShop
                namespaces: new[] { "AdvantShop.Controllers" }
                );
 
+            // Vadim_Dyl_381073705: T-18 — маршрут печати корзины должен стоять ДО Default:
+            // иначе "printcart" (один сегмент) перехватывается как {controller}/{action} и даёт 404.
+            routes.MapRoute(
+                name: "PrintCart",
+                url: "printcart",
+                defaults: new { controller = "Checkout", action = "PrintCart" },
+                namespaces: new[] { "AdvantShop.Controllers" }
+            );
+
             routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",
@@ -380,12 +389,6 @@ namespace AdvantShop
                 name: "AccountForAdmin",
                 url: "accountforadmin/{hash}",
                 defaults: new { controller = "User", action = "AccountForAdmin", hash = UrlParameter.Optional },
-                namespaces: new[] { "AdvantShop.Controllers" }
-            );
-            routes.MapRoute(
-                name: "PrintCart",
-                url: "printcart",
-                defaults: new { controller = "Checkout", action = "PrintCart" },
                 namespaces: new[] { "AdvantShop.Controllers" }
             );
             routes.MapRoute(

@@ -3609,6 +3609,7 @@
     <Compile Include="ViewModel\Common\MenuBottomViewModel.cs" />
     <Compile Include="ViewModel\Common\ShoppingCartViewModel.cs" />
     <Compile Include="ViewModel\Common\TopPanelViewModel.cs" />
+    <Compile Include="ViewModel\Common\StorePointViewModel.cs" />
     <Compile Include="ViewModel\Home\CarouselViewModel.cs" />
     <Compile Include="ViewModel\Home\MainPageProductsViewModel.cs" />
     <Compile Include="ViewModel\News\NewsCategoryViewModel.cs" />

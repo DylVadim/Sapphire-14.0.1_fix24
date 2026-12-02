@@ -49,7 +49,7 @@ $heightTabsBuilder: 64px;
     }
 
     &__menu {
-        background-color: #f9f9f9;
+        background-color: var(--cs-11, #fff);
     }
 
     &__menu-list {
@@ -65,7 +65,7 @@ $heightTabsBuilder: 64px;
         font-size: 14px;
         border-bottom: 1px solid #efeff4;
         cursor: pointer;
-        background-color: #f9f9f9;
+        background-color: var(--cs-11, #fff);
         color: #666;
         line-height: 1.5;
 
@@ -150,6 +150,7 @@ $heightTabsBuilder: 64px;
             display: flex;
         }
     }
+
     // &__content-other-fields {
     //    padding: 10px 0 0 0;
     // }
@@ -169,15 +170,17 @@ $heightTabsBuilder: 64px;
     }
 
     &__field-menu-style-image-wrap {
-        /* background-color: #F9F9F9;
+        /* background-color: var(--cs-11, #fff);
         border-width: 1px;
         border-style: solid;
         border-color: #EFEFF4;
         box-sizing: border-box;
         border-radius: 4px; */
         display: block;
+
         /* width: 80px;
         height: 80px; */
+
         /* margin-bottom: 10px;
         cursor: pointer; */
         & > span {
@@ -204,6 +207,7 @@ $heightTabsBuilder: 64px;
     &__link-red:hover {
         color: red;
     }
+
     /* color view */
     .color-viewer {
         margin-left: -3px;
@@ -226,6 +230,7 @@ $heightTabsBuilder: 64px;
     .color-viewer-inner {
         margin: 1px;
     }
+
     /* form fields */
     .form-field-name {
         font-size: 16px;
@@ -251,9 +256,10 @@ $heightTabsBuilder: 64px;
 
     .form-field-group {
         display: grid;
+
         /* grid-template-columns: repeat(2, 1fr ); */
         grid-template-columns: repeat(auto-fit, minmax(calc(50% - 10px), 1fr));
-        grid-gap: 10px;
+        gap: 10px;
 
         .form-field {
             margin-bottom: 0;
@@ -263,10 +269,11 @@ $heightTabsBuilder: 64px;
     .form-field-phone {
         font-size: 14px;
     }
+
     /* select */
     .select-custom {
         select {
-            background-color: #f9f9f9 !important;
+            background-color: var(--cs-11, #fff) !important;
             color: #000 !important;
             padding: 13px 40px 13px 20px !important;
             font-size: 16px !important;
@@ -276,7 +283,7 @@ $heightTabsBuilder: 64px;
 
             &:hover,
             &:focus {
-                background-color: #f9f9f9 !important;
+                background-color: var(--cs-11, #fff) !important;
                 color: #000 !important;
                 padding: 13px 40px 13px 20px !important;
                 font-size: 16px !important;
@@ -301,7 +308,7 @@ $heightTabsBuilder: 64px;
 
     .spinbox-block {
         .spinbox-input {
-            background-color: #f9f9f9 !important;
+            background-color: var(--cs-11, #fff) !important;
             color: #000 !important;
             padding: 13px 40px 13px 20px !important;
             font-size: 16px !important;
@@ -310,7 +317,9 @@ $heightTabsBuilder: 64px;
             height: auto !important;
             box-sizing: border-box;
         }
-        .spinbox-more, .spinbox-less {
+
+        .spinbox-more,
+        .spinbox-less {
             padding: 0;
         }
 
@@ -320,7 +329,7 @@ $heightTabsBuilder: 64px;
     }
 
     .form-field-textarea {
-        background-color: #f9f9f9;
+        background-color: var(--cs-11, #fff);
         border-radius: 4px;
         border: 1px solid #efeff4;
         padding: 13px 20px;
@@ -329,7 +338,7 @@ $heightTabsBuilder: 64px;
     }
 
     .form-field-input {
-        background-color: #f9f9f9 !important;
+        background-color: var(--cs-11, #fff) !important;
         border-radius: 4px;
         border: 1px solid #efeff4 !important;
         padding: 13px 20px;
@@ -448,7 +457,7 @@ $heightTabsBuilder: 64px;
 }
 
 .new-builder-progressbar__track {
-    background-color: #f9f9f9;
+    background-color: var(--cs-11, #fff);
     height: 52px;
 }
 
@@ -499,7 +508,7 @@ $heightTabsBuilder: 64px;
 
 .new-builder_scrollbar-block {
     overflow-y: auto;
-    background-color: #f9f9f9;
+    background-color: var(--cs-11, #fff);
 
     &::-webkit-scrollbar {
         /* скроллбар */

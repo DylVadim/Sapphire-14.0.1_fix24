@@ -1,0 +1,10 @@
+// Vadim_Dyl_381073705: в блоке «Наличие» на странице товара показываем только «Есть»/«Нет»
+// (см. Handlers/ProductDetails/GetOfferStocks.cs), без количества в штуках.
+// В списке магазинов /shops и на карте наличия строка «Доступно: N» пока скрыта.
+// Вернуть — удалить этот файл и его @use в custom/index.scss.
+
+.warehouses-list__product-availability-count,
+.points-list__product-availability-count,
+.point-details__product-availability-count {
+    display: none;
+}

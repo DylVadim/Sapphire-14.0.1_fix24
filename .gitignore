@@ -326,6 +326,7 @@ packages/*.html
 /AdvantShop.Web/Web.ConnectionString.config
 /AdvantShop.Web/sitemap.html
 /AdvantShop.Web/sitemap.xml
+/AdvantShop.Web/sitemap_*.xml
 /AdvantShop.Web/manifest.json
 # CDN files
 fonts.*.cdn.css
@@ -354,3 +355,10 @@ dist
 # git update-index --no-assume-unchanged AdvantShop.Web/Web.ModeSettings.config
 # git update-index --no-assume-unchanged AdvantShop.Web/Web.ConnectionString.config
 # git update-index --no-assume-unchanged Tests/AdvantShop.Web.Site.Selenium.Test/app.config
+
+# redesign capture artifacts (local)
+_redesign/out/
+_redesign/state.json
+
+# playwright mcp artifacts (local)
+.playwright-mcp/

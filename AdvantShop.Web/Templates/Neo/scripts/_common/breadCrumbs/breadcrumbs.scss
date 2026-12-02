@@ -1,5 +1,7 @@
 ﻿.breadcrumbs {
-    --breadcrubs-color: var(--cs-7);
+    // Vadim_Dyl_394482551 (T-20): крошки ярче — вместо #B9B9B9 (--cs-7)
+    // используем #94969B (--cs-3), текущая — тёмная, hover — акцент.
+    --breadcrubs-color: var(--cs-3);
 
     padding-block: 10px;
 
@@ -23,7 +25,7 @@
         margin-right: var(--adv-m-1);
         gap: var(--adv-m-1);
         color: var(--breadcrubs-color);
-        font-weight: 300;
+        font-weight: 400;
         line-height: 1.2;
 
         &::before {
@@ -41,6 +43,12 @@
 
         a {
             color: var(--breadcrubs-color);
+            transition: color 0.15s ease;
+
+            &:hover,
+            &:focus {
+                color: var(--cs-6);
+            }
         }
     }
 }
@@ -74,5 +82,6 @@
 }
 
 .breads-item-current {
-    color: var(--breadcrubs-color);
+    color: var(--cs-1);
+    font-weight: 400;
 }

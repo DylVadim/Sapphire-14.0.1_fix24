@@ -15,8 +15,9 @@
                       stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
             <span class="site-head-button__badge cs-bg-6 cs-t-4 @(Model.TotalItems == 0 ? "ng-cloak" : "")"
-                  data-cart-count data-ng-show="cartCount.getValue() > 0"
-                  data-ng-bind-html="cartCount.getValue()">@Model.TotalItems</span>
+                  style="height:25px;min-width:25px;font-size:12px"
+                  data-cart-count data-ng-show="!cartCount.cartData || cartCount.cartData.TotalItems > 0"
+                  data-ng-bind-html="cartCount.getValue()">@(Model.TotalItems > 100 ? "99+" : Model.TotalItems.ToString())</span>
         </span>
         @if (showTextIconsInHeader)
         {

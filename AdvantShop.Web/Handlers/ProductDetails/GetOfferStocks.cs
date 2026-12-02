@@ -37,10 +37,14 @@ namespace AdvantShop.Handlers.ProductDetails
             
             var warehouses = WarehouseService.GetList(enabled: true);
             var offerStocks = WarehouseStocksService.GetOfferStocks(offer.OfferId);
-            var stockLabels = StockLabelService.GetAll();
 
             foreach (var warehouse in warehouses)
             {
+                // Vadim_Dyl_381073705: точки «только в шапке» (например, Беларусь)
+                // не показываем во вкладке «Наличие».
+                if (warehouse.ShowIn == WarehouseShowIn.TopPanelOnly)
+                    continue;
+
                 if (_cityId.HasValue && warehouse.CityId != _cityId)
                     continue;
                 var offerStock = offerStocks.FirstOrDefault(offerStockItem => offerStockItem.WarehouseId == warehouse.Id);
@@ -49,9 +53,7 @@ namespace AdvantShop.Handlers.ProductDetails
                     && (offerStock?.Quantity ?? 0f) <= 0f)
                     continue;
 
-                var stockLabel = StockLabelService.GetStockLabel(offerStock?.Quantity ?? 0f, stockLabels);
-
-                var unit = offer.Product.Unit?.DisplayName ?? "";
+                var quantity = offerStock?.Quantity ?? 0f;
 
                 var url = UrlService.GetUrl();
                 
@@ -73,11 +75,11 @@ namespace AdvantShop.Handlers.ProductDetails
                         TimeOfWorkService.GetWarehouseTimeOfWork(warehouse.Id)
                                          .Select(TimeOfWorkService.FormatTimeOfWork)
                                          .ToArray(),
-                    Stock = stockLabel is null
-                        ? (offerStock?.Quantity ?? 0f).ToInvariantString()
-                        : stockLabel.ClientName,
-                    StockColor = stockLabel?.Color,
-                    Unit = unit,
+                    // Vadim_Dyl_381073705: в блоке «Наличие» показываем только «Есть»/«Нет»,
+                    // без количества в штуках (StockLabelService и Unit не используются).
+                    Stock = quantity > 0f ? "Есть" : "Нет",
+                    StockColor = quantity > 0f ? "43a047" : "e53935",
+                    Unit = null,
                     Url = url + UrlService.GetLink(ParamType.Warehouse, warehouse.UrlPath),
                 });
             }

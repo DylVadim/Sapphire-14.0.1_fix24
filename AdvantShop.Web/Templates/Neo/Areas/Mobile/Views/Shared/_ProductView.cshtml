@@ -1,13 +1,23 @@
 @using AdvantShop.Areas.Mobile.Models.Product
+@using AdvantShop.Customers
 @using AdvantShop.Orders
 @using AdvantShop.Core.Services.Catalog
 @using AdvantShop.Core.Services.Configuration.Settings
 @using AdvantShop.ViewCommon
 @using AdvantShop.ViewModel.Shared
+@using System.Linq
 @model AdvantShop.Core.Services.Catalog.ProductViewModel
 @{
     int indexProduct = 0;
     string productCardBackground = TemplateSettingsProvider.Items["ProductCardBackground"];
+    var wishvisible = SettingsDesign.WishListVisibility;
+    // Vadim_Dyl_356009222: слот под бейджи резервируется у всех карточек списка,
+    // если хотя бы у одной есть маркер/лейбл; на главной HideMarkers выключает блок.
+    var hasAnyBadges = !Model.HideMarkers && Model.Products.Any(p =>
+        p.Discount == 25 || p.Discount > 0 || p.DiscountAmount > 0 ||
+        p.Recomend || p.Sales || p.Bestseller || p.New || p.TotalDiscount.HasValue ||
+        (p.Labels != null && p.Labels.Count > 0));
+    var showLabelsBlock = hasAnyBadges || (!Model.HideMarkers && Model.ShowNotAvailableLabel);
 }
 
 @foreach (var product in Model.Products)
@@ -56,6 +66,8 @@
                         }
                     }
                 </a>
+                @if (showLabelsBlock)
+                {
                 <div class="products-view-labels">
                     @if (Model.ShowNotAvailableLabel && !allowToBuy && (product.AmountByMultiplicity < product.MinAmount || product.AmountByMultiplicity == 0))
                     {
@@ -63,11 +75,21 @@
                             <span class="products-view-label-inner not-available">@T("Product.NotAvailable")</span>
                         </div>
                     }
+                    @*Vadim_Dyl_393158024: промо-маркеры плитки — как на рабочей версии*@
+                    @if (!Model.HideMarkers && (product.Discount == 25 || product.Discount > 0 || product.DiscountAmount > 0))
+                    {
+                        var promoTitle = product.Discount == 25 ? "ТОВАРЫ НЕДЕЛИ" : "ВЫГОДНАЯ ЦЕНА";
+                        var promoModifier = product.Discount == 25 ? "week" : "price";
+                        <div class="adv-tile-promo products-view-list-element-hidden products-view-single-element-hidden">
+                            <span class="adv-tile-promo__item adv-tile-promo__item--@promoModifier">@promoTitle</span>
+                        </div>
+                    }
                     @if (!Model.HideMarkers && (product.Recomend || product.Sales || product.Bestseller || product.New || product.TotalDiscount.HasValue))
                     {
                         @Html.RenderLabels(product.Recomend, product.Sales, product.Bestseller, product.New, product.TotalDiscount, customLabels: product.Labels)
                     }
                 </div>
+                }
                 @if (product.Gifts)
                 {
                     <div class="prod-gift-icon"></div>
@@ -89,6 +111,29 @@
                         </button>
                     }
                 </div>
+                @*Vadim_Dyl_393158024: сравнение и избранное на мобильной плитке*@
+                @if (Model.DisplayComparison || wishvisible)
+                {
+                    <div class="product-view-action">
+                        @if (Model.DisplayComparison && !product.OfferId.IsDefault())
+                        {
+                            @Html.Partial("_CompareBlock", new CompareViewModel(product.OfferId) { OnlyIcon = true })
+                        }
+                        @if (wishvisible && !product.OfferId.IsDefault())
+                        {
+                            @Html.Action("WishListBlock", "Wishlist", new
+                            {
+                                OfferId = product.OfferId,
+                                NgOfferId = "productViewItem.offer.OfferId",
+                                NgNameCallbackInit = "productViewItem.wishlistControlInit",
+                                Mode = "catalog",
+                                Checked = ShoppingCartService.CurrentWishlist.Any(x => x.OfferId == product.OfferId),
+                                OnlyIcon = true,
+                                area = ""
+                            })
+                        }
+                    </div>
+                }
             </div>
             <div class="mobile-prod-info-wrap mobile-product-view-item__wrap">
                 <div class="mobile-product-view-item__inner">
@@ -132,10 +177,10 @@
                         <a class="prod-name text-floating"
                            @Html.Raw(linkOrQuickViewTrigger)>@Html.Raw(product.Name)</a>
                     </div>
-                    @if (Model.DisplayProductArtNo)
-                    {
-                        <div class="mobile-prod-artno cs-t-7">@product.ArtNo</div>
-                    }
+                    @*Vadim_Dyl_393158024: артикул на мобильной плитке — всегда, подпись тёмная, номер синий*@
+                    <div class="mobile-prod-artno">
+                        <span class="adv-tile-artno-label">@T("Shared.ProductView.Sku"): </span><span class="products-view-meta-item-artNo-mobile">@product.ArtNo</span>
+                    </div>
                     @if (Model.ShowBriefDescription)
                     {
                         <div class="mobile-products-view-description">
@@ -239,6 +284,10 @@
                     var showBuyButton = (isAvailable || allowToBuy);
                     var showPreOrderButton = Model.DisplayPreOrderButton && !showBuyButton && !isAvailable && product.AllowPreorder && product.OfferId != 0 && !Model.AllowBuyOutOfStockProducts;
 
+                    @*Vadim_Dyl_393158024: статус наличия на мобильной плитке*@
+                    <div class="adv-product-tile-stock @(isAvailable ? "adv-product-tile-stock--in" : "adv-product-tile-stock--out") products-view-list-element-hidden products-view-single-element-hidden">
+                        @(isAvailable ? T("Product.Available") : T("Product.NotAvailable"))
+                    </div>
                     <div class="mobile-product-view-item__btn-wrap">
                         <div class="contents" data-product-buttons-container>
                             <div class="contents" data-bind-html-compile="productButtonsContainer.content">

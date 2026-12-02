@@ -48,6 +48,35 @@ else
     }
 }
 
+@*Vadim_Dyl_381073705: ширина страницы не должна «прыгать» при появлении/исчезновении
+   вертикального скролла и из-за конфликта min-width у .container (common.css — 970px,
+   commonTemplate — 940px). Резервируем скроллбар и фиксируем min-width до загрузки CSS. *@
+<style>
+    html {
+        scrollbar-gutter: stable;
+    }
+    @@supports not (scrollbar-gutter: stable) {
+        html {
+            overflow-y: scroll;
+        }
+    }
+    .stretch-container .site-body-inner,
+    .stretch-container .site-head-inner {
+        max-width: var(--adv-site-width, 1920px);
+        min-width: var(--adv-site-min-width, 940px);
+    }
+    .stretch-container .container {
+        min-width: var(--adv-site-min-width, 940px);
+    }
+    @@media (max-width: 939px) {
+        .stretch-container .site-body-inner,
+        .stretch-container .site-head-inner,
+        .stretch-container .container {
+            min-width: 0;
+        }
+    }
+</style>
+
 <style>
     /*critical css*/
     @Html.RenderAssetsCriticalCss()

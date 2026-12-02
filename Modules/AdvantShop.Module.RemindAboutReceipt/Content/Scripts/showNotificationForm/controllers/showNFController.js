@@ -178,4 +178,15 @@
             },
         });
 
+    // Vadim_Dyl_394482551: скрипт подключается лениво через data-oc-lazy-load.
+    // Регистрируем модуль в приложении, иначе Angular не знает <rar-show-n-f>
+    // и кнопка «Уведомить о поступлении» не отрисовывается.
+    try {
+        var injector = window.angular.element(document.body).injector();
+        if (injector) {
+            injector.get('$ocLazyLoad').inject('RARShowNF');
+        }
+    } catch (e) {
+    }
+
 })(window.angular);

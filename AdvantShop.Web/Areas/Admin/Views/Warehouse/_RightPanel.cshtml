@@ -1,4 +1,6 @@
-﻿@using AdvantShop.Saas
+﻿@using System.Collections.Generic
+@using AdvantShop.Core.Services.Catalog.Warehouses
+@using AdvantShop.Saas
 @model AdvantShop.Web.Admin.Models.Catalog.Warehouses.WarehouseModel
 
 @{ 
@@ -31,6 +33,30 @@
                     @Html.TextBoxFor(x => x.SortOrder, new { @class = "form-control input-alt", required = "required", ng_model = "warehouse.sortOrder" })
                     <help-trigger class="ng-cloak word-spacing m-l-xs @(isMobile ? "p-l-sm" : "")" data-title="@T("Admin.Warehouse.AddEdit.SortingOrder")">
                         @T("Admin.Warehouse.AddEdit.SortingOrder.About")
+                    </help-trigger>
+                </div>
+            </div>
+
+            @* Vadim_Dyl_381073705: где показывать точку продаж на витрине. *@
+            <div class="block-additional-parameters-row category-page__form-group">
+                <div class="block-additional-parameters-name form-label form-label--block @(isMobile ? "flex-grow" : "")">
+                    <span>Показывать</span>
+                </div>
+                <div class="block-additional-parameters-value flex middle-xs">
+                    @Html.DropDownListFor(x => x.ShowIn, new List<SelectListItem>
+                    {
+                        new SelectListItem { Text = "Везде — шапка, «Наличие», «Магазины»", Value = ((int)WarehouseShowIn.All).ToString() },
+                        new SelectListItem { Text = "Только в шапке", Value = ((int)WarehouseShowIn.TopPanelOnly).ToString() },
+                        new SelectListItem { Text = "Только в наличии", Value = ((int)WarehouseShowIn.AvailabilityOnly).ToString() }
+                    }, new
+                    {
+                        @class = "form-control input-alt",
+                        ng_model = "warehouse.showIn",
+                        ng_init = "warehouse.showIn = '" + (int)Model.ShowIn + "'"
+                    })
+                    <help-trigger class="ng-cloak word-spacing m-l-xs @(isMobile ? "p-l-sm" : "")" data-title="Показывать">
+                        Где выводить точку на витрине: в шапке, во вкладке «Наличие» на странице товара
+                        и/или в списке «Магазины» (/shops).
                     </help-trigger>
                 </div>
             </div>
