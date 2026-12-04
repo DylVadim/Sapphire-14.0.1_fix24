@@ -1,0 +1,270 @@
+﻿@using AdvantShop.ViewModel.Feedback
+@using AdvantShop.Customers;
+@model FeedbackViewModel
+@{ 
+    Html.AddAsset("feedback");
+
+    //GlorySoft_035
+    var suggestAttributes = String.Format("class=\"autocompleter-block form-field-input {4}\" data-field=\"CompanyData.{0}\" data-autocompleter data-request-url=\"{1}\" data-template-path=\"scripts/_common/autocompleter/templates/common.html\" data-params=\"{2}\" data-apply-fn=\"{3}\"",
+        "INN", Model.Suggestions?.SuggestCompanyNameUrl, "{q: feedback.inn}", "feedback.processCompany(obj)", "vertical-interval-xsmall");
+    var isGuest = (CustomerContext.CurrentCustomer == null || CustomerContext.CurrentCustomer.CustomerRole == Role.Guest);
+}
+<div class="site-body-cell">
+    <div class="page-title-row brands-title-row">
+        <div class="contacts-title page-title">
+            <h1 class="main-title">@T("Feedback.Index.FeedbackHeader")</h1>
+        </div>
+    </div>
+    @Html.SingleBreadCrumb(T("Feedback.Index.FeedbackHeader").ToString())
+    <div class="container-fluid">
+        <div class="row" ng-if="feedback.view != 'success'">
+            <div class="col-xs-12 col-p-v">
+                @Html.StaticBlock("feedback")
+                <div class="row">
+                    <div class="col-xs-12 col-sm-8" data-ng-init="feedback.curTheme='@Model.MessageType'">
+
+                        <form name="feedbackForm" novalidate="novalidate">
+                            <div class="row feedback-theme-changer">
+                                @foreach (var item in (FeedbackType[]) Enum.GetValues(typeof(FeedbackType)))
+                                {
+                                    <a href="javascript:void(0)" class="col-xs feedback-theme-item @(item == Model.MessageType ? "active" : "")" data-ng-class="{active:feedback.isSelectedTheme('@item')}" data-ng-click="feedback.switchTheme('@item')">@item.Localize()</a>
+                                }
+                                <input type="hidden" id="MessageType" name="MessageType" data-ng-value="feedback.curTheme"/>
+                            </div>
+                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.Thanks'">@*GlorySoft_035*@
+                                <label class="vertical-interval-xsmall p-r-sm feedback-input">
+                                    @Html.RadioButtonFor(x => x.ThanksType, 0, new
+                                    {
+                                        @class = "custom-input-native",
+                                        data_ng_model = "feedback.thanksType"
+                                    })
+                                    <span class="custom-input-radio"></span>
+                                    <span class="feedback-input-title">
+                                        Гарантийный ремонт
+                                    </span>
+                                </label>
+                                <label class="vertical-interval-xsmall feedback-input">
+                                    @Html.RadioButtonFor(x => x.ThanksType, 1, new
+                                    {
+                                        @class = "custom-input-native",
+                                        data_ng_model = "feedback.thanksType"
+                                    })
+                                    <span class="custom-input-radio"></span>
+                                    <span class="feedback-input-title">
+                                        Платный ремонт
+                                    </span>
+                                </label>
+                            </div>
+                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.Thanks' && feedback.thanksType == 0">@*GlorySoft_035*@
+                                <div class="feedback-input vertical-interval-xsmall">
+                                    <div class="feedback-input-title"><span class="input-required">@T("Feedback.Index.OrderDate")</span></div>
+                                    <span class="flatpickr-custom" ng-flatpickr fp-opts="{dateFormat: 'd.m.Y', startDateFormat: 'Y-m-d', wrap: true, enableTime: false}">
+                                        <input type="text"
+                                                class="input-small flatpickr-custom__input"
+                                                data-ng-required="true"
+                                                data-ng-flatpickr-input
+                                                data-ng-model="feedback.orderDate"
+                                                data-mask-control data-mask-control-preset="date"
+                                                @Html.Raw(Model.OrderDate != null ? "value=\"" + Model.OrderDate.Value.ToString("dd.MM.yyyy") + "\"" : "")>
+                                    </span>
+                                </div>
+                                <div class="feedback-input vertical-interval-xsmall">
+                                    <div class="feedback-input-title">@T("Feedback.Index.OrderNumberThanks")</div>
+                                    @Html.TextBoxFor(m => m.OrderNumber, new { @class = "input-small", data_ng_model = "feedback.orderNumber" })
+                                </div>
+                            </div>
+                            <label class="row middle-xs">
+                                <span class="col-xs-12 col-sm-4">
+                                    <span class="form-field-name vertical-interval-middle input-required">
+                                        @T("Feedback.Index.Message")
+                                    </span>
+                                </span>
+                                <span class="col-xs-12 col-sm-8">
+                                    <span class="form-field-input vertical-interval-middle">
+                                        @Html.TextAreaFor(m => m.Message, new {@class = "textarea-middle", required = "true", data_ng_model = "feedback.message"})
+                                    </span>
+                                </span>
+                            </label>
+                            @*<label class="row">
+                                <span class="col-xs-12 col-sm-4">
+                                    <span class="form-field-name vertical-interval-middle">
+                                        @T("Feedback.Index.OrderNumber")
+                                    </span>
+                                </span>
+                                <span class="col-xs-12 col-sm-8">
+                                    <span class="form-field-input vertical-interval-middle">
+                                        @Html.TextBoxFor(m => m.OrderNumber, new {@class = "input-small", data_ng_model = "feedback.orderNumber"})
+                                    </span>
+                                </span>
+                            </label>GlorySoft_035*@
+                            <div class="feedback-textarea" ng-show="feedback.curTheme == '@FeedbackType.KP'">@*GlorySoft_035*@
+                                <div class="feedback-textarea-title">
+                                    <span>@T("Feedback.Index.Items")</span>
+                                </div>
+                                @Html.TextAreaFor(m => m.Items, new { @class = "textarea-middle", data_ng_model = "feedback.items" })
+                                <div>
+                                    <a href="" class="btn-action" data-ng-click="feedback.fillItemsFromBasket()">
+                                        <span>Заполнить из корзины</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.Thanks'">@*GlorySoft_035*@
+                                <label class="vertical-interval-xsmall p-r-sm feedback-input">
+                                    @Html.RadioButtonFor(x => x.CustomerType, (int)CustomerType.PhysicalEntity, new
+                                    {
+                                        @class = "custom-input-native",
+                                        data_ng_model = "feedback.customerType"
+                                    })
+                                    <span class="custom-input-radio"></span>
+                                    <span class="feedback-input-title">
+                                        Физическое лицо
+                                    </span>
+                                </label>
+                                <label class="vertical-interval-xsmall feedback-input">
+                                    @Html.RadioButtonFor(x => x.CustomerType, (int)CustomerType.LegalEntity, new
+                                    {
+                                        @class = "custom-input-native",
+                                        data_ng_model = "feedback.customerType"
+                                    })
+                                    <span class="custom-input-radio"></span>
+                                    <span class="feedback-input-title">
+                                        Юридическое лицо
+                                    </span>
+                                </label>
+                            </div>
+                            @*<label class="row">
+                                <span class="col-xs-12 col-sm-4">
+                                    <span class="form-field-name vertical-interval-middle input-required">
+                                        @T("Feedback.Index.Name")
+                                    </span>
+                                </span>
+                                <span class="col-xs-12 col-sm-8">
+                                    <span class="form-field-input vertical-interval-middle">
+                                        @Html.TextBoxFor(m => m.Name, new {@class = "input-small", required = "true", data_ng_model = "feedback.name"})
+                                    </span>
+                                </span>
+                            </label>GlorySoft_035*@
+                            <div class="feedback-input-area">@*GlorySoft_035*@
+                                <div class="feedback-input vertical-interval-xsmall" ng-show="feedback.curTheme != '@FeedbackType.KP' && feedback.curTheme != '@FeedbackType.Thanks'">
+                                    <div class="feedback-input-title" ng-show="feedback.curTheme != '@FeedbackType.Thanks'">@T("Feedback.Index.OrderNumber")</div>
+                                    @Html.TextBoxFor(m => m.OrderNumber, new { @class = "input-small", data_ng_model = "feedback.orderNumber" })
+                                </div>
+                                <div class="feedback-input vertical-interval-xsmall" ng-if="feedback.curTheme == '@FeedbackType.KP' || (feedback.curTheme == '@FeedbackType.Thanks' && feedback.customerType == @((int)CustomerType.LegalEntity))">
+                                    <div class="feedback-input-title ">
+                                        <span class="input-required">@T("Feedback.Index.INN")</span>
+                                    </div>
+                                    <span @Html.Raw(suggestAttributes)>
+                                        @Html.TextBoxFor(m => m.INN, new { @class = "input-small", data_ng_model = "feedback.inn", required = "true", autocomplete = "organization", data_autocompleter_input = "", data_autocomplete_debounce = "400" })
+                                    </span>
+                                </div>
+                                <div class="feedback-input vertical-interval-xsmall">
+                                    <div class="feedback-input-title">
+                                        <span class="input-required">@T("Feedback.Index.Name")</span>
+                                    </div>
+                                    @Html.TextBoxFor(m => m.Name, new { @class = "input-small", required = "true", data_ng_model = "feedback.name" })
+                                </div>
+                            </div>
+                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.KP'">@*GlorySoft_035*@
+                                <div class="feedback-input vertical-interval-xsmall" style="width:600px;">
+                                    <div class="feedback-input-title">
+                                        <span class="input-required">@T("Feedback.Index.CompanyName")</span>
+                                    </div>
+                                    @Html.TextBoxFor(m => m.CompanyName, new { @class = "input-small", data_ng_model = "feedback.companyName", data_ng_disabled="true", required = "true" })
+                                    @Html.HiddenFor(m => m.CompanyKPP, new { data_ng_model = "feedback.companyKpp" })
+                                    @Html.HiddenFor(m => m.CompanyAddress, new { data_ng_model = "feedback.companyAddress" })
+                                </div>
+                            </div>
+                            <label class="row">
+                                <span class="col-xs-12 col-sm-4">
+                                    <span class="form-field-name vertical-interval-middle input-required">
+                                        @T("Feedback.Index.Email")
+                                    </span>
+                                </span>
+                                <span class="col-xs-12 col-sm-8">
+                                    <span class="form-field-input vertical-interval-middle">
+                                        @Html.TextBoxFor(m => m.Email, new {@class = "input-small", required = "true", data_ng_model = "feedback.email", type = "email", pattern = "^([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+)$"})
+                                    </span>
+                                </span>
+                            </label>
+                            <label class="row">
+                                <span class="col-xs-12 col-sm-4">
+                                    <span class="form-field-name vertical-interval-middle input-required">
+                                        @T("Feedback.Index.Phone")
+                                    </span>
+                                </span>
+                                <span class="col-xs-12 col-sm-8">
+                                    <span class="form-field-input vertical-interval-middle">
+                                        @Html.TextBoxFor(m => m.Phone, new {
+                                       @class = "input-small",
+                                       type = "tel",
+                                       required = "true",
+                                       placeholder = "{{ :: 'Js.Phone.PhonePlaceholder' | translate }}",
+                                       data_ng_model = "feedback.phone",
+                                       data_mask_control = SettingsMain.EnablePhoneMask.ToLowerString(),
+                                       data_mask_control_preset = "phone"
+                                   })
+                                    </span>
+                                </span>
+                            </label>
+                            @if (SettingsMain.EnableCaptchaInFeedback &&/*GlorySoft_035*/ isGuest)
+                            {
+                                <label class="row">
+                                    <span class="col-xs-12 col-sm-4">
+                                        <span class="form-field-name vertical-interval-middle input-required">
+                                            @T("Captcha.Code")
+                                        </span>
+                                    </span>
+                                    <span class="col-xs-12 col-sm-8">
+                                        <span class="form-field-input vertical-interval-middle">
+                                            @Html.Captcha("feedback.captchaCode")
+                                        </span>
+                                    </span>
+                                </label>
+                            }
+                            @if ((SettingsCheckout.IsShowUserAgreementText ||/*GlorySoft_035*/ true) &&/*GlorySoft_035*/ isGuest)
+                            {
+                                <label class="row middle-xs">
+                                    <span class="col-xs-4"></span>
+                                    <span class="col-xs-8">
+                                        <span class="form-field-input vertical-interval-xsmall">
+                                            @Html.CheckBoxFor(m => m.Agree, new {required = "required", data_ng_model = "feedback.agreement", @class = "custom-input-native", data_ng_init= "feedback.agreement=" + SettingsCheckout.AgreementDefaultChecked.ToLowerString() })
+                                            <span class="custom-input-checkbox"></span>
+                                            @Html.Raw(SettingsCheckout.UserAgreementText)
+                                        </span>
+                                    </span>
+                                </label>
+                            }
+                            <div class="ng-cloak hidden" data-ng-init="feedback.secret='secret'">
+                                @Html.TextBoxFor(m => m.Secret, new {@class = "input-small", data_ng_model = "feedback.secret"})
+                            </div>
+                            <div class="row">
+                                <div class="col-xs-12 col-sm-4"></div>
+                                <div class="col-xs-12 col-sm-8">
+                                    <input type="submit" data-button-validation data-button-validation-success="feedback.send()" class="btn btn-submit btn-middle" value="@T("Feedback.Index.Submit")">
+                                    <div class="form-required-explanation">@T("Feedback.Index.RequiredFields")</div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                @Html.StaticBlock("feedback_before")
+            </div>
+        </div>
+
+        <div class="row" ng-if="feedback.view == 'success'">
+            <div class="col-xs col-p-v">
+                <div class="site-body-cell-no-left">
+                    <div class="feedbackSuccess-block">
+                        @Html.StaticBlock("feedback_success")
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-3 col-p-v">
+                <div class="site-body-cell-no-right">
+                    @Html.Action("CheckOrderBlock", "Checkout")
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
