@@ -1,0 +1,15 @@
+﻿@using AdvantShop.Core.UrlRewriter
+@using AdvantShop.Module.DaData
+@{
+    var url = UrlService.GetUrl();
+    var scripts = new List<string>()
+    {
+        url + "modules/dadata/content/scripts/dadataService.js",
+        url + "modules/dadata/content/scripts/admin/dadataSettings/dadataSettings.js",
+    };
+    var version = Html.GetModuleVersion(DaData.ModuleId);
+}
+
+<div data-oc-lazy-load="[@(String.Join(", ", scripts.Select(x => "'" + x + "?v=" + version + "'")))]">
+    <dadata-settings />
+</div>

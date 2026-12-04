@@ -1,0 +1,332 @@
+﻿<div ng-class="{'container-fluid' : !$ctrl.isMobile}">
+    <form novalidate="novalidate" name="dadataModuleSettingsForm">
+        
+    <h2 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Настройки модуля
+    </h2>
+
+    <div class="form-group row">
+        <div class="col-xs-12 col-md-3" ng-class="{'control-label' : $ctrl.isMobile}">
+            <span class="text-required">API-ключ</span>
+        </div>
+        <div class="col-xs-12 col-md-5 relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+            <input type="text" class="form-control input-alt" required ng-model="$ctrl.settings.ApiKey" />
+
+            <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
+                API-ключ можно получить в личном кабинете <a href="https://dadata.ru">dadata.ru</a>
+            </help-trigger>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-xs-12 col-md-3" ng-class="{'control-label' : $ctrl.isMobile}">
+            <span ng-class="{'text-required' : $ctrl.settings.Geocoder || $ctrl.settings.UseCleanAddressForContact}">Секретный ключ</span>
+        </div>
+        <div class="col-xs-12 col-md-5 relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+            <input type="text" class="form-control input-alt" ng-required="$ctrl.settings.Geocoder || $ctrl.settings.UseCleanAddressForContact" ng-model="$ctrl.settings.SecretKey" />
+
+            <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
+                Секретный ключ можно получить в личном кабинете <a href="https://dadata.ru">dadata.ru</a>
+            </help-trigger>
+        </div>
+    </div>
+
+    <h3 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Определение города по IP
+    </h3>
+
+    <div class="form-group row">
+        <div ng-if="!$ctrl.isMobile" class="col-xs-3">
+            Использовать DaData для автоматического определения города
+        </div>
+        <div class="col-xs-12 col-md-5 relative">
+            <label class="adv-checkbox-label">
+                <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.GetZoneByIP" />
+                <span class="adv-checkbox-emul"></span>
+                <span ng-if="$ctrl.isMobile">Использовать DaData для автоматического определения города</span>
+            </label>
+        </div>
+    </div>
+
+    <h3 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Получение координат адреса
+    </h3>
+
+    <div class="form-group row">
+        <div ng-if="!$ctrl.isMobile" class="col-xs-3">
+            Использовать DaData для получения координат адреса
+        </div>
+        <div class="col-xs-12 col-md-5 relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+            <label class="adv-checkbox-label">
+                <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.Geocoder" />
+                <span class="adv-checkbox-emul"></span>
+                <span ng-if="$ctrl.isMobile">Использовать DaData для получения координат адреса</span>
+            </label>
+
+            <help-trigger class="ng-cloak" ng-class="{'help-trigger-icon-abs' : $ctrl.isMobile, 'module--m-l-md' : $ctrl.isMobile}">
+                Может использоваться например в доставках по зонам.
+            </help-trigger>
+        </div>
+    </div>
+
+    <h3 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Подсказки для города и адреса
+    </h3>
+
+    <div class="form-group row">
+        <div ng-if="!$ctrl.isMobile" class="col-xs-3">
+            Использовать в клиентской части
+        </div>
+        <div class="col-xs-12 col-md-5 relative">
+            <label class="adv-checkbox-label">
+                <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.SuggestAddressInClient" />
+                <span class="adv-checkbox-emul"></span>
+                <span ng-if="$ctrl.isMobile"> Использовать в клиентской части</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div ng-if="!$ctrl.isMobile" class="col-xs-3">
+            Использовать в панели администрирования
+        </div>
+        <div class="col-xs-12 col-md-5 relative">
+            <label class="adv-checkbox-label">
+                <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.SuggestAddressInAdmin" />
+                <span class="adv-checkbox-emul"></span>
+                <span ng-if="$ctrl.isMobile">Использовать в панели администрирования</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div ng-if="!$ctrl.isMobile" class="col-xs-3">
+            Использовать стандартизацию (платная функция)
+        </div>
+        <div class="col-xs-12 col-md-5 relative">
+            <label class="adv-checkbox-label">
+                <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.UseCleanAddressForContact" />
+                <span class="adv-checkbox-emul"></span>
+                <span ng-if="$ctrl.isMobile">Использовать стандартизацию (платная функция)</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="form-group row" ng-class="{'m-b-xs' : $ctrl.isMobile}">
+        <div class="col-xs-12 col-md-3" ng-class="{'control-label' : $ctrl.isMobile}">
+            Ограничить подсказки для следующих стран
+        </div>
+        <div class="col-xs-12 col-md-5 relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+            <div class="relative" ng-class="{'col-xs-12' : !$ctrl.isMobile, 'flex-grow flex middle-xs' : $ctrl.isMobile}">
+                <ui-select class="input-alt" 
+                           ng-model="$ctrl.settings.CountryCodesOfSuggest" 
+                           validation-input-text="Ограничить подсказки для следующих стран" 
+                           multiple>
+                    <ui-select-match>{{$item.label}}</ui-select-match>
+                    <ui-select-choices repeat="s.value as s in $ctrl.countryCodes | filter: $select.search">
+                        <div>{{s.label}} </div>
+                    </ui-select-choices>
+                </ui-select>
+                <div class="adv-panel-info" ng-if="!$ctrl.isMobile">
+                    Если не выбрана ни одна страна, то подсказки будут по всем странам.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group row" ng-if="$ctrl.isMobile">
+        <div class="col-xs-12 col-md-11">
+            <div class="relative flex-grow flex middle-xs">
+                <div class="adv-panel-info" style="{{$ctrl.isMobile ? 'display:flex;' : ''}}">
+                    Если не выбрана ни одна страна, то подсказки будут по всем странам.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Подсказки для ФИО
+    </h3>
+
+    <div class="form-group row">
+        <div ng-if="!$ctrl.isMobile" class="col-xs-3">
+            Использовать в клиентской части
+        </div>
+        <div class="col-xs-12 col-md-5 relative">
+            <label class="adv-checkbox-label">
+                <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.SuggestFullNameInClient" />
+                <span class="adv-checkbox-emul"></span>
+                <span ng-if="$ctrl.isMobile">Использовать в клиентской части</span>
+            </label>
+        </div>
+    </div>
+
+    <h3 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Подсказки для поля "Кем выдан паспорт"
+    </h3>
+
+    <div class="form-group row">
+        <div class="col-xs-12 col-md-3" ng-class="{'control-label' : $ctrl.isMobile}">
+            Дополнительное поле покупателя "Кем выдан паспорт"
+        </div>
+        <div class="col-xs-12 col-md-5 relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+            <div class="relative" ng-class="{'col-xs-12' : !$ctrl.isMobile, 'flex-grow flex middle-xs' : $ctrl.isMobile}">
+                <select class="form-control input-alt" ng-model="$ctrl.settings.PassportIssuedByCustomerFieldId" ng-options="s.Id as s.Name for s in $ctrl.customerFieldsText">
+                </select>
+                <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
+                    В панели администрирования для указанного поля будут выводиться подсказки по подразделениям
+                </help-trigger>
+            </div>
+        </div>
+    </div>
+
+    <h3 ng-class="{'m-b' : !$ctrl.isMobile, 'module__subtitle' : $ctrl.isMobile}">
+        Обработка дополнительных полей покупателя
+    </h3>
+
+    <div class="form-group row">
+        <div class="col-xs-12 col-md-3" ng-class="{'control-label' : $ctrl.isMobile}">
+            Пол
+        </div>
+        <div class="col-xs-12 col-md-5">
+            <div class="form-group row">
+                <div class="col-xs-12 relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+                    <select class="form-control input-alt" ng-model="$ctrl.genderCustomerField" ng-options="s.Name for s in $ctrl.customerFieldsSelect track by s.Id">
+                        <option value="">Не выбрано</option>
+                    </select>
+                    <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
+                        Укажите дополнительное поле, указывающее на пол покупателя
+                    </help-trigger>
+                </div>
+            </div>
+            <div ng-if="!$ctrl.isMobile" class="form-group row middle-xs">
+                <div class="col-xs-12 col-md-slim" ng-class="{'control-label' : $ctrl.isMobile}">
+                    Мужской
+                </div>
+                <div class="col-xs-12 col-md" ng-class="{'form-group' : $ctrl.isMobile}">
+                    <select class="form-control input-alt" ng-model="$ctrl.settings.MaleCustomerFieldValue" ng-options="s as s for s in $ctrl.genderCustomerField.Values">
+                        <option value="">Не выбрано</option>
+                    </select>
+                </div>
+                <div class="col-xs-12 col-md-slim" ng-class="{'control-label' : $ctrl.isMobile}">
+                    Женский
+                </div>
+                <div class="col-xs-12 col-md relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+                    <select class="form-control input-alt" ng-model="$ctrl.settings.FemaleCustomerFieldValue" ng-options="s as s for s in $ctrl.genderCustomerField.Values">
+                        <option value="">Не выбрано</option>
+                    </select>
+                    <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
+                        Укажите значения, указывающие на мужской и женский пол покупателя
+                    </help-trigger>
+                </div>
+            </div>
+            <div ng-if="$ctrl.isMobile" class="form-group flex middle-xs">
+                <div class="flex-grow row middle-xs">
+                    <div class="col-xs-12 col-md-slim" ng-class="{'control-label' : $ctrl.isMobile}">
+                        Мужской
+                    </div>
+                    <div class="col-xs-12 col-md" ng-class="{'m-b-md' : $ctrl.isMobile}">
+                        <select class="form-control input-alt" ng-model="$ctrl.settings.MaleCustomerFieldValue" ng-options="s as s for s in $ctrl.genderCustomerField.Values">
+                            <option value="">Не выбрано</option>
+                        </select>
+                    </div>
+                    <div class="col-xs-12 col-md-slim" ng-class="{'control-label' : $ctrl.isMobile}">
+                        Женский
+                    </div>
+                    <div class="col-xs-12 col-md relative" ng-class="{'flex middle-xs' : $ctrl.isMobile}">
+                        <select class="form-control input-alt" ng-model="$ctrl.settings.FemaleCustomerFieldValue" ng-options="s as s for s in $ctrl.genderCustomerField.Values">
+                            <option value="">Не выбрано</option>
+                        </select>
+                    </div>
+                </div>
+                <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
+                    Укажите значения, указывающие на мужской и женский пол покупателя
+                </help-trigger>
+            </div>
+            <div>
+                При регистрации нового покупателя пол покупателя будет установлен автоматически
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-xs-12 col-md-3" ng-class="{'control-label' : $ctrl.isMobile}">
+            Установить пол текущим покупателям
+        </div>
+        <div class="col-xs-12 col-md-9">
+            <div ng-if="!$ctrl.process.IsRun && !$ctrl.processExecuted">
+                <a href="" class="btn btn-sm btn-success" ng-click="$ctrl.setCustomersGender()">Установить</a>
+                <help-trigger class="ng-cloak m-l-xs" ng-class="{'p-l-xs' : $ctrl.isMobile}">
+                    <div class="help-content">
+                        Пол будет установлен покупателям с незаполненным полем "Пол"
+                    </div>
+                </help-trigger>
+            </div>
+            <div ng-if="$ctrl.processExecuted">
+                <div class="form-group row">
+                    <div class="col-md-12">
+                        <div class="setting-label-wrap">
+                            Обработка завершена
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <div class="setting-label-wrap">
+                            Обновлено
+                        </div>
+                    </div>
+                    <div class="col-md-2" ng-bind="$ctrl.process.Update"></div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-3">
+                        <div class="setting-label-wrap">
+                            Ошибок
+                        </div>
+                    </div>
+                    <div class="col-md-2" ng-bind="$ctrl.process.Error"></div>
+                </div>
+                <div class="row" ng-class="{'form-group' : !$ctrl.isMobile}">
+                    <div class="col-md-12">
+                        <div class="setting-label-wrap">
+                            <a href="" class="btn btn-sm btn-success" ng-click="$ctrl.processExecuted = false">OK</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div ng-init="$ctrl.initProgress()" ng-if="$ctrl.process.IsRun">
+                <div class="ibox-content" >
+                    <div class="row" ng-class="{'form-group' : $ctrl.isMobile}">
+                        <div class="col-xs-12">
+                            <uib-progressbar max="$ctrl.process.Total" value="$ctrl.process.Processed"><span style="color:white; white-space:nowrap;"><span ng-bind="$ctrl.process.Processed"></span> / <span ng-bind="$ctrl.process.Total"></span></span></uib-progressbar>
+                        </div>
+                    </div>
+
+                    <div ng-class="{'container-fluid' : !$ctrl.isMobile}">
+                        <div ng-class="{'form-group' : !$ctrl.isMobile}">
+                            <div class="input-group" ng-class="{'m-b' : !$ctrl.isMobile}">
+                                <div class="input-group-addon input-group-addon--inline">
+                                    Текущий процесс:
+                                </div>
+                                <a class="link-decoration-none input-group-addon--inline inline" ng-href="{{$ctrl.process.CurrentProcess}}" ng-bind="$ctrl.process.CurrentProcessName"></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <div class="col-xs-12">
+            <button type="submit" class="btn btn-sm btn-success"
+                    button-validation-success="$ctrl.saveSettings(); $ctrl.btnLoading = true;"
+                    data-button-validation
+                    ladda="$ctrl.btnLoading">
+                <i class="fa fa-check"></i> Сохранить изменения
+            </button>
+        </div>
+    </div>
+
+    </form>
+</div>
