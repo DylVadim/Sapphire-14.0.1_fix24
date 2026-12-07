@@ -1,0 +1,30 @@
+// Vadim_Dyl_395910145: T-22 — оформление заказа.
+// По макету карточки доставки/оплаты — без заливки, с тонкой обводкой из схемы.
+// Выбранная карточка выделяется синим акцентом (рамка), без фона.
+// Вторичные кнопки внутри карточек («Выбрать пункт выдачи» и т. п.) — контурные, синие.
+// Файл цветовой схемы не меняем: цвета только из --cs-*.
+
+.checkout-page {
+    .shipping-item,
+    .payment-item {
+        background-color: transparent;
+        border: 1px solid var(--cs-2);
+    }
+
+    .shipping-item--selected,
+    .payment-item-active {
+        border-color: var(--cs-6);
+    }
+
+    .shipping-item .btn.btn-submit,
+    .payment-item .btn.btn-submit {
+        background-color: transparent;
+        border: 1px solid var(--cs-6);
+        color: var(--cs-6);
+
+        &:hover {
+            background-color: var(--cs-6);
+            color: var(--cs-11);
+        }
+    }
+}
