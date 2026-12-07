@@ -101,7 +101,9 @@ namespace AdvantShop.Controllers
                 if (cart.Any(x => x.Offer.Amount <= 0))//GlorySoft_013
                     return RedirectToRoute("Cart");
                 if (CustomerContext.CurrentCustomer == null || !CustomerContext.CurrentCustomer.RegistredUser)//GlorySoft_018
-                    return RedirectToRoute("Registration");
+                    // Vadim_Dyl_395910145: маршрута "Registration" в 14.0.1 нет — гость получал 500.
+                    // Ведём на страницу входа, как для CheckoutLoginDisplayMode.Page.
+                    return RedirectToAction("Login", "User", new { from = Url.RouteUrl("Checkout") });
 
                 var showConfirmButtons =
                     AttachedModules.GetModules<IShoppingCart>()
@@ -371,7 +373,10 @@ namespace AdvantShop.Controllers
                 //var settings = ModuleService.GetImportExportSettings();
                 //var method = ShippingMethodService.GetShippingMethod(current.Data.SelectShipping.MethodId);
                 var method = ShippingMethodService.GetShippingParams(current.Data.SelectShipping.MethodId);
-                var shippingForTK = method["ShippingForTK"] != null && method["ShippingForTK"].TryParseBool() == true;
+                // Vadim_Dyl_395910145: у методов без доп. параметров (самовывоз и т. п.) ключа ShippingForTK нет —
+                // прямой индексатор бросал KeyNotFoundException и оформление заказа падало с 500.
+                var shippingForTK = method.TryGetValue("ShippingForTK", out var shippingForTKValue)
+                                    && shippingForTKValue.TryParseBool();
                 if (currentCustomer.CustomerType != CustomerType.LegalEntity && shippingForTK)
                 {
                     if (CustomerFieldService.GetCustomerFieldsWithValue(currentCustomer.Id).Where(x => x.CustomerType == CustomerType.PhysicalEntity && x.Value.IsNullOrEmpty()).Any())

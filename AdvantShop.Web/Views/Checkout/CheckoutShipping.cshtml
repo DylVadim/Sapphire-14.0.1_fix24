@@ -41,7 +41,8 @@
     <div class="checkout-block-title h-inline h2">
         @T("Checkout.CheckoutShipping.ShippingMethods")
     </div>
-    @if (SettingsDesign.AutodetectCity && (!customer.RegistredUser || !Model.CheckoutData.ShowContacts()))
+    @*Vadim_Dyl_395910145: город доставки показываем и для покупателя с адресом (как в макете).*@
+    @if (SettingsDesign.AutodetectCity)
     {
         <a class="link-dotted-invert checkout-shipping__zone" href="javascript:void(0)" role="link" data-zone-dialog-trigger>
             <span data-zone-current data-ng-bind-template="{{zone.CountryName }}{{zone.Region != null && zone.Region.length ? ', ' +  zone.Region: ''}}{{zone.District != null && zone.District.length ? ', ' +  zone.District: ''}}{{zone.City != null && zone.City.length ?', ' +  zone.City : ''}}"></span>

@@ -1,13 +1,25 @@
 ﻿@model AdvantShop.ViewModel.Checkout.CheckoutShippingAddressViewModel
 @{ 
     var useAddressSuggestions = Model.SuggestionsModule != null && Model.SuggestionsModule.SuggestAddressInClient;
+    // Vadim_Dyl_395910145: если в разметке нет ни одного поля адреса/кастомных/индекса,
+    // заголовок блока оставался пустым (виден при сохранённом адресе).
+    var hasCustomFieldsMarkup = SettingsCheckout.IsShowCustomShippingField1
+        || SettingsCheckout.IsShowCustomShippingField2
+        || SettingsCheckout.IsShowCustomShippingField3;
+    var showZipMarkup = SettingsCheckout.IsShowZip && !SettingsCheckout.ZipDisplayPlace;
+    var hasAddressMarkup = SettingsCheckout.IsShowAddress || hasCustomFieldsMarkup || showZipMarkup;
 }
 <div data-ng-init="checkout.HasAddresses = @Model.HasAddresses.ToLowerString(); checkout.HasCustomShippingFields = @Model.HasCustomShippingFields.ToLowerString()">
+@if (hasAddressMarkup)
+{
     <article class="checkout-block" data-ng-if="((checkout.HasAddresses && checkout.HasCustomShippingFields && checkout.ngSelectShipping.DisplayCustomFields) ||
                     ((!checkout.HasAddresses && checkout.ngSelectShipping.HideAddressBlock === false && @SettingsCheckout.IsShowAddress.ToLowerString())
                     || (checkout.ngSelectShipping.DisplayCustomFields === true && checkout.HasCustomShippingFields)
                     || (checkout.ngSelectShipping.DisplayIndex === true && @SettingsCheckout.IsShowZip.ToLowerString() && !@SettingsCheckout.ZipDisplayPlace.ToLowerString())))">
-        <div class="checkout-block-title h2">
+        <div class="checkout-block-title h2"
+             data-ng-if="(!checkout.HasAddresses && checkout.ngSelectShipping.HideAddressBlock === false && @SettingsCheckout.IsShowAddress.ToLowerString())
+                         || (checkout.ngSelectShipping.DisplayCustomFields === true && checkout.HasCustomShippingFields && @hasCustomFieldsMarkup.ToLowerString())
+                         || (checkout.ngSelectShipping.DisplayIndex === true && @SettingsCheckout.IsShowZip.ToLowerString() && !@SettingsCheckout.ZipDisplayPlace.ToLowerString())">
             @T("Checkout.CheckoutShippingAddress.AddressTitle")
         </div>
         <div class="checkout-block-content">
@@ -276,4 +288,5 @@
             }
         </div>
     </article>
+}
 </div>
