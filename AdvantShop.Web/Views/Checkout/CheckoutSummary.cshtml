@@ -1,4 +1,10 @@
 ﻿@using AdvantShop.Customers
+@{
+    // Vadim_Dyl_395910145: согласие с офертой и обработкой ПД показываем всем покупателям
+    // при включённой настройке (в 14.0.1 оно скрывалось для авторизованных), текст — как в 12.0.5.
+    var showUserAgreement = SettingsCheckout.IsShowUserAgreementTextValue;
+}
+<div class="checkout-summary">
 <div class="checkout-result">
     <div>
         @T("Checkout.CheckoutSummary.SumText"): <span class="checkout-result-price" data-ng-bind="checkout.Cart.Result"></span>
@@ -23,13 +29,13 @@
     </div>
 }
 
-@if (SettingsCheckout.IsShowUserAgreementText)
+@if (showUserAgreement)
 {
     <div class="checkout-agree">
         <label class="checkout-agree-label">
             <input class="custom-input-native" type="checkbox" id="agree" name="agree" data-ng-model="checkout.agree" required @Html.Raw(SettingsCheckout.AgreementDefaultChecked ? "checked=\"checked\" data-ng-init=\"checkout.agree=true\"": "") />
             <span class="custom-input-checkbox custom-input-checkbox__abs"></span>
-            <span class="custom-input-text custom-input-text__indent">@Html.Raw(SettingsCheckout.UserAgreementText)</span>
+            <span class="custom-input-text custom-input-text__indent">@Html.Raw(SettingsCheckout.UserAgreementText.Replace("Зарегистрироваться", "Оформить заказ"))</span>
         </label>
     </div>
 }
@@ -57,7 +63,7 @@
     <div data-ng-if="checkout.Cart.Valid" class="checkout-cart-amount-error m-b-xs" data-ng-bind="checkout.Cart.Valid"></div>
     <button type="submit"
             class="btn btn-big btn-submit checkout__button-summary"
-            data-ng-disabled="checkout.ngSelectPayment == null || checkout.ngSelectShipping == null"
+            data-ng-disabled="checkout.ngSelectPayment == null || checkout.ngSelectShipping == null@(showUserAgreement ? " || checkout.agree != true" : "")"
             data-e2e="btnCheckout"
             data-ladda="checkout.confirmInProgress"
             data-ng-class="{'btn-disabled': checkout.checkoutMiniCart.$invalid || cartFullForm.$invalid }"
@@ -67,4 +73,5 @@
             data-button-validation-forms="['checkoutNewCustomerForm', 'checkoutForm', 'cartFullForm', 'checkoutCustomerRequiredFieldsForm', 'checkoutMiniCart']">
         @T("Checkout.CheckoutSummary.ConfirmButtonText")
     </button>
+</div>
 </div>

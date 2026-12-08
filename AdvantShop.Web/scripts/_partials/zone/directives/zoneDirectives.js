@@ -60,6 +60,9 @@ angular.module('zone').directive('zoneCurrent', [
 
                     if (data) {
                         scope.zone = zoneService.trustZone(data);
+                        // Vadim_Dyl_395910145: подписываемся на обновление зоны, иначе после смены
+                        // адреса (без перезагрузки страницы) город в заголовке оставался старым.
+                        zoneService.addUpdateList(scope);
                     } else {
                         scope.zone = {};
 
