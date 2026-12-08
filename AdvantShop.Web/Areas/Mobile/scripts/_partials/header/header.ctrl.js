@@ -4,9 +4,41 @@ function HeaderCtrl(sidebarsContainerService) {
 
     ctrl.$onInit = function () {
         ctrl.searchHeaderActive = false;
+        ctrl.searchExpanded = false;
+    };
+
+    // Vadim_Dyl_396567914: поиск раскрыт, пока в поле есть запрос; пустое поле сворачивается.
+    ctrl.onSearchFocus = function () {
+        ctrl.searchExpanded = true;
+    };
+
+    ctrl.onSearchInput = function (value) {
+        ctrl.searchExpanded = !!(value && value.trim());
+    };
+
+    ctrl.onSearchBlur = function (value) {
+        ctrl.searchExpanded = !!(value && value.trim());
     };
 
     ctrl.toggleMenu = function () {
+        const tab = document.getElementById('sidebarTabMenu');
+        if (tab) {
+            tab.checked = true;
+        }
+        sidebarsContainerService.toggle({ contentId: 'sidebarMenu', isStatic: true });
+    };
+
+    // Vadim_Dyl_396567914: кнопка «Каталог» открывает меню сразу на вкладке «Категории».
+    ctrl.toggleCatalog = function ($event) {
+        if (typeof $event !== 'undefined') {
+            $event.preventDefault();
+        }
+
+        const tab = document.getElementById('sidebarTabCatalog');
+        if (tab) {
+            tab.checked = true;
+        }
+
         sidebarsContainerService.toggle({ contentId: 'sidebarMenu', isStatic: true });
     };
 

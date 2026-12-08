@@ -83,8 +83,10 @@
     <div class="site-head__col site-head__col--right hidden--on-pinned">
         <div class="site-head__phone">
             @Html.StaticBlock("headerRightBlock", "header-static-block-right")
-            <div class="cs-t-1 site-head-phone" data-zone-current data-ng-bind-html="zone.Phone"
-                 data-start-val="{Phone: '@Html.GetCityPhone(isPhoneLink: true)'}">@Html.GetCityPhone(isPhoneLink: false)</div>
+            <a class="cs-t-1 site-head-phone" href="tel:@Html.GetCityPhone(isPhoneLink: true)"
+               data-zone-current
+               data-start-val="{Phone: '@Html.GetCityPhone(isPhoneLink: true)'}"
+               data-ng-href="tel:{{zone.Phone}}">@Html.GetCityPhone(isPhoneLink: false)</a>
             <a class="site-head-help" href="/pages/pomosch-po-rabote-s-saitom">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
                      xmlns="http://www.w3.org/2000/svg">

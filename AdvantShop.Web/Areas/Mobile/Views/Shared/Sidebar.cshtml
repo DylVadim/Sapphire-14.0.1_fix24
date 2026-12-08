@@ -1,4 +1,4 @@
-﻿@using AdvantShop.Core.Services.Auth
+@using AdvantShop.Core.Services.Auth
 @using AdvantShop.Customers;
 @using AdvantShop.Helpers;
 @using AdvantShop.Core.Services.Configuration.Settings;
@@ -8,29 +8,31 @@
     var customer = CustomerContext.CurrentCustomer;
 }
 <aside data-mobile-menu-root>
+    <div class="sidebar-tabs">
+        <input type="radio" name="sidebarTab" id="sidebarTabCatalog" class="sidebar-tabs__input"/>
+        <label for="sidebarTabCatalog" class="sidebar-tabs__tab">Каталог</label>
+        <input type="radio" name="sidebarTab" id="sidebarTabMenu" class="sidebar-tabs__input" checked/>
+        <label for="sidebarTabMenu" class="sidebar-tabs__tab">Навигация</label>
+        <button type="button" class="sidebar-tabs__close" data-sidebar-container-close aria-label="Закрыть">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd"
+                      d="M19.2929 3.29289C19.6834 2.90237 20.3166 2.90237 20.7071 3.29289C21.0976 3.68342 21.0976 4.31658 20.7071 4.70711L13.4142 12L20.7071 19.2929C21.0976 19.6834 21.0976 20.3166 20.7071 20.7071C20.3166 21.0976 19.6834 21.0976 19.2929 20.7071L12 13.4142L4.70711 20.7071C4.31658 21.0976 3.68342 21.0976 3.29289 20.7071C2.90237 20.3166 2.90237 19.6834 3.29289 19.2929L10.5858 12L3.29289 4.70711C2.90237 4.31658 2.90237 3.68342 3.29289 3.29289C3.68342 2.90237 4.31658 2.90237 4.70711 3.29289L12 10.5858L19.2929 3.29289Z"
+                      fill="currentColor"/>
+            </svg>
+        </button>
+    </div>
+    <div class="sidebar-tabs__content sidebar-tabs__content--catalog">
+        <div class="menu_item--catalog">
+            @Html.Action("CatalogMenu", "Catalog", new { categoryId = 0, showRoot = false, isRootItems = true })
+        </div>
+    </div>
+    <div class="sidebar-tabs__content sidebar-tabs__content--menu">
     <div class="menu--root sidebar-menu-flex" data-ng-style="mobileMenuRoot.styles">
         <div class="menu" data-mobile-menu="">
-            @if (Model.CatalogMenuViewMode == SettingsMobile.eCatalogMenuViewMode.RootCategories)
-            {
-                <div class="menu_item--catalog">
-                    @Html.Action("CatalogMenu", "Catalog", new { categoryId = 0, showRoot = SettingsMobile.CatalogMenuViewMode.ToLower() == SettingsMobile.eCatalogMenuViewMode.Link.ToString().ToLower(), isRootItems = true })
-                </div>
-            }
+            @* Vadim_Dyl_396567914: каталог вынесен в отдельное меню кнопки «Каталог», здесь — меню сайта. *@
             <div class="menu_item--nav-site">
-                @if (Model.DisplayCity)
-                {
-                    <div class="menu__item menu__item--root menu__item--alt cs-br-1" data-mobile-menu-item data-ng-hide="mobileMenuItem.isHidden">
-                        <div class="menu__item-inner menu__item-inner--root">
-                            <div class="menu__link menu__link--thin cs-l-2">
-                                @T("Common.TopPanel.LocationYourCity"):
-                                <button type="button" class="menu__city">
-                                    @Html.Action("ZoneDialogTrigger", "Common", new { area = ""})
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                }
-                else
+                @* Vadim_Dyl_396567914: город в меню не дублируем — он уже в верхней строке шапки. *@
+                @if (!Model.DisplayCity)
                 {
                     <div class="menu__item menu__item--root menu__item--alt cs-br-1" data-mobile-menu-item data-ng-hide="mobileMenuItem.isHidden">
                         <div class="menu__item-inner menu__item-inner--root ">
@@ -266,6 +268,8 @@
                 </div>
             }
         </div>
+        @* Vadim_Dyl_396567914: четыре магазина между меню и кнопкой «Полная версия сайта». *@
+        @Html.Partial("~/Areas/Mobile/Views/Shared/_SidebarStores.cshtml")
         <div data-oc-lazy-load="[{serie:true, files: [@Html.RenderAssetFilesList("mobileOverlap", "")]}]" class="">
             <a class="sidebar-return-desktop"
                role="link"
@@ -281,5 +285,6 @@
                 @T("Checkout.Success.FullVersionWebsite")
             </a>
         </div>
+    </div>
     </div>
 </aside>

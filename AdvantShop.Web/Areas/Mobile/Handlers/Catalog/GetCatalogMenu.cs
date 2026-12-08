@@ -58,7 +58,7 @@ namespace AdvantShop.Areas.Mobile.Handlers.Catalog
             return model;
         }
 
-        private List<CatalogMenuItem> GetCategoryItems(int parentCategoryId, bool showRoot = false, bool isNeedParent = false, bool isStopRecursion = false, List<int> warehouseIds = null)
+        private List<CatalogMenuItem> GetCategoryItems(int parentCategoryId, bool showRoot = false, bool isNeedParent = false, bool isStopRecursion = false, List<int> warehouseIds = null, int depth = 0)
         {
             var list = new List<CatalogMenuItem>();
             var maximumSubItems = parentCategoryId == 0
@@ -71,8 +71,10 @@ namespace AdvantShop.Areas.Mobile.Handlers.Catalog
                 {
                     Name = x.Name,
                     Url = _urlHelper.RouteUrl("Category", new { url = x.UrlPath }),
-                    SubItems = x.HasChild && isStopRecursion == false
-                        ? GetCategoryItems(x.CategoryId, false, false, true, warehouseIds)
+                    // Vadim_Dyl_396567914: раскрываем не два уровня, а до четырёх — вложенные пункты
+                    // в мобильном меню тоже должны иметь свои подменю.
+                    SubItems = x.HasChild && isStopRecursion == false && depth < 3
+                        ? GetCategoryItems(x.CategoryId, false, false, false, warehouseIds, depth + 1)
                         : new List<CatalogMenuItem>(),
                     Id = x.CategoryId,
                     Icon = x.Icon,

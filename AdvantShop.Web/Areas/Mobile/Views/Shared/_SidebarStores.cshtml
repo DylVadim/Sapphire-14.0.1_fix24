@@ -1,0 +1,32 @@
+@using AdvantShop.CMS
+@using AdvantShop.Core.Common.Extensions
+@*
+    Vadim_Dyl_396567914: магазины в мобильном меню (вкладка «Меню»), 2×2.
+    Данные — те же статические блоки HeaderStore*, что и в шапке на ПК.
+*@
+@{
+    var storeKeys = new[]
+    {
+        "HeaderStoreMoscow",
+        "HeaderStoreSpb",
+        "HeaderStoreKostroma",
+        "HeaderStoreMinsk"
+    };
+
+    var storeBlocks = storeKeys
+        .Select(key => StaticBlockService.GetPagePartByKeyWithCache(key))
+        .Where(sb => sb != null && sb.Enabled && sb.Content.IsNotEmpty())
+        .ToList();
+}
+
+@if (storeBlocks.Count > 0)
+{
+    <div class="sidebar-stores">
+        @foreach (var storeBlock in storeBlocks)
+        {
+            <div class="sidebar-stores__card">
+                @Html.StaticBlock(storeBlock.Key, null, onlyContent: true)
+            </div>
+        }
+    </div>
+}

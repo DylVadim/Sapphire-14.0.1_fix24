@@ -1,4 +1,4 @@
-﻿@using AdvantShop.Core.Services.Configuration.Settings
+@using AdvantShop.Core.Services.Configuration.Settings
 @using AdvantShop.Areas.Mobile.Models.Catalog
 @model CatalogMenuModel
 
@@ -19,13 +19,13 @@
 
     if (items != null && items.Count > 0)
     {
-        <div class="menu__submenu" data-mobile-menu data-ng-show="mobileMenu.isOpen">
+        <div class="menu__submenu" >
             <div class="menu__item cs-br-1">
                 @if (parent.HasChild)
                 {
                     <div class="menu__item-inner menu__item-inner--bg cs-bg-9"
-                         data-mobile-menu-item-trigger="@parent.Id"
-                         data-ng-class="{'menu__item-inner--activated cs-bg-3': mobileMenuItem.menuChild.isOpen}">
+                         
+                         >
                         @ArrowLeft()
                         <span class="@linkClasses cs-l-2">
                             @parent.Name
@@ -39,7 +39,7 @@
             </div>
             @if (!SettingsDesign.OnePageCatalog && Model.ShowMenuLinkAll)
             {
-                <div class="menu__item cs-br-1" data-ng-hide="mobileMenuItem.isHidden">
+                <div class="menu__item cs-br-1">
                     <div class="menu__item-inner menu__item-inner--bg  menu__item-inner--in-submenu  cs-bg-9">
                         <a class="@linkClasses menu__link--thin menu__link--all cs-l-2" href="@parent.Url">Посмотреть
                             все товары</a>
@@ -48,12 +48,11 @@
             }
             @foreach (var item in items)
             {
-                <div class="menu__item cs-br-1" data-mobile-menu-item="@item.Id"
-                     data-has-child="@item.HasChild.ToLowerString()" data-ng-hide="mobileMenuItem.isHidden">
-                    @if (!SettingsDesign.OnePageCatalog && item.HasChild)
+                <div class="menu__item cs-br-1"-item="@item.Id"
+                     data-has-child="@item.HasChild.ToLowerString()">
+                    @if (!SettingsDesign.OnePageCatalog && item.HasChild && item.SubItems != null && item.SubItems.Count > 0)
                     {
-                        <div data-mobile-menu-item-trigger="@item.Id"
-                             class="menu__item-inner menu__item-inner--bg menu__item-inner--in-submenu cs-bg-9">
+                        <div class="menu__item-inner menu__item-inner--bg menu__item-inner--in-submenu cs-bg-9">
                             @if (item.Icon.PhotoName.IsNotEmpty())
                             {
                                 <span class="menu__category-icon"><img
@@ -61,16 +60,16 @@
                                         alt="@item.Name" loading="lazy" width="@Model.PhotoWidth"
                                         height="@Model.PhotoHeight"/></span>
                             }
-                            <span class="@linkClasses  cs-l-2">
+                            <a class="@linkClasses  cs-l-2" href="@item.Url">
                                 @item.Name
                                 @if (Model.ShowProductsCount)
                                 {
                                     <span class="menu__link--count cs-t-1">(@item.ProductsCount)</span>
                                 }
-                            </span>
-                            <span class="menu__right-block">
-                                @ArrowRight()
-                            </span>
+                            </a>
+                            <button type="button" class="menu__right-block menu__arrow-btn" onclick="this.closest('.menu__item').classList.toggle('menu__item--expanded')"
+                                    
+                                    aria-label="Раскрыть категорию @item.Name">@ArrowRight()</button>
                         </div>
                         @RenderCatalog(item)
                     }
@@ -118,13 +117,12 @@
     {
         foreach (var rootCat in Model.Items)
         {
-            <div class="menu__item menu__item--root cs-br-1" data-mobile-menu-item="@rootCat.Id"
-                 data-has-child="@rootCat.HasChild.ToLowerString()" data-ng-hide="mobileMenuItem.isHidden">
+            <div class="menu__item menu__item--root cs-br-1"-item="@rootCat.Id"
+                 data-has-child="@rootCat.HasChild.ToLowerString()">
                 @if ((!SettingsDesign.OnePageCatalog || Model.CatalogMenuViewMode == SettingsMobile.eCatalogMenuViewMode.Link)  && rootCat.HasChild && rootCat.SubItems != null && rootCat.SubItems.Count > 0)
                 {
                     <div
-                        class="menu__item-inner menu__item-inner--root  menu__item-inner--bg @(rootCat.Id != 0 ? "cs-bg-9" : "")"
-                        data-mobile-menu-item-trigger="@rootCat.Id">
+                        class="menu__item-inner menu__item-inner--root  menu__item-inner--bg @(rootCat.Id != 0 ? "cs-bg-9" : "")">
                         @if (rootCat.Icon.PhotoName.IsNotEmpty())
                         {
                             <span class="menu__category-icon"><img
@@ -132,14 +130,16 @@
                                     alt="@rootCat.Name" loading="lazy" width="@Model.PhotoWidth"
                                     height="@Model.PhotoHeight"/></span>
                         }
-                        <span class="menu__link  cs-l-2">
+                        <a class="menu__link  cs-l-2" href="@rootCat.Url">
                             @rootCat.Name
                             @if (Model.ShowProductsCount)
                             {
                                 <span class="menu__link--count cs-t-1">(@rootCat.ProductsCount)</span>
                             }
-                        </span>
-                        <span class="menu__right-block">@ArrowRight()</span>
+                        </a>
+                        <button type="button" class="menu__right-block menu__arrow-btn" onclick="this.closest('.menu__item').classList.toggle('menu__item--expanded')"
+                                
+                                aria-label="Раскрыть категорию @rootCat.Name">@ArrowRight()</button>
                     </div>
                     @RenderCatalog(rootCat)
                 }
