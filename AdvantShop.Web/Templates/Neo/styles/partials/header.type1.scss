@@ -1,4 +1,241 @@
-﻿.site-head-inner--type1{
-    grid-template-rows: repeat(2, min-content);
-    grid-template-columns:max-content 1fr max-content;
+﻿// Vadim_Dyl_396567914: шапка Type1 по макету 14 версии —
+// верхняя строка → магазины → логотип/поиск/иконки → меню со статическим блоком справа.
+// Цвета только из активной схемы (--cs-*), сетка — на всю ширину site-head-inner.
+
+.site-head-inner--type1 {
+    grid-template-columns: max-content 1fr max-content;
+    grid-template-rows: repeat(4, min-content);
+    row-gap: 0;
+    padding-block: 0;
+    // Полосы шапки идут от края до края, отступы — внутри колонок.
+    padding-inline: 0;
+
+    > .site-head__col.hidden--on-pinned {
+        padding-block: 0;
+    }
+
+    // 1. Верхняя строка: город, статические блоки по центру, телефон/помощь/сообщение.
+    > .site-head__col--left.hidden--on-pinned {
+        grid-row: 1;
+        grid-column: 1;
+        padding-left: var(--margin-inline--main);
+    }
+
+    > .site-head__col--center.hidden--on-pinned {
+        grid-row: 1;
+        grid-column: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    > .site-head__col--right.hidden--on-pinned {
+        grid-row: 1;
+        grid-column: 3;
+        padding-right: var(--margin-inline--main);
+    }
+
+    // 2. Полоса магазинов — статические блоки HeaderStore*: фон и линии на всю ширину.
+    .site-head__stores {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        padding: 12px var(--margin-inline--main);
+        background-color: var(--adv-header-stores-bg, #f8fafce5);
+        border-top: 1px solid var(--adv-header-divider, #e2e8f0);
+        border-bottom: 1px solid var(--adv-header-divider, #e2e8f0);
+    }
+
+    // 3. Основная строка: логотип с каталогом, поиск, иконки.
+    > .site-head__col--left:not(.hidden--on-pinned) {
+        grid-row: 3;
+        grid-column: 1;
+        padding: 14px 0 14px var(--margin-inline--main);
+    }
+
+    > .site-head__col--center:not(.hidden--on-pinned) {
+        grid-row: 3;
+        grid-column: 2;
+        padding-block: 14px;
+    }
+
+    > .site-head__col--right:not(.hidden--on-pinned) {
+        grid-row: 3;
+        grid-column: 3;
+        padding: 14px var(--margin-inline--main) 14px 0;
+    }
+
+    // 4. Нижняя строка: меню слева, «Бесплатная доставка» справа; линии на всю ширину.
+    .site-head__menu-general {
+        grid-row: 4;
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--adv-m-6);
+        padding: 10px var(--margin-inline--main);
+        border-top: 1px solid var(--adv-header-divider, #e2e8f0);
+        border-bottom: 1px solid var(--adv-header-divider, #e2e8f0);
+    }
+
+    // Закреплённая шапка: сворачиваем верхнюю строку и магазины, меню остаётся снизу.
+    .site-head.is-pinned & {
+        // Нижний отступ контейнера в закреплённой шапке не нужен — меню идёт до края.
+        padding-bottom: 0;
+
+        > .site-head__col.hidden--on-pinned,
+        .site-head__stores {
+            padding-block: 0;
+            border: 0;
+            min-height: 0;
+        }
+
+        // Скрытые колонки тянули высоту через min-height города и центра.
+        > .site-head__col.hidden--on-pinned .site-head__city {
+            min-height: 0;
+        }
+
+        // Снизу — воздух, чтобы линия меню не прилипала к кнопке «Каталог» и поиску.
+        > .site-head__col:not(.hidden--on-pinned) {
+            padding-block: 0 10px;
+        }
+
+        // У нижнего меню оставляем одинаковые отступы сверху и снизу — строка по центру полосы.
+        .site-head__menu-general {
+            padding-block: 10px;
+            border-bottom: 0;
+        }
+    }
+}
+
+.site-head-inner--type1 .site-head__city {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-right: 16px;
+
+    .zone-dialog-trigger-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--cs-1);
+        font-size: var(--adv-text-2);
+        line-height: 1.3;
+    }
+
+    .site-head__city-pin {
+        color: var(--cs-6);
+    }
+
+    .site-head__city-chevron {
+        color: var(--cs-3);
+        transition: transform .2s ease;
+    }
+
+    .zone-dialog-trigger-link:hover .site-head__city-chevron {
+        color: var(--cs-6);
+    }
+}
+
+// Иконки ЛК, «Избранного» и «Корзины» — 30×30, на одной линии, с запасом под бейджи и подписи.
+.site-head-inner--type1 .site-head__user-controls {
+    align-items: center;
+    gap: 20px;
+
+    .site-head-button__icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    // Бейджи не должны наезжать на соседнюю иконку.
+    .site-head-button__badge {
+        right: -8px;
+    }
+}
+
+.site-head-inner--type1 .site-head-phone {
+    color: var(--cs-6);
+}
+
+// Vadim_Dyl_396567914: название организации — под иконкой ЛК, одна строка,
+// фиксированная ширина 230 px, что не влезло — с многоточием (полное в title).
+.site-head-inner--type1 .site-head__myaccount {
+    .site-head-button {
+        flex-direction: column;
+        gap: var(--adv-m-1);
+    }
+
+    .site-head-button__text {
+        display: block;
+        width: 230px;
+        max-width: 230px;
+        overflow: hidden;
+        line-height: 1.2;
+        text-align: center;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// Vadim_Dyl_396567914: в закреплённой шапке схема гасит обводку поля поиска
+// (--cs-input-border: #fff) — возвращаем видимую рамку.
+.site-head.is-pinned .site-head-search-input {
+    border-color: var(--cs-2, #e5e2e0);
+}
+
+.site-head-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--cs-1);
+    font-size: var(--adv-text-2);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--cs-6);
+    }
+}
+
+.site-head__menu-general {
+    .site-head__menu {
+        min-width: 0;
+    }
+
+    .menu-header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--adv-m-5);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    // Подменю не должно переносить пункты: ширина по содержимому, а не по родителю.
+    .menu-header__submenu {
+        min-width: max-content;
+    }
+
+    .menu-header__submenu-inner {
+        padding: 8px;
+    }
+
+    .menu-header-link--child {
+        white-space: nowrap;
+    }
+
+    .site-head__menu-right {
+        margin-left: auto;
+        color: var(--cs-3);
+        font-size: var(--adv-text-2);
+        text-align: right;
+    }
+}
+
+// Средние экраны: карточки магазинов по две, меню переносится при нехватке места.
+@media (max-width: 1280px) {
+    .site-head-inner--type1 {
+        .site-head__menu-general {
+            flex-wrap: wrap;
+        }
+    }
 }

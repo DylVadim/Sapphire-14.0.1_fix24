@@ -28,11 +28,3 @@
         <div class="storeclosed-text-align">@Model.NotAllowCheckoutText</div>
     </div>
 }
-
-@* Vadim_Dyl_381073705: блок «Магазины» (данные из админки «Настройки → Склады»). *@
-@if (Model.Stores != null && Model.Stores.Count > 0)
-{
-    <div class="mobile-container-fluid">
-        @Html.Partial("~/Areas/Mobile/Views/Common/_Stores.cshtml", Model.Stores)
-    </div>
-}

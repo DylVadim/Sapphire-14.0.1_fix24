@@ -2830,7 +2830,7 @@
     <Content Include="Templates\Neo\Views\Common\MobileAppLinks.cshtml" />
     <Content Include="Templates\Neo\Views\Common\SocialButtonsIcon.cshtml" />
     <Content Include="Templates\Neo\Views\Common\TopPanel.cshtml" />
-    <Content Include="Templates\Neo\Views\Common\_Stores.cshtml" />
+    <Content Include="Templates\Neo\Views\Common\_HeaderStores.cshtml" />
     <Content Include="Templates\Neo\Views\Compare\Index.cshtml" />
     <Content Include="Templates\Neo\Views\Home\MainPageCategories.cshtml" />
     <Content Include="Templates\Neo\Views\Home\MainPageProducts.cshtml" />
@@ -4055,7 +4055,6 @@
     <Compile Include="ViewModel\Common\MenuBottomViewModel.cs" />
     <Compile Include="ViewModel\Common\ShoppingCartViewModel.cs" />
     <Compile Include="ViewModel\Common\TopPanelViewModel.cs" />
-    <Compile Include="ViewModel\Common\StorePointViewModel.cs" />
     <Compile Include="ViewModel\Home\CarouselViewModel.cs" />
     <Compile Include="ViewModel\Home\MainPageProductsViewModel.cs" />
     <Compile Include="ViewModel\News\NewsCategoryViewModel.cs" />

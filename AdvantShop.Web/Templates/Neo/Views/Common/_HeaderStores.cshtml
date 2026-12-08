@@ -1,0 +1,40 @@
+@using AdvantShop.CMS
+@using AdvantShop.Core.Common.Extensions
+@*
+    Vadim_Dyl_381073705: полоса «Розничные магазины и пункты выдачи» в шапке (desktop).
+    Данные — статические блоки CMS.StaticBlock, по одному блоку на магазин
+    (админка «Страницы и блоки» → таб «Блоки»). Склады (Catalog.Warehouse) не используются.
+    В блоке — только внутренности карточки, обёртку и точку рисует этот партиал.
+*@
+@{
+    var storeKeys = new[]
+    {
+        "HeaderStoreMoscow",
+        "HeaderStoreSpb",
+        "HeaderStoreKostroma",
+        "HeaderStoreMinsk"
+    };
+
+    var storeBlocks = storeKeys
+        .Select(key => StaticBlockService.GetPagePartByKeyWithCache(key))
+        .Where(sb => sb != null && sb.Enabled && sb.Content.IsNotEmpty())
+        .ToList();
+}
+
+@if (storeBlocks.Count > 0)
+{
+    <div class="stores">
+        <div class="stores__title">Розничные магазины и пункты выдачи</div>
+        <div class="stores__grid">
+            @foreach (var storeBlock in storeBlocks)
+            {
+                <div class="stores__card">
+                    <span class="stores__dot" aria-hidden="true"></span>
+                    <div class="stores__text">
+                        @Html.StaticBlock(storeBlock.Key, null, onlyContent: true)
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

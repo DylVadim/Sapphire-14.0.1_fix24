@@ -1,154 +1,95 @@
-// Vadim_Dyl_381073705: блок «Магазины» в шапке.
-// Данные — Catalog.Warehouse (админка «Настройки → Склады»), витрина — /shops.
+// Vadim_Dyl_396567914: полоса «Розничные магазины и пункты выдачи» в шапке (T-23).
+// Данные — статические блоки HeaderStore* (админка «Страницы и блоки» → «Блоки»).
 // Цвета — из активной цветовой схемы (--cs-*), без хардкода палитры.
+// Разметку карточки рисует _HeaderStores.cshtml, в блоках — только город/адрес/телефон.
 
 .stores {
-    padding: 14px 0;
-
     &__title {
         margin: 0 0 10px;
-        color: var(--cs-1, #26282b);
+        color: var(--cs-8, #595959);
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 400;
+        line-height: 1.3;
         text-transform: uppercase;
     }
 
-    &__list {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px 36px;
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
         margin: 0;
         padding: 0;
-        list-style: none;
     }
 
-    &__item {
-        display: flex;
-        flex-direction: column;
-    }
+    &__card {
+        display: grid;
+        grid-template-columns: 8px minmax(0, 1fr);
+        column-gap: 8px;
+        align-items: start;
+        padding: 10px 16px 12px;
+        border: 1px solid var(--cs-2, #e5e2e0);
+        border-radius: 8px;
+        background-color: var(--cs-11, #fff);
+        transition: border-color .15s ease;
 
-    &__line {
-        display: flex;
-        align-items: center;
-        gap: 8px;
+        // Синяя рамка — только состояние наведения/фокуса, выбранного магазина нет.
+        &:hover,
+        &:focus-within {
+            border-color: var(--cs-6, #3375f2);
+        }
     }
 
     &__dot {
-        flex-shrink: 0;
-        width: 10px;
-        height: 10px;
+        width: 8px;
+        height: 8px;
+        margin-top: 6px;
         border-radius: 50%;
         background-color: var(--cs-6, #3375f2);
     }
 
-    &__city {
-        color: var(--cs-1, #26282b);
-        font-size: 14px;
+    &__text {
+        min-width: 0;
     }
 
-    &__address {
-        color: var(--cs-8, #666);
+    &__city {
+        color: var(--cs-1, #363636);
         font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    &__address,
+    &__phone {
+        color: var(--cs-8, #595959);
+        font-size: 14px;
+        line-height: 1.35;
         text-decoration: none;
 
         &:hover {
             text-decoration: underline;
         }
+
+        &:focus-visible {
+            outline: 2px solid var(--cs-6, #3375f2);
+            outline-offset: 2px;
+        }
+    }
+
+    &__address {
+        margin-left: 6px;
     }
 
     &__phone {
         display: block;
-        margin-top: 4px;
-        margin-left: 18px;
-        color: var(--cs-8, #666);
-        font-size: 14px;
-        text-decoration: none;
-
-        &:hover {
-            text-decoration: underline;
-        }
+        margin-top: 3px;
     }
 }
 
-.stores-mobile {
-    border-bottom: 1px solid var(--cs-2, #e5e2e0);
-
-    &__summary {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 12px 0;
-        color: var(--cs-1, #26282b);
-        cursor: pointer;
-        list-style: none;
-
-        &::-webkit-details-marker {
-            display: none;
+// 4 карточки в ряд на широкой шапке, по 2 — на средних экранах.
+@media (max-width: 1280px) {
+    .stores {
+        &__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-
-        &::after {
-            content: '';
-            flex-shrink: 0;
-            width: 8px;
-            height: 8px;
-            border-right: 1.5px solid currentColor;
-            border-bottom: 1.5px solid currentColor;
-            transform: rotate(45deg);
-            transition: transform .2s ease;
-        }
-    }
-
-    &__title {
-        font-size: 12px;
-        font-weight: 500;
-        text-transform: uppercase;
-    }
-
-    &__count {
-        margin-left: auto;
-        color: var(--cs-8, #666);
-        font-size: 12px;
-    }
-
-    &__list {
-        margin: 0;
-        padding: 0 0 6px;
-        list-style: none;
-    }
-
-    &__item {
-        padding: 10px 0;
-        border-top: 1px solid var(--cs-2, #e5e2e0);
-    }
-
-    &__line {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    &__city {
-        color: var(--cs-1, #26282b);
-        font-size: 14px;
-    }
-
-    &__address {
-        color: var(--cs-8, #666);
-        font-size: 14px;
-        text-decoration: none;
-    }
-
-    &__phone {
-        display: block;
-        margin-top: 4px;
-        margin-left: 18px;
-        color: var(--cs-8, #666);
-        font-size: 14px;
-        text-decoration: none;
-    }
-
-    &[open] &__summary::after {
-        transform: rotate(-135deg);
     }
 }

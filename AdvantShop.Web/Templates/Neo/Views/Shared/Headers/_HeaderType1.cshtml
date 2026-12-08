@@ -10,6 +10,13 @@
     bool isHome = currentController == "home";
     bool showTextIconsInHeader = TemplateSettingsProvider.Items["ShowTextIconsInHeader"].TryParseBool();
     var menuTopDisplaySubItems = TemplateSettingsProvider.GetSettingValue("MenuTopDisplaySubItems").TryParseBool();
+    // Vadim_Dyl_396567914: для юрлица в кнопке ЛК показываем название организации,
+    // а не имя. Название берём из реквизитов (поле «Название организации»).
+    var headerCustomer = CustomerContext.CurrentCustomer;
+    var headerAccountTitle = headerCustomer.CustomerType == CustomerType.LegalEntity &&
+                             !string.IsNullOrWhiteSpace(headerCustomer.CustomerCompanyName)
+        ? headerCustomer.CustomerCompanyName
+        : headerCustomer.FirstName;
 }
 @helper MyAccountButton(string text)
 {
@@ -32,10 +39,21 @@
                 <span data-popover-control data-popover-id="zonePopover" data-popover-trigger="null"
                       data-popover-trigger-hide="null">
                     <button type="button" class="zone-dialog-trigger-link btn-link p-0" data-zone-dialog-trigger>
+                        <svg class="site-head__city-pin" width="14" height="14" viewBox="0 0 14 14" fill="none"
+                             aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 12.8C7 12.8 11.4 9.2 11.4 5.6C11.4 3.17 9.43 1.2 7 1.2C4.57 1.2 2.6 3.17 2.6 5.6C2.6 9.2 7 12.8 7 12.8Z"
+                                  stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+                            <circle cx="7" cy="5.6" r="1.5" stroke="currentColor" stroke-width="1.2"/>
+                        </svg>
                         <span data-zone-current data-ng-bind="zone.City || '@T("Product.Index.ShippingTo.ChooseCity")'"
                               data-start-val="{City: '@topPanelModel.CurrentCity'}">@(topPanelModel.CurrentCity.IsNotEmpty() 
                                                                                         ? topPanelModel.CurrentCity 
                                                                                         : T("Product.Index.ShippingTo.ChooseCity").ToString())</span>
+                        <svg class="site-head__city-chevron" width="8" height="5" viewBox="0 0 8 5" fill="none"
+                             aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        </svg>
                     </button>
                 </span>
             </div>
@@ -56,16 +74,9 @@
         }
     </div>
     <div class="site-head__col site-head__col--center hidden--on-pinned">
-        <div class="site-head__menu">
+        @* Vadim_Dyl_396567914: меню переехало в нижнюю полосу под логотип (как в макете 14 версии). *@
+        <div class="site-head__menu-static">
             @Html.StaticBlock("headerCenterBlock", "header-static-block-center")
-            @if (menuTopDisplaySubItems)
-            {
-                @Html.Partial("MenuTopWithChilds")
-            }
-            else
-            {
-                @Html.Action("MenuTop", "Common", new {alwaysRender = true})
-            }
             @Html.StaticBlock("headerCenterBlockAlt", "header-static-block-center-alt")
         </div>
     </div>
@@ -74,9 +85,27 @@
             @Html.StaticBlock("headerRightBlock", "header-static-block-right")
             <div class="cs-t-1 site-head-phone" data-zone-current data-ng-bind-html="zone.Phone"
                  data-start-val="{Phone: '@Html.GetCityPhone(isPhoneLink: true)'}">@Html.GetCityPhone(isPhoneLink: false)</div>
+            <a class="site-head-help" href="/pages/pomosch-po-rabote-s-saitom">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"
+                     xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="8" cy="8" r="6.6" stroke="currentColor" stroke-width="1.2"/>
+                    <path d="M6.2 6.1C6.2 5.1 7 4.4 8 4.4C9 4.4 9.8 5.1 9.8 6.1C9.8 7.1 9 7.5 8.4 7.9C8.1 8.1 8 8.3 8 8.6V9"
+                          stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    <circle cx="8" cy="11.3" r="0.7" fill="currentColor"/>
+                </svg>
+                Помощь
+            </a>
             @Html.StaticBlock("email", "static-block-email-header")
         </div>
     </div>
+    @* Vadim_Dyl_396567914: магазины — статические блоки, полоса на всю ширину шапки. *@
+    @{
+        var headerStores = Html.Partial("~/Templates/Neo/Views/Common/_HeaderStores.cshtml");
+    }
+    @if (!string.IsNullOrWhiteSpace(headerStores.ToHtmlString()))
+    {
+        <div class="site-head__stores hidden--on-pinned">@headerStores</div>
+    }
     <div class="site-head__col site-head__col--left">
         <div class="site-head__content site-head__content--one-line">
             <div class="site-head__logo">
@@ -121,8 +150,8 @@
                 {
                     <a class="site-head-button cs-l-2 link-text-decoration-none"
                        href="@Url.AbsoluteRouteUrl("MyAccount")"
-                       @Html.Raw(!showTextIconsInHeader ? "title=\"" + @T("Common.TopPanel.MyAccount") + "\"" : "")>
-                        @MyAccountButton(showTextIconsInHeader ? CustomerContext.CurrentCustomer.FirstName : "")
+                       title="@(showTextIconsInHeader ? headerAccountTitle : T("Common.TopPanel.MyAccount").ToString())">
+                        @MyAccountButton(showTextIconsInHeader ? headerAccountTitle : "")
                     </a>
                 }
                 else
@@ -204,5 +233,22 @@
             <div class="site-head__cart">
                 @Html.Action("ShoppingCart", "Cart")
             </div>
+        </div>
+    </div>
+    @* Vadim_Dyl_396567914: нижняя полоса — меню слева, статический блок справа (как в макете 14 версии).
+       В закреплённой шапке меню остаётся видимым снизу, поэтому без hidden--on-pinned. *@
+    <div class="site-head__menu-general">
+        <div class="site-head__menu">
+            @if (menuTopDisplaySubItems)
+            {
+                @Html.Partial("MenuTopWithChilds")
+            }
+            else
+            {
+                @Html.Action("MenuTop", "Common", new {alwaysRender = true})
+            }
+        </div>
+        <div class="site-head__menu-right">
+            @Html.StaticBlock("headerBottomRightBlock", "site-head-menu-right-block")
         </div>
     </div>

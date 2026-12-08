@@ -7,7 +7,6 @@ using AdvantShop.Models;
 using AdvantShop.Repository;
 using AdvantShop.Repository.Currencies;
 using AdvantShop.Handlers.Location;
-using AdvantShop.ViewModel.Common;
 
 namespace AdvantShop.ViewModel.Home
 {
@@ -32,9 +31,6 @@ namespace AdvantShop.ViewModel.Home
             IsTemplatePreview = currentCustomer.IsAdmin && SettingsDesign.PreviewTemplate != null;
             
             RegistrationIsProhibited = SettingsMain.RegistrationIsProhibited;
-
-            // Vadim_Dyl_381073705: точки продаж (блок «Магазины» в шапке).
-            Stores = new List<StorePointViewModel>();
         }
 
         [Obsolete]
@@ -71,9 +67,6 @@ namespace AdvantShop.ViewModel.Home
         public bool IsShowNotificationTechDomain { get; set; }
         public bool IsShowNotificationStoreClosed { get; set; }
         public string NotAllowCheckoutText { get; set; }
-
-        // Vadim_Dyl_381073705: включённые точки продаж для блока «Магазины» в шапке.
-        public List<StorePointViewModel> Stores { get; set; }
 
         /// <summary>
         /// Регистрация запрещена
