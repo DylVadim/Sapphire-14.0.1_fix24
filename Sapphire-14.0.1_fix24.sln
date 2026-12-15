@@ -37,6 +37,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdvantShop.Web.Site", "Adva
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdvantShop.Module.DaData", "Modules\AdvantShop.Module.DaData\AdvantShop.Module.DaData.csproj", "{D6258AB8-DD7F-442D-B735-14C61004CB29}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AdvantShop.Module.YandexSmartCaptcha", "Modules\AdvantShop.Module.YandexSmartCaptcha\AdvantShop.Module.YandexSmartCaptcha.csproj", "{7C4E2B91-3A5D-4E8F-9B21-6D0F8A3C5E17}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,6 +101,10 @@ Global
 		{D6258AB8-DD7F-442D-B735-14C61004CB29}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D6258AB8-DD7F-442D-B735-14C61004CB29}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D6258AB8-DD7F-442D-B735-14C61004CB29}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C4E2B91-3A5D-4E8F-9B21-6D0F8A3C5E17}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C4E2B91-3A5D-4E8F-9B21-6D0F8A3C5E17}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C4E2B91-3A5D-4E8F-9B21-6D0F8A3C5E17}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C4E2B91-3A5D-4E8F-9B21-6D0F8A3C5E17}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -114,6 +120,7 @@ Global
 		{AFA5A36E-6B71-4A39-9578-E6D94C601A87} = {F311FB63-FCC4-4396-B45E-35B2C8C5FC26}
 		{3B901A68-F26D-4AE9-87F3-B84D1713CFCA} = {74F07739-E035-4814-9B9A-F41ACEEAE39C}
 		{D6258AB8-DD7F-442D-B735-14C61004CB29} = {F311FB63-FCC4-4396-B45E-35B2C8C5FC26}
+		{7C4E2B91-3A5D-4E8F-9B21-6D0F8A3C5E17} = {F311FB63-FCC4-4396-B45E-35B2C8C5FC26}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {44D9797E-8D49-4E95-98E8-31DAEC71DBE1}

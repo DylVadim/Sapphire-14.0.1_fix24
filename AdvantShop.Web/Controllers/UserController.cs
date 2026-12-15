@@ -57,8 +57,12 @@ namespace AdvantShop.Controllers
             JsonOk(AuthCaptchaHandler.NeedValidate());
         
         [HttpGet]
-        public JsonResult IsNeedShowSendCodeCaptcha() => 
-            JsonOk(SettingsMain.EnableCaptchaInSendCode || AuthCaptchaHandler.NeedValidate());
+        public JsonResult IsNeedShowSendCodeCaptcha() =>
+            // Vadim_Dyl_381073705: при внешней капче входа (Yandex SmartCaptcha) порог задаёт модуль,
+            // настройка BotDetect EnableCaptchaInSendCode не должна включать BotDetect-модалку.
+            JsonOk(AuthCaptchaHandler.IsExternalCaptchaEnabled
+                ? AuthCaptchaHandler.NeedValidate()
+                : SettingsMain.EnableCaptchaInSendCode || AuthCaptchaHandler.NeedValidate());
         
         #region Email Auth
 

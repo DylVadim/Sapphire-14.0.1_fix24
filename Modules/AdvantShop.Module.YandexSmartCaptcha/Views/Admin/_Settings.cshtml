@@ -1,0 +1,14 @@
+@using AdvantShop.Core.UrlRewriter
+@using AdvantShop.Module.YandexSmartCaptcha
+@{
+    var url = UrlService.GetUrl();
+    var scripts = new List<string>()
+    {
+        url + "modules/yandexsmartcaptcha/content/scripts/admin/yandexSmartCaptchaSettings/yandexSmartCaptchaSettings.js",
+    };
+    var version = Html.GetModuleVersion(YandexSmartCaptcha.ModuleId);
+}
+
+<div data-oc-lazy-load="[@(String.Join(", ", scripts.Select(x => "'" + x + "?v=" + version + "'")))]">
+    <yandex-smart-captcha-settings />
+</div>

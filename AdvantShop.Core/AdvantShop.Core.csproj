@@ -324,6 +324,7 @@
     <Compile Include="Modules\Interfaces\BaseTabLink.cs" />
     <Compile Include="Modules\Interfaces\IApiSettings.cs" />
     <Compile Include="Modules\Interfaces\IAuthCallService.cs" />
+    <Compile Include="Modules\Interfaces\IAuthCaptchaProvider.cs" />
     <Compile Include="Modules\Interfaces\IBonusSystemModule.cs" />
     <Compile Include="Modules\Interfaces\ICriticalCss.cs" />
     <Compile Include="Modules\Interfaces\IEntity.cs" />
