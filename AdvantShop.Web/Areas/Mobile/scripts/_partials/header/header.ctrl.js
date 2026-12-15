@@ -13,15 +13,15 @@ function HeaderCtrl(sidebarsContainerService) {
     };
 
     ctrl.onSearchInput = function (value) {
-        ctrl.searchExpanded = !!(value && value.trim());
+        ctrl.searchExpanded = Boolean(value && value.trim());
     };
 
     ctrl.onSearchBlur = function (value) {
-        ctrl.searchExpanded = !!(value && value.trim());
+        ctrl.searchExpanded = Boolean(value && value.trim());
     };
 
     ctrl.toggleMenu = function () {
-        const tab = document.getElementById('sidebarTabMenu');
+        const tab = document.getElementById('sidebar-tab-menu');
         if (tab) {
             tab.checked = true;
         }
@@ -34,7 +34,7 @@ function HeaderCtrl(sidebarsContainerService) {
             $event.preventDefault();
         }
 
-        const tab = document.getElementById('sidebarTabCatalog');
+        const tab = document.getElementById('sidebar-tab-catalog');
         if (tab) {
             tab.checked = true;
         }

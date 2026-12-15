@@ -61,11 +61,13 @@
                                         height="@Model.PhotoHeight"/></span>
                             }
                             <a class="@linkClasses  cs-l-2" href="@item.Url">
-                                @item.Name
-                                @if (Model.ShowProductsCount)
-                                {
-                                    <span class="menu__link--count cs-t-1">(@item.ProductsCount)</span>
-                                }
+                                <span class="menu__link-inside">
+                                    @item.Name
+                                    @if (Model.ShowProductsCount)
+                                    {
+                                        <span class="menu__link--count cs-t-1">(@item.ProductsCount)</span>
+                                    }
+                                </span>
                             </a>
                             <button type="button" class="menu__right-block menu__arrow-btn" onclick="this.closest('.menu__item').classList.toggle('menu__item--expanded')"
                                     
@@ -131,11 +133,13 @@
                                     height="@Model.PhotoHeight"/></span>
                         }
                         <a class="menu__link  cs-l-2" href="@rootCat.Url">
-                            @rootCat.Name
-                            @if (Model.ShowProductsCount)
-                            {
-                                <span class="menu__link--count cs-t-1">(@rootCat.ProductsCount)</span>
-                            }
+                            <span class="menu__link-inside">
+                                @rootCat.Name
+                                @if (Model.ShowProductsCount)
+                                {
+                                    <span class="menu__link--count cs-t-1">(@rootCat.ProductsCount)</span>
+                                }
+                            </span>
                         </a>
                         <button type="button" class="menu__right-block menu__arrow-btn" onclick="this.closest('.menu__item').classList.toggle('menu__item--expanded')"
                                 
