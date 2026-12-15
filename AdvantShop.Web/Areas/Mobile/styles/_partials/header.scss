@@ -237,3 +237,309 @@
         order: 100;
     }
 }
+
+// Vadim_Dyl_396567914: мобильная шапка по макету 14 версии (T-23).
+// Верхняя строка — город и телефон, средняя — логотип и иконки, нижняя — каталог и поиск.
+.mobile-header--store {
+    display: block;
+    height: auto;
+    padding: 0;
+    color: var(--cs-1);
+    background-color: var(--cs-4);
+    border-bottom: 1px solid var(--cs-2);
+
+    .mobile-header__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--cs-2);
+    }
+
+    .mobile-header__city-wrap {
+        min-width: 0;
+    }
+
+    .mobile-header__city-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--cs-1);
+        font-size: 14px;
+        font-weight: 500;
+
+        > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+    }
+
+    .mobile-header__city-pin {
+        flex-shrink: 0;
+        color: var(--cs-6);
+    }
+
+    .mobile-header__city-chevron {
+        color: var(--cs-3);
+    }
+
+    .mobile-header__top-phone {
+        color: var(--cs-6);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+    }
+
+    .mobile-header__main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px 0;
+    }
+
+    .mobile-header__logo {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+
+        img {
+            width: 112px !important;
+            height: 43px !important;
+            object-fit: contain;
+        }
+    }
+
+    .mobile-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .mobile-header__action {
+        position: relative;
+        display: inline-flex;
+        color: var(--cs-1);
+    }
+
+    .mobile-header__count {
+        position: absolute;
+        top: -7px;
+        right: -8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+        min-height: 20px;
+        padding: 0;
+        border-radius: 50%;
+        box-sizing: border-box;
+        font-size: 9px;
+        line-height: 1;
+    }
+
+    .mobile-header__burger {
+        position: relative;
+        width: 24px;
+        height: 16px;
+        cursor: pointer;
+
+        span {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            border-radius: 1px;
+            background-color: currentcolor;
+            transition: transform .25s ease;
+
+            &:nth-child(1) { top: 0; }
+            &:nth-child(2) { top: 7px; }
+            &:nth-child(3) { top: 14px; }
+        }
+    }
+
+    .mobile-header__burger--opened span {
+        &:nth-child(1) {
+            top: 7px;
+            transform: rotate(45deg);
+        }
+
+        &:nth-child(2) {
+            opacity: 0;
+        }
+
+        &:nth-child(3) {
+            top: 7px;
+            transform: rotate(-45deg);
+        }
+    }
+
+    .mobile-header__bottom {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px 12px;
+
+    }
+
+    // При вводе поиск занимает всю ширину экрана; сворачивается, когда поле пустое.
+    &.mobile-header--search-expanded .mobile-header__bottom {
+        padding-inline: 0;
+
+        .mobile-header__catalog {
+            display: none;
+        }
+
+        .mobile-header__search {
+            flex: 1;
+            padding: 0 12px;
+            border-right: 0;
+            border-left: 0;
+            border-radius: 0;
+        }
+    }
+
+    .mobile-header__catalog {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 35%;
+        box-sizing: border-box;
+        gap: 8px;
+        height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 8px;
+        background-color: var(--cs-6);
+        color: var(--cs-4);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            color: var(--cs-4);
+        }
+    }
+
+    .mobile-header__catalog-icon {
+        position: relative;
+        display: inline-block;
+        width: 18px;
+        height: 12px;
+
+        span {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            border-radius: 1px;
+            background-color: currentcolor;
+
+            &:nth-child(1) { top: 0; }
+            &:nth-child(2) { top: 5px; }
+            &:nth-child(3) { top: 10px; }
+        }
+    }
+
+    .mobile-header__search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-4);
+    }
+
+    .mobile-header__search-icon {
+        flex-shrink: 0;
+        color: var(--cs-3);
+    }
+
+    .mobile-header__search-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+        color: var(--cs-3);
+        cursor: pointer;
+    }
+
+    .mobile-header__search-field {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+
+        // Подсказки поиска — на всю ширину и повыше, чтобы влезали и категории, и товары.
+        .autocompleter-list {
+            max-height: 70vh;
+        }
+
+        // В мобильной теме нет bootstrap-колонок — раскладываем товар картинка + текст.
+        .autocompleter-list-item-product.row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: nowrap;
+        }
+
+        .autocompleter-list-item-product > [class*="col-"] {
+            float: none;
+            width: auto;
+            max-width: none;
+            padding: 0;
+        }
+
+        .autocompleter-list-item-product > .col-xs-3 {
+            flex: 0 0 64px;
+            width: 64px;
+        }
+
+        .autocompleter-list-item-product > .col-xs-9 {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .autocompleter-product-image {
+            display: block;
+            width: 56px;
+            max-width: 56px;
+            max-height: 56px;
+            object-fit: contain;
+        }
+    }
+
+    .mobile-header__search-input {
+        width: 100%;
+        height: 42px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background-color: transparent;
+        font-size: 14px;
+    }
+}

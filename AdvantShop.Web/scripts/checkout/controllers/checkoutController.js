@@ -149,6 +149,12 @@ function CheckOutCtrl(
     ctrl.getAddress = function (contactsExits, useZone, prefetchData) {
         if (contactsExits === true) {
             ctrl.changeListAddress = function (address) {
+                // Vadim_Dyl_395910145: первый вызов приходит из инициализации списка адресов
+                // (data-init-address-fn). Если город адреса не совпадал с текущей зоной и
+                // setCurrentZone отвечал ReloadPage, страница уходила в бесконечную перезагрузку.
+                const isInitialAddress = !ctrl.addressInitialized;
+                ctrl.addressInitialized = true;
+
                 ctrl.contact = address;
                 ctrl.startShippingProgress();
                 ctrl.startPaymentProgress();
@@ -160,8 +166,14 @@ function CheckOutCtrl(
                         zoneService.getCurrentZone().then((data) => {
                             if (data != null && data.City !== address.City) {
                                 zoneService.setCurrentZone(address.City, address, address.CountryId, address.Region, address.Country, address.Zip, address.District).then((zone) => {
-                                    if (zone?.ReloadPage) {
-                                        location.reload();
+                                    if (zone?.ReloadPage && !isInitialAddress) {
+                                        // Страховка от цикла: не перезагружаем чаще одного раза в 10 секунд.
+                                        const now = Date.now();
+                                        const lastReload = Number($window.sessionStorage.getItem('checkout_zone_reload') || 0);
+                                        if (now - lastReload > 10000) {
+                                            $window.sessionStorage.setItem('checkout_zone_reload', String(now));
+                                            location.reload();
+                                        }
                                     }
                                 });
                             }

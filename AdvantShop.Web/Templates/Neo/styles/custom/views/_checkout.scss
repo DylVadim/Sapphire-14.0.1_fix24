@@ -28,3 +28,35 @@
         }
     }
 }
+
+// Итоговый блок (цена, согласия, кнопка) — вместо заливки тонкая обводка, как у карточек корзины.
+.checkout-page .checkout-summary {
+    border: 1px solid var(--cs-2);
+    border-radius: var(--adv-rounded-3);
+    padding: 20px;
+}
+
+// Правая колонка оформления заказа (товары + итог) — тоже карточка с обводкой,
+// каждая позиция — в своей рамке, чтобы не сливались.
+.checkout-page .checkout-cart {
+    border: 1px solid var(--cs-2);
+}
+
+.checkout-page .checkout-cart-items__container--scrollable {
+    max-height: 360px;
+}
+
+.checkout-page .cart-full-items .cart-full-product {
+    border: 1px solid var(--cs-2);
+    padding: 12px;
+    align-items: center;
+}
+
+.checkout-page .cart-full-items .cart-full-product .cart-full-product__info {
+    align-items: center;
+}
+
+.mobile-version .checkout-page .checkout-summary {
+    padding: 12px;
+}
+

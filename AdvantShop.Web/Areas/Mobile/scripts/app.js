@@ -1,10 +1,11 @@
 import appDependency from '../../../scripts/appDependency.js';
+import autocompleterModule from '../../../scripts/_common/autocompleter/autocompleter.module.js';
 
 /*убираем BFCache в FF*/
 window.addEventListener('unload', () => {});
 
 angular
-    .module('app', appDependency.get())
+    .module('app', appDependency.get().concat([autocompleterModule]))
     .config(
         /* @ngInject */ (
             $provide,
