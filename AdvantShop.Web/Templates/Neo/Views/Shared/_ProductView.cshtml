@@ -351,8 +351,17 @@
                 @if (!Model.HidePrice || (Model.HidePrice && Model.TextInsteadOfPrice.IsNotEmpty()))
                 {
                     var isAvailable = product.RoundedPrice > 0 && product.AmountByMultiplicity > 0;
-                    var showBuyButton = Model.DisplayBuyButton && (isAvailable || allowToBuy);
-                    var showPreOrderButton = Model.DisplayPreOrderButton && !showBuyButton && !isAvailable && product.AllowPreorder && product.OfferId != 0 && !Model.AllowBuyOutOfStockProducts;
+                    //var showBuyButton = Model.DisplayBuyButton && (isAvailable || allowToBuy);GlorySoft_002
+                    //var showPreOrderButton = Model.DisplayPreOrderButton && !showBuyButton && !isAvailable && product.AllowPreorder && product.OfferId != 0 && !Model.AllowBuyOutOfStockProducts;GlorySoft_002
+
+                    //GlorySoft_002
+                    var priceOnRequest = false;
+                    if (product.RoundedPrice == 0)
+                    {
+                        priceOnRequest = AdvantShop.Catalog.ProductService.GetProduct(product.ProductId).IsMarkingRequired;
+                    }
+                    var showBuyButton = Model.DisplayBuyButton && (((product.RoundedPrice > 0 || priceOnRequest) && product.Amount > 0) || (Model.AllowBuyOutOfStockProducts && (product.RoundedPrice > 0 || priceOnRequest)));
+                    var showPreOrderButton = Model.DisplayPreOrderButton && !showBuyButton && ((product.RoundedPrice == 0 && !priceOnRequest) || product.Amount <= 0) && product.AllowPreorder && product.OfferId != 0 && !Model.AllowBuyOutOfStockProducts;
 
                     <div
                         class="products-view-price-block products-view-price-inner 
