@@ -68,6 +68,9 @@ import yandexCaptchaModule from '../../../scripts/_common/yandexCaptcha/yandexCa
 appDependency.addItem(yandexCaptchaModule);
 import advMyAccountModule from '../../../scripts/_common/advMyAccount/advMyAccount.module.js';
 appDependency.addItem(advMyAccountModule);
+// Vadim_Dyl_39309162: невидимая Яндекс SmartCaptcha на странице обратной связи
+import feedbackCaptchaModule from '../../../scripts/_common/feedbackCaptcha/feedbackCaptcha.module.js';
+appDependency.addItem(feedbackCaptchaModule);
 import '../scripts/_partials/order/styles/orderHistory.scss';
 
 import "../../../features/sticky-buy-button"

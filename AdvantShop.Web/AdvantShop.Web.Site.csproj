@@ -1413,6 +1413,7 @@
     <Content Include="scripts\compare\compare.module.js" />
     <Content Include="scripts\error\error.module.js" />
     <Content Include="scripts\feedback\controllers\feedbackController.js" />
+    <Content Include="Templates\Neo\scripts\_common\feedbackCaptcha\feedbackCaptcha.module.js" />
     <Content Include="scripts\feedback\feedback.module.js" />
     <Content Include="scripts\recoveryPassword\recoveryPassword.module.ts" />
     <Content Include="scripts\giftcertificate\controllers\giftcertificateController.js" />
@@ -2779,6 +2780,7 @@
     <Content Include="Templates\Neo\styles\custom\components\_surfaces.scss" />
     <Content Include="Templates\Neo\styles\custom\index.scss" />
     <Content Include="Templates\Neo\styles\custom\views\_myaccount.scss" />
+    <Content Include="Templates\Neo\styles\custom\views\_feedback.scss" />
     <Content Include="Templates\Neo\styles\custom\_tokens.scss" />
     <Content Include="Templates\Neo\styles\extend\menu-sidebar.scss" />
     <Content Include="Templates\Neo\styles\general.scss" />
@@ -2868,6 +2870,7 @@
     <Content Include="Templates\Neo\Views\Wishlist\Wishlist.cshtml" />
     <Content Include="Templates\Neo\Views\_ViewStart.cshtml" />
     <Content Include="Templates\Neo\Views\Feedback\Index.cshtml" />
+    <Content Include="Templates\Neo\Views\Feedback\Success.cshtml" />
     <None Include="vendors\ckeditor\plugins\fileman\index.html.bak" />
     <Content Include="vendors\ckeditor\plugins\fileman\js\custom.js" />
     <Content Include="vendors\ckeditor\plugins\fileman\js\directory.js" />

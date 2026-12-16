@@ -28,6 +28,15 @@
     // Vadim_Dyl_396567914: T-23 — разделители полос шапки и фон полосы магазинов (по макету 14 версии).
     --adv-header-divider: #e2e8f0;
     --adv-header-stores-bg: #f8fafce5;
+
+    // Vadim_Dyl_39309162: T-24 — алерты и статус успеха формы обратной связи (цвета со скриншотов/макета).
+    // В схеме «Синяя (SAPPHIRE)» красного/зелёного нет, поэтому отдельные токены темы.
+    --adv-feedback-error: #d9534f;
+    --adv-feedback-error-bg: #fdf2f2;
+    --adv-feedback-error-border: #f5c2c7;
+    --adv-feedback-success: #1a9c35;
+    --adv-feedback-success-bg: #f0f8f1;
+    --adv-feedback-success-border: #cfe7d3;
 }
 
 // Акцентная рамка при фокусе — как у остальных полей темы.

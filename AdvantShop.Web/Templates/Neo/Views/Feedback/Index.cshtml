@@ -1,270 +1,400 @@
-﻿@using AdvantShop.ViewModel.Feedback
+@using AdvantShop.ViewModel.Feedback
 @using AdvantShop.Customers;
+@using AdvantShop.Configuration;
 @model FeedbackViewModel
-@{ 
+@{
     Html.AddAsset("feedback");
 
     //GlorySoft_035
     var suggestAttributes = String.Format("class=\"autocompleter-block form-field-input {4}\" data-field=\"CompanyData.{0}\" data-autocompleter data-request-url=\"{1}\" data-template-path=\"scripts/_common/autocompleter/templates/common.html\" data-params=\"{2}\" data-apply-fn=\"{3}\"",
-        "INN", Model.Suggestions?.SuggestCompanyNameUrl, "{q: feedback.inn}", "feedback.processCompany(obj)", "vertical-interval-xsmall");
-    var isGuest = (CustomerContext.CurrentCustomer == null || CustomerContext.CurrentCustomer.CustomerRole == Role.Guest);
+        "INN", Model.Suggestions?.SuggestCompanyNameUrl, "{q: feedback.inn}", "feedback.processCompany(obj)", "feedback-autocompleter");
+    var allowedFiles = ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.webp,.bmp,.heic,.mp4,.mov,.avi,.webm,.mkv,.m4v,.3gp";
 }
-<div class="site-body-cell">
-    <div class="page-title-row brands-title-row">
+<div class="site-body-cell feedback-page"
+     data-ng-init="feedback.curTheme='@Model.MessageType'; feedback.thanksType=0; feedback.customerType=0">
+
+    <div class="page-title-row brands-title-row feedback-page__title-row">
         <div class="contacts-title page-title">
             <h1 class="main-title">@T("Feedback.Index.FeedbackHeader")</h1>
         </div>
     </div>
     @Html.SingleBreadCrumb(T("Feedback.Index.FeedbackHeader").ToString())
-    <div class="container-fluid">
-        <div class="row" ng-if="feedback.view != 'success'">
-            <div class="col-xs-12 col-p-v">
-                @Html.StaticBlock("feedback")
-                <div class="row">
-                    <div class="col-xs-12 col-sm-8" data-ng-init="feedback.curTheme='@Model.MessageType'">
 
-                        <form name="feedbackForm" novalidate="novalidate">
-                            <div class="row feedback-theme-changer">
-                                @foreach (var item in (FeedbackType[]) Enum.GetValues(typeof(FeedbackType)))
-                                {
-                                    <a href="javascript:void(0)" class="col-xs feedback-theme-item @(item == Model.MessageType ? "active" : "")" data-ng-class="{active:feedback.isSelectedTheme('@item')}" data-ng-click="feedback.switchTheme('@item')">@item.Localize()</a>
-                                }
-                                <input type="hidden" id="MessageType" name="MessageType" data-ng-value="feedback.curTheme"/>
-                            </div>
-                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.Thanks'">@*GlorySoft_035*@
-                                <label class="vertical-interval-xsmall p-r-sm feedback-input">
-                                    @Html.RadioButtonFor(x => x.ThanksType, 0, new
-                                    {
-                                        @class = "custom-input-native",
-                                        data_ng_model = "feedback.thanksType"
-                                    })
-                                    <span class="custom-input-radio"></span>
-                                    <span class="feedback-input-title">
-                                        Гарантийный ремонт
-                                    </span>
-                                </label>
-                                <label class="vertical-interval-xsmall feedback-input">
-                                    @Html.RadioButtonFor(x => x.ThanksType, 1, new
-                                    {
-                                        @class = "custom-input-native",
-                                        data_ng_model = "feedback.thanksType"
-                                    })
-                                    <span class="custom-input-radio"></span>
-                                    <span class="feedback-input-title">
-                                        Платный ремонт
-                                    </span>
-                                </label>
-                            </div>
-                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.Thanks' && feedback.thanksType == 0">@*GlorySoft_035*@
-                                <div class="feedback-input vertical-interval-xsmall">
-                                    <div class="feedback-input-title"><span class="input-required">@T("Feedback.Index.OrderDate")</span></div>
-                                    <span class="flatpickr-custom" ng-flatpickr fp-opts="{dateFormat: 'd.m.Y', startDateFormat: 'Y-m-d', wrap: true, enableTime: false}">
-                                        <input type="text"
-                                                class="input-small flatpickr-custom__input"
-                                                data-ng-required="true"
-                                                data-ng-flatpickr-input
-                                                data-ng-model="feedback.orderDate"
-                                                data-mask-control data-mask-control-preset="date"
-                                                @Html.Raw(Model.OrderDate != null ? "value=\"" + Model.OrderDate.Value.ToString("dd.MM.yyyy") + "\"" : "")>
-                                    </span>
-                                </div>
-                                <div class="feedback-input vertical-interval-xsmall">
-                                    <div class="feedback-input-title">@T("Feedback.Index.OrderNumberThanks")</div>
-                                    @Html.TextBoxFor(m => m.OrderNumber, new { @class = "input-small", data_ng_model = "feedback.orderNumber" })
-                                </div>
-                            </div>
-                            <label class="row middle-xs">
-                                <span class="col-xs-12 col-sm-4">
-                                    <span class="form-field-name vertical-interval-middle input-required">
-                                        @T("Feedback.Index.Message")
-                                    </span>
-                                </span>
-                                <span class="col-xs-12 col-sm-8">
-                                    <span class="form-field-input vertical-interval-middle">
-                                        @Html.TextAreaFor(m => m.Message, new {@class = "textarea-middle", required = "true", data_ng_model = "feedback.message"})
-                                    </span>
-                                </span>
-                            </label>
-                            @*<label class="row">
-                                <span class="col-xs-12 col-sm-4">
-                                    <span class="form-field-name vertical-interval-middle">
-                                        @T("Feedback.Index.OrderNumber")
-                                    </span>
-                                </span>
-                                <span class="col-xs-12 col-sm-8">
-                                    <span class="form-field-input vertical-interval-middle">
-                                        @Html.TextBoxFor(m => m.OrderNumber, new {@class = "input-small", data_ng_model = "feedback.orderNumber"})
-                                    </span>
-                                </span>
-                            </label>GlorySoft_035*@
-                            <div class="feedback-textarea" ng-show="feedback.curTheme == '@FeedbackType.KP'">@*GlorySoft_035*@
-                                <div class="feedback-textarea-title">
-                                    <span>@T("Feedback.Index.Items")</span>
-                                </div>
-                                @Html.TextAreaFor(m => m.Items, new { @class = "textarea-middle", data_ng_model = "feedback.items" })
-                                <div>
-                                    <a href="" class="btn-action" data-ng-click="feedback.fillItemsFromBasket()">
-                                        <span>Заполнить из корзины</span>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.Thanks'">@*GlorySoft_035*@
-                                <label class="vertical-interval-xsmall p-r-sm feedback-input">
-                                    @Html.RadioButtonFor(x => x.CustomerType, (int)CustomerType.PhysicalEntity, new
-                                    {
-                                        @class = "custom-input-native",
-                                        data_ng_model = "feedback.customerType"
-                                    })
-                                    <span class="custom-input-radio"></span>
-                                    <span class="feedback-input-title">
-                                        Физическое лицо
-                                    </span>
-                                </label>
-                                <label class="vertical-interval-xsmall feedback-input">
-                                    @Html.RadioButtonFor(x => x.CustomerType, (int)CustomerType.LegalEntity, new
-                                    {
-                                        @class = "custom-input-native",
-                                        data_ng_model = "feedback.customerType"
-                                    })
-                                    <span class="custom-input-radio"></span>
-                                    <span class="feedback-input-title">
-                                        Юридическое лицо
-                                    </span>
-                                </label>
-                            </div>
-                            @*<label class="row">
-                                <span class="col-xs-12 col-sm-4">
-                                    <span class="form-field-name vertical-interval-middle input-required">
-                                        @T("Feedback.Index.Name")
-                                    </span>
-                                </span>
-                                <span class="col-xs-12 col-sm-8">
-                                    <span class="form-field-input vertical-interval-middle">
-                                        @Html.TextBoxFor(m => m.Name, new {@class = "input-small", required = "true", data_ng_model = "feedback.name"})
-                                    </span>
-                                </span>
-                            </label>GlorySoft_035*@
-                            <div class="feedback-input-area">@*GlorySoft_035*@
-                                <div class="feedback-input vertical-interval-xsmall" ng-show="feedback.curTheme != '@FeedbackType.KP' && feedback.curTheme != '@FeedbackType.Thanks'">
-                                    <div class="feedback-input-title" ng-show="feedback.curTheme != '@FeedbackType.Thanks'">@T("Feedback.Index.OrderNumber")</div>
-                                    @Html.TextBoxFor(m => m.OrderNumber, new { @class = "input-small", data_ng_model = "feedback.orderNumber" })
-                                </div>
-                                <div class="feedback-input vertical-interval-xsmall" ng-if="feedback.curTheme == '@FeedbackType.KP' || (feedback.curTheme == '@FeedbackType.Thanks' && feedback.customerType == @((int)CustomerType.LegalEntity))">
-                                    <div class="feedback-input-title ">
-                                        <span class="input-required">@T("Feedback.Index.INN")</span>
-                                    </div>
-                                    <span @Html.Raw(suggestAttributes)>
-                                        @Html.TextBoxFor(m => m.INN, new { @class = "input-small", data_ng_model = "feedback.inn", required = "true", autocomplete = "organization", data_autocompleter_input = "", data_autocomplete_debounce = "400" })
-                                    </span>
-                                </div>
-                                <div class="feedback-input vertical-interval-xsmall">
-                                    <div class="feedback-input-title">
-                                        <span class="input-required">@T("Feedback.Index.Name")</span>
-                                    </div>
-                                    @Html.TextBoxFor(m => m.Name, new { @class = "input-small", required = "true", data_ng_model = "feedback.name" })
-                                </div>
-                            </div>
-                            <div class="feedback-input-area" ng-if="feedback.curTheme == '@FeedbackType.KP'">@*GlorySoft_035*@
-                                <div class="feedback-input vertical-interval-xsmall" style="width:600px;">
-                                    <div class="feedback-input-title">
-                                        <span class="input-required">@T("Feedback.Index.CompanyName")</span>
-                                    </div>
-                                    @Html.TextBoxFor(m => m.CompanyName, new { @class = "input-small", data_ng_model = "feedback.companyName", data_ng_disabled="true", required = "true" })
-                                    @Html.HiddenFor(m => m.CompanyKPP, new { data_ng_model = "feedback.companyKpp" })
-                                    @Html.HiddenFor(m => m.CompanyAddress, new { data_ng_model = "feedback.companyAddress" })
-                                </div>
-                            </div>
-                            <label class="row">
-                                <span class="col-xs-12 col-sm-4">
-                                    <span class="form-field-name vertical-interval-middle input-required">
-                                        @T("Feedback.Index.Email")
-                                    </span>
-                                </span>
-                                <span class="col-xs-12 col-sm-8">
-                                    <span class="form-field-input vertical-interval-middle">
-                                        @Html.TextBoxFor(m => m.Email, new {@class = "input-small", required = "true", data_ng_model = "feedback.email", type = "email", pattern = "^([a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+)$"})
-                                    </span>
-                                </span>
-                            </label>
-                            <label class="row">
-                                <span class="col-xs-12 col-sm-4">
-                                    <span class="form-field-name vertical-interval-middle input-required">
-                                        @T("Feedback.Index.Phone")
-                                    </span>
-                                </span>
-                                <span class="col-xs-12 col-sm-8">
-                                    <span class="form-field-input vertical-interval-middle">
-                                        @Html.TextBoxFor(m => m.Phone, new {
-                                       @class = "input-small",
-                                       type = "tel",
-                                       required = "true",
-                                       placeholder = "{{ :: 'Js.Phone.PhonePlaceholder' | translate }}",
-                                       data_ng_model = "feedback.phone",
-                                       data_mask_control = SettingsMain.EnablePhoneMask.ToLowerString(),
-                                       data_mask_control_preset = "phone"
-                                   })
-                                    </span>
-                                </span>
-                            </label>
-                            @if (SettingsMain.EnableCaptchaInFeedback &&/*GlorySoft_035*/ isGuest)
-                            {
-                                <label class="row">
-                                    <span class="col-xs-12 col-sm-4">
-                                        <span class="form-field-name vertical-interval-middle input-required">
-                                            @T("Captcha.Code")
-                                        </span>
-                                    </span>
-                                    <span class="col-xs-12 col-sm-8">
-                                        <span class="form-field-input vertical-interval-middle">
-                                            @Html.Captcha("feedback.captchaCode")
-                                        </span>
-                                    </span>
-                                </label>
-                            }
-                            @if ((SettingsCheckout.IsShowUserAgreementText ||/*GlorySoft_035*/ true) &&/*GlorySoft_035*/ isGuest)
-                            {
-                                <label class="row middle-xs">
-                                    <span class="col-xs-4"></span>
-                                    <span class="col-xs-8">
-                                        <span class="form-field-input vertical-interval-xsmall">
-                                            @Html.CheckBoxFor(m => m.Agree, new {required = "required", data_ng_model = "feedback.agreement", @class = "custom-input-native", data_ng_init= "feedback.agreement=" + SettingsCheckout.AgreementDefaultChecked.ToLowerString() })
-                                            <span class="custom-input-checkbox"></span>
-                                            @Html.Raw(SettingsCheckout.UserAgreementText)
-                                        </span>
-                                    </span>
-                                </label>
-                            }
-                            <div class="ng-cloak hidden" data-ng-init="feedback.secret='secret'">
-                                @Html.TextBoxFor(m => m.Secret, new {@class = "input-small", data_ng_model = "feedback.secret"})
-                            </div>
-                            <div class="row">
-                                <div class="col-xs-12 col-sm-4"></div>
-                                <div class="col-xs-12 col-sm-8">
-                                    <input type="submit" data-button-validation data-button-validation-success="feedback.send()" class="btn btn-submit btn-middle" value="@T("Feedback.Index.Submit")">
-                                    <div class="form-required-explanation">@T("Feedback.Index.RequiredFields")</div>
-                                </div>
-                            </div>
-                        </form>
+    <div class="container-fluid feedback-page__container">
+        <div class="feedback-layout" ng-if="feedback.view != 'success'">
+            @* Vadim_Dyl_39309162: скрываем форму до инициализации Angular — иначе мелькают поля всех вкладок и пустые ошибки *@
+            <div class="feedback-form-wrap" data-ng-cloak="">
+
+                <form name="feedbackForm" class="feedback-form" novalidate="novalidate" data-ng-submit="feedback.submit()">
+                    @* Vadim_Dyl_39309162: тексты — отдельные статик-блоки, чтобы админ правил их в админке без HTML/Angular *@
+                    <div class="feedback-description">
+                        <div class="feedback-text" data-ng-cloak="">
+                            <div class="feedback-intro">@Html.StaticBlock("feedback_intro", null, onlyContent: true)</div>
+                            <div class="static-block" data-ng-show="feedback.curTheme == 'Question'">@Html.StaticBlock("feedback_question", null, onlyContent: true)</div>
+                            <div class="static-block" data-ng-show="feedback.curTheme == 'Thanks'">@Html.StaticBlock("feedback_thanks", null, onlyContent: true)</div>
+                            <div class="static-block" data-ng-show="feedback.curTheme == 'Offer'">@Html.StaticBlock("feedback_offer", null, onlyContent: true)</div>
+                            <div class="static-block" data-ng-show="feedback.curTheme == 'Abuse'">@Html.StaticBlock("feedback_abuse", null, onlyContent: true)</div>
+                            <div class="static-block" data-ng-show="feedback.curTheme == 'KP'">@Html.StaticBlock("feedback_kp", null, onlyContent: true)</div>
+                        </div>
                     </div>
-                </div>
-                @Html.StaticBlock("feedback_before")
+
+                    <div class="feedback-tabs" role="tablist">
+                        @foreach (var item in (FeedbackType[])Enum.GetValues(typeof(FeedbackType)))
+                        {
+                            <a href="?messagetype=@item"
+                               role="tab"
+                               class="feedback-tab @(item == Model.MessageType ? "active" : "")"
+                               data-ng-class="{active: feedback.isSelectedTheme('@item')}"
+                               data-ng-click="feedback.switchTheme('@item'); $event.preventDefault()">@item.Localize()</a>
+                        }
+                    </div>
+
+                    <div class="feedback-alert" role="alert" data-ng-if="feedback.errorList.length || feedback.serverError">
+                        <i class="fa fa-exclamation-circle feedback-alert__icon" aria-hidden="true"></i>
+                        <div class="feedback-alert__body">
+                            <div class="feedback-alert__title" data-ng-if="feedback.errorList.length" data-ng-bind="feedback.summary"></div>
+                            <div class="feedback-alert__title" data-ng-if="!feedback.errorList.length && feedback.serverError" data-ng-bind="feedback.serverError"></div>
+                            <ul class="feedback-alert__list" data-ng-if="feedback.errorList.length">
+                                <li data-ng-repeat="item in feedback.errorList track by item.key" data-ng-bind="item.field + ' — ' + item.short"></li>
+                            </ul>
+                            <div class="feedback-alert__server" data-ng-if="feedback.errorList.length && feedback.serverError" data-ng-bind="feedback.serverError"></div>
+                        </div>
+                    </div>
+
+                    @* Тип ремонта *@
+                    <div class="feedback-radios feedback-radios--repair" data-ng-if="feedback.curTheme == 'Thanks'">
+                        <label class="feedback-radio">
+                            @Html.RadioButtonFor(x => x.ThanksType, 0, new { @class = "custom-input-native", id = "ThanksType0", data_ng_model = "feedback.thanksType" })
+                            <span class="custom-input-radio"></span>
+                            <span class="feedback-radio__text">Гарантийный ремонт</span>
+                        </label>
+                        <label class="feedback-radio">
+                            @Html.RadioButtonFor(x => x.ThanksType, 1, new { @class = "custom-input-native", id = "ThanksType1", data_ng_model = "feedback.thanksType" })
+                            <span class="custom-input-radio"></span>
+                            <span class="feedback-radio__text">Платный ремонт</span>
+                        </label>
+                    </div>
+
+                    <div class="feedback-row" data-ng-if="feedback.curTheme == 'Thanks' && feedback.thanksType == 0">
+                        <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.orderDate}">
+                            <label class="feedback-label" for="OrderDate">Дата покупки <span class="feedback-required">*</span></label>
+                            <input type="text"
+                                   class="feedback-control"
+                                   id="OrderDate"
+                                   name="OrderDate"
+                                   placeholder="__.__.____"
+                                   autocomplete="off"
+                                   data-ng-model="feedback.orderDate"
+                                   data-ng-change="feedback.clearError('orderDate')"
+                                   data-mask-control
+                                   data-mask-control-preset="date" />
+                            <div class="feedback-field-error" data-ng-if="feedback.errors.orderDate">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                                <span data-ng-bind="feedback.errors.orderDate.message"></span>
+                            </div>
+                        </div>
+                        <div class="feedback-field">
+                            <label class="feedback-label" for="OrderNumberThanks">Номер заказа покупки оборудования</label>
+                            <input type="text"
+                                   class="feedback-control"
+                                   id="OrderNumberThanks"
+                                   name="OrderNumber"
+                                   placeholder="Например, 154355"
+                                   data-ng-model="feedback.orderNumber" />
+                        </div>
+                    </div>
+
+                    @* Ваше сообщение *@
+                    <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.message}">
+                        <label class="feedback-label" for="Message">Ваше сообщение <span class="feedback-required">*</span></label>
+                        @Html.TextAreaFor(m => m.Message, new
+                   {
+                       @class = "feedback-control feedback-textarea",
+                       id = "Message",
+                       rows = "5",
+                       data_ng_attr_placeholder = "{{feedback.placeholder()}}",
+                       data_ng_model = "feedback.message",
+                       data_ng_change = "feedback.clearError('message')"
+                   })
+                        <div class="feedback-field-error" data-ng-if="feedback.errors.message">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                            <span data-ng-bind="feedback.errors.message.message"></span>
+                        </div>
+                    </div>
+
+                    @* Запрос КП: артикулы и количество *@
+                    <div class="feedback-field" data-ng-if="feedback.curTheme == 'KP'">
+                        <label class="feedback-label" for="Items">Перечислите артикулы и количество товаров, которые вас интересуют</label>
+                        @Html.TextAreaFor(m => m.Items, new
+                   {
+                       @class = "feedback-control feedback-textarea feedback-textarea--items",
+                       id = "Items",
+                       rows = "3",
+                       data_ng_model = "feedback.items"
+                   })
+                        <button type="button" class="feedback-basket-link" data-ng-click="feedback.fillItemsFromBasket()">
+                            <i class="fa fa-shopping-cart" aria-hidden="true"></i>
+                            <span>Заполнить из корзины</span>
+                        </button>
+                    </div>
+
+                    @* Вопрос / Предложение / Жалоба: номер заказа + имя *@
+                    <div class="feedback-row" data-ng-if="feedback.curTheme == 'Question' || feedback.curTheme == 'Offer' || feedback.curTheme == 'Abuse'">
+                        <div class="feedback-field">
+                            <label class="feedback-label" for="OrderNumber">Номер заказа</label>
+                            <input type="text"
+                                   class="feedback-control"
+                                   id="OrderNumber"
+                                   name="OrderNumber"
+                                   placeholder="Например, 154355"
+                                   data-ng-model="feedback.orderNumber" />
+                            <div class="feedback-hint">Укажите, если вопрос связан с оформленным заказом</div>
+                        </div>
+                        <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.name}">
+                            <label class="feedback-label" for="Name">Ваше имя <span class="feedback-required">*</span></label>
+                            @Html.TextBoxFor(m => m.Name, new
+                       {
+                           @class = "feedback-control",
+                           id = "Name",
+                           autocomplete = "name",
+                           data_ng_model = "feedback.name",
+                           data_ng_change = "feedback.clearError('name')"
+                       })
+                            <div class="feedback-field-error" data-ng-if="feedback.errors.name">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                                <span data-ng-bind="feedback.errors.name.message"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Ремонт: файлы и материалы *@
+                    <div class="feedback-field feedback-files" data-ng-if="feedback.curTheme == 'Thanks'">
+                        <div class="feedback-label">Файлы и материалы</div>
+                        <div class="feedback-drop">
+                            <i class="fa fa-paperclip feedback-drop__icon" aria-hidden="true"></i>
+                            <span class="feedback-drop__text">Прикрепить документы, фото или видео неисправности</span>
+                            <label class="feedback-drop__btn">
+                                <span>Выбрать</span>
+                                <input type="file"
+                                       class="feedback-file-input"
+                                       id="FilesThanks"
+                                       accept="@allowedFiles"
+                                       multiple="multiple"
+                                       data-ngf-select="feedback.selectedImage($files)" />
+                            </label>
+                        </div>
+                        <ul class="feedback-file-list" data-ng-if="feedback.files.length">
+                            <li class="feedback-file-chip" data-ng-repeat="file in feedback.files track by $index">
+                                <i class="fa fa-file-text-o feedback-file-chip__icon" aria-hidden="true"></i>
+                                <span class="feedback-file-chip__name" data-ng-bind="file.name"></span>
+                                <span class="feedback-file-chip__size" data-ng-bind="'· ' + feedback.formatFileSize(file.size)"></span>
+                                <button type="button" class="feedback-file-chip__remove" aria-label="Удалить файл" data-ng-click="feedback.deleteImage($index)">
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="feedback-field-error" data-ng-if="feedback.fileError">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                            <span data-ng-bind="feedback.fileError"></span>
+                        </div>
+                    </div>
+
+                    @* Ремонт: физ/юр лицо *@
+                    <div class="feedback-radios feedback-radios--person" data-ng-if="feedback.curTheme == 'Thanks'">
+                        <label class="feedback-radio">
+                            @Html.RadioButtonFor(x => x.CustomerType, (int)CustomerType.PhysicalEntity, new { @class = "custom-input-native", id = "CustomerTypePhysical", data_ng_model = "feedback.customerType" })
+                            <span class="custom-input-radio"></span>
+                            <span class="feedback-radio__text">Физическое лицо</span>
+                        </label>
+                        <label class="feedback-radio">
+                            @Html.RadioButtonFor(x => x.CustomerType, (int)CustomerType.LegalEntity, new { @class = "custom-input-native", id = "CustomerTypeLegal", data_ng_model = "feedback.customerType" })
+                            <span class="custom-input-radio"></span>
+                            <span class="feedback-radio__text">Юридическое лицо</span>
+                        </label>
+                    </div>
+
+                    @* Ремонт (юрлицо): ИНН *@
+                    <div class="feedback-field" data-ng-if="feedback.curTheme == 'Thanks' && feedback.customerType == 1" data-ng-class="{'feedback-field--error': feedback.errors.inn}">
+                        <label class="feedback-label" for="INNThanks">ИНН <span class="feedback-required">*</span></label>
+                        <span @Html.Raw(suggestAttributes)>
+                            @Html.TextBoxFor(m => m.INN, new
+                       {
+                           @class = "feedback-control",
+                           id = "INNThanks",
+                           autocomplete = "organization",
+                           data_ng_model = "feedback.inn",
+                           data_ng_change = "feedback.clearError('inn')",
+                           data_autocompleter_input = "",
+                           data_autocomplete_debounce = "400"
+                       })
+                        </span>
+                        <div class="feedback-field-error" data-ng-if="feedback.errors.inn">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                            <span data-ng-bind="feedback.errors.inn.message"></span>
+                        </div>
+                    </div>
+
+                    @* Ремонт: имя *@
+                    <div class="feedback-field" data-ng-if="feedback.curTheme == 'Thanks'" data-ng-class="{'feedback-field--error': feedback.errors.name}">
+                        <label class="feedback-label" for="NameThanks">Ваше имя <span class="feedback-required">*</span></label>
+                        <input type="text"
+                               class="feedback-control"
+                               id="NameThanks"
+                               name="Name"
+                               autocomplete="name"
+                               value="@Model.Name"
+                               data-ng-model="feedback.name"
+                               data-ng-change="feedback.clearError('name')" />
+                        <div class="feedback-field-error" data-ng-if="feedback.errors.name">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                            <span data-ng-bind="feedback.errors.name.message"></span>
+                        </div>
+                    </div>
+
+                    @* Запрос КП: ИНН + имя *@
+                    <div class="feedback-row" data-ng-if="feedback.curTheme == 'KP'">
+                        <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.inn}">
+                            <label class="feedback-label" for="INN">ИНН <span class="feedback-required">*</span></label>
+                            <span @Html.Raw(suggestAttributes)>
+                                @Html.TextBoxFor(m => m.INN, new
+                           {
+                               @class = "feedback-control",
+                               id = "INN",
+                               autocomplete = "organization",
+                               data_ng_model = "feedback.inn",
+                               data_ng_change = "feedback.clearError('inn')",
+                               data_autocompleter_input = "",
+                               data_autocomplete_debounce = "400"
+                           })
+                            </span>
+                            <div class="feedback-field-error" data-ng-if="feedback.errors.inn">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                                <span data-ng-bind="feedback.errors.inn.message"></span>
+                            </div>
+                        </div>
+                        <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.name}">
+                            <label class="feedback-label" for="NameKp">Ваше имя <span class="feedback-required">*</span></label>
+                            <input type="text"
+                                   class="feedback-control"
+                                   id="NameKp"
+                                   name="Name"
+                                   autocomplete="name"
+                                   value="@Model.Name"
+                                   data-ng-model="feedback.name"
+                                   data-ng-change="feedback.clearError('name')" />
+                            <div class="feedback-field-error" data-ng-if="feedback.errors.name">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                                <span data-ng-bind="feedback.errors.name.message"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Запрос КП: организация *@
+                    <div class="feedback-field" data-ng-if="feedback.curTheme == 'KP'" data-ng-class="{'feedback-field--error': feedback.errors.companyName}">
+                        <label class="feedback-label" for="CompanyName">Организация <span class="feedback-required">*</span></label>
+                        @Html.TextBoxFor(m => m.CompanyName, new
+                   {
+                       @class = "feedback-control",
+                       id = "CompanyName",
+                       placeholder = "Название компании",
+                       autocomplete = "organization",
+                       data_ng_model = "feedback.companyName",
+                       data_ng_change = "feedback.clearError('companyName')"
+                   })
+                        <div class="feedback-field-error" data-ng-if="feedback.errors.companyName">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                            <span data-ng-bind="feedback.errors.companyName.message"></span>
+                        </div>
+                    </div>
+
+                    @* Электронная почта + телефон *@
+                    <div class="feedback-row">
+                        <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.email}">
+                            <label class="feedback-label" for="Email">Электронная почта <span class="feedback-required">*</span></label>
+                            @Html.TextBoxFor(m => m.Email, new
+                       {
+                           @class = "feedback-control",
+                           id = "Email",
+                           type = "email",
+                           autocomplete = "email",
+                           data_ng_model = "feedback.email",
+                           data_ng_change = "feedback.clearError('email')"
+                       })
+                            <div class="feedback-field-error" data-ng-if="feedback.errors.email">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                                <span data-ng-bind="feedback.errors.email.message"></span>
+                            </div>
+                        </div>
+                        <div class="feedback-field" data-ng-class="{'feedback-field--error': feedback.errors.phone}">
+                            <label class="feedback-label" for="Phone">Телефон <span class="feedback-required">*</span></label>
+                            @Html.TextBoxFor(m => m.Phone, new
+                       {
+                           @class = "feedback-control",
+                           id = "Phone",
+                           type = "tel",
+                           autocomplete = "tel",
+                           placeholder = "{{ :: 'Js.Phone.PhonePlaceholder' | translate }}",
+                           data_ng_model = "feedback.phone",
+                           data_ng_change = "feedback.clearError('phone')",
+                           data_mask_control = SettingsMain.EnablePhoneMask.ToLowerString(),
+                           data_mask_control_preset = "phone"
+                       })
+                            <div class="feedback-field-error" data-ng-if="feedback.errors.phone">
+                                <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                                <span data-ng-bind="feedback.errors.phone.message"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Запрос КП: прикрепления *@
+                    <div class="feedback-field feedback-files feedback-files--kp" data-ng-if="feedback.curTheme == 'KP'">
+                        <div class="feedback-label">Прикрепления</div>
+                        <div class="feedback-file-pick" data-ng-if="!feedback.files.length">
+                            <label class="feedback-file-btn">
+                                <i class="fa fa-paperclip" aria-hidden="true"></i>
+                                <span>Выберите файл</span>
+                                <input type="file"
+                                       class="feedback-file-input"
+                                       id="FilesKp"
+                                       accept="@allowedFiles"
+                                       multiple="multiple"
+                                       data-ngf-select="feedback.selectedImage($files)" />
+                            </label>
+                            <span class="feedback-file-hint">PDF, XLSX, DOC · до 10 МБ</span>
+                        </div>
+                        <ul class="feedback-file-list" data-ng-if="feedback.files.length">
+                            <li class="feedback-file-chip" data-ng-repeat="file in feedback.files track by $index">
+                                <i class="fa fa-file-text-o feedback-file-chip__icon" aria-hidden="true"></i>
+                                <span class="feedback-file-chip__name" data-ng-bind="file.name"></span>
+                                <span class="feedback-file-chip__size" data-ng-bind="'· ' + feedback.formatFileSize(file.size)"></span>
+                                <button type="button" class="feedback-file-chip__remove" aria-label="Удалить файл" data-ng-click="feedback.deleteImage($index)">
+                                    <i class="fa fa-times" aria-hidden="true"></i>
+                                </button>
+                            </li>
+                        </ul>
+                        <label class="feedback-file-more" data-ng-if="feedback.files.length">
+                            <span>Добавить ещё файл</span>
+                            <input type="file"
+                                   class="feedback-file-input"
+                                   accept="@allowedFiles"
+                                   multiple="multiple"
+                                   data-ngf-select="feedback.selectedImage($files)" />
+                        </label>
+                        <div class="feedback-field-error" data-ng-if="feedback.fileError">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+                            <span data-ng-bind="feedback.fileError"></span>
+                        </div>
+                    </div>
+
+                    <div class="feedback-actions">
+                        <button type="submit" class="btn btn-submit btn-middle feedback-submit" data-ng-disabled="feedback.sending">
+                            <span data-ng-if="feedback.curTheme == 'KP'">Отправить</span>
+                            <span data-ng-if="feedback.curTheme != 'KP'">Отправить обращение</span>
+                        </button>
+                        <div class="feedback-required-note"><span class="feedback-required">*</span> — обязательные для заполнения поля</div>
+                    </div>
+                </form>
             </div>
         </div>
-
-        <div class="row" ng-if="feedback.view == 'success'">
-            <div class="col-xs col-p-v">
-                <div class="site-body-cell-no-left">
-                    <div class="feedbackSuccess-block">
-                        @Html.StaticBlock("feedback_success")
-                    </div>
-                </div>
-            </div>
-            <div class="col-xs-3 col-p-v">
-                <div class="site-body-cell-no-right">
-                    @Html.Action("CheckOrderBlock", "Checkout")
-                </div>
-            </div>
-        </div>
-
     </div>
 </div>

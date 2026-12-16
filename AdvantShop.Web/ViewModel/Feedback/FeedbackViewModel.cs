@@ -1,6 +1,7 @@
 ﻿using AdvantShop.Core.Common.Attributes;
 using AdvantShop.Core.Modules;
 using AdvantShop.Core.Modules.Interfaces;
+using AdvantShop.ViewModel.Checkout;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -67,6 +68,13 @@ namespace AdvantShop.ViewModel.Feedback
     {
         public int TaskId { get; set; }
         public bool IsEmptyLayout { get; set; }
+
+        // Vadim_Dyl_39309162: телефон для блока «Если вопрос срочный, позвоните»
+        public string Phone { get; set; }
+        public string PhoneHref { get; set; }
+
+        // Vadim_Dyl_39309162: блок «Рекомендуем также» (те же настройки, что у ThankYouPage)
+        public ThankYouPageViewModel ThankYouPage { get; set; }
     }
 
 }

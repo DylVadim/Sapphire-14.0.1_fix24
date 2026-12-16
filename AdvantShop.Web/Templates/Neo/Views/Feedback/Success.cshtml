@@ -1,0 +1,61 @@
+@using System.Linq
+@using AdvantShop.ViewModel.Feedback
+@using AdvantShop.Core.Services.Configuration.Settings
+@model FeedbackSuccessModel
+@{
+    // Vadim_Dyl_39309162: страница успешной отправки обращения по макету
+    Html.AddAsset("feedback");
+    Html.AddAsset("checkoutSuccess");
+    var hasTask = Model.TaskId > 0;
+}
+<div class="site-body-cell feedback-page feedback-success-page">
+    <div class="page-title-row brands-title-row feedback-page__title-row">
+        <div class="contacts-title page-title">
+            <h1 class="main-title">@T("Feedback.Index.FeedbackHeader")</h1>
+        </div>
+    </div>
+
+    <div class="container-fluid feedback-page__container">
+        <div class="feedback-success-wrap">
+            <div class="feedback-success-block">
+                <span class="feedback-success__icon" aria-hidden="true"><i class="fa fa-check"></i></span>
+                <div class="feedback-success__title">Благодарим вас за обращение!</div>
+                @if (hasTask)
+                {
+                    <div class="feedback-success__number">Ваше обращение зарегистрировано под номером <strong>@Model.TaskId</strong></div>
+                }
+                <div class="feedback-success__tip">
+                    @Html.StaticBlock("feedbacksuccess")
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Phone))
+            {
+                <div class="feedback-success__urgent">
+                    Если вопрос срочный, позвоните:
+                    <a href="tel:@Model.PhoneHref">@Model.Phone</a>
+                </div>
+            }
+        </div>
+
+        @* Vadim_Dyl_39309162: блок рекомендаций — на всю ширину контейнера (как в макете), не в колонке 768px *@
+        <div class="feedback-success__recommend">
+            @if (Model.ThankYouPage != null && Model.ThankYouPage.ActionType == EThankYouPageActionType.ShowProducts && Model.ThankYouPage.ProductIds.Any())
+            {
+                @* По макету — 6 товаров в ряд на десктопе *@
+                <div data-products-carousel
+                     data-carousel-class="product-view-carousel"
+                     data-title="@Model.ThankYouPage.NameOfBlockProducts"
+                     data-ids="@string.Join(", ", Model.ThankYouPage.ProductIds)"
+                     data-visible-items="6"
+                     class="feedback-success__carousel"
+                     data-carousel-responsive="{0: {slidesToShow : 1}, 768: {slidesToShow : 3}, 1024: {slidesToShow : 6}}">
+                </div>
+            }
+            else
+            {
+                @Html.Action("ThankYouPage", "Checkout", new { area = "", orderId = (int?)null, leadId = (int?)null })
+            }
+        </div>
+    </div>
+</div>

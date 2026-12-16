@@ -1,0 +1,784 @@
+// Vadim_Dyl_39309162: T-24 — формы обратной связи по макету 14 версии.
+// Ширина блока формы — 768px (Figma: Section - Simple Open Form Container, gap 24px).
+// Внутри темы: 2 колонки, поля 44px, обводки --cs-2, акцент --cs-6.
+
+// Резервируем место под вертикальный скроллбар на странице обратной связи:
+// ширина контента не меняется при появлении/исчезновении скролла, поэтому
+// описание и вкладки не смещаются.
+html:has(.feedback-page) {
+    scrollbar-gutter: stable;
+}
+
+.feedback-page {
+    .feedback-page__title-row {
+        margin-bottom: 0;
+    }
+
+    .breadcrumbs {
+        margin-bottom: 24px;
+    }
+
+    .feedback-page__container {
+        padding-right: 0;
+        padding-bottom: var(--adv-m-8, 50px);
+        padding-left: 0;
+    }
+
+    .feedback-layout,
+    .feedback-success-wrap {
+        width: 100%;
+        max-width: 768px;
+    }
+
+    // Вкладки типов обращений
+    .feedback-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 32px;
+        margin: 0 0 24px;
+        border-bottom: 1px solid var(--cs-2);
+    }
+
+    .feedback-tab {
+        position: relative;
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        padding: 0 0 12px;
+        font-size: var(--adv-text-2, 16px);
+        line-height: 1.5;
+        color: var(--cs-3);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 0.15s ease;
+
+        &:hover {
+            color: var(--cs-1);
+            text-decoration: none;
+        }
+
+        &.active {
+            color: var(--cs-6);
+            font-weight: 500;
+
+            &::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: -1px;
+                height: 2px;
+                border-radius: 2px;
+                background-color: var(--cs-6);
+            }
+        }
+    }
+
+    // Описание над вкладками (статик-блок feedback), по макету
+    .feedback-description {
+        // Vadim_Dyl_39309162: высота фиксируется по самому длинному описанию (JS уточняет по ширине),
+        // чтобы вкладки не прыгали при переключении типов обращения.
+        min-height: 111px;
+        margin: 0 0 24px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--cs-1);
+
+        .feedback-text {
+            position: relative;
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--cs-1);
+        }
+
+        .feedback-intro {
+            margin: 0;
+        }
+
+        .static-block {
+            margin-top: 10px;
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--cs-1);
+
+            &:first-child {
+                margin-top: 0;
+            }
+        }
+
+        b,
+        strong {
+            font-weight: 600;
+            color: var(--cs-1);
+        }
+    }
+
+    // Алерт об ошибках
+    .feedback-alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: 0 0 24px;
+        padding: 14px 16px;
+        border: 1px solid var(--adv-feedback-error-border);
+        border-radius: 8px;
+        background-color: var(--adv-feedback-error-bg);
+        color: var(--adv-feedback-error);
+        font-size: 14px;
+        line-height: 1.45;
+    }
+
+    .feedback-alert__icon {
+        flex: 0 0 auto;
+        margin-top: 2px;
+        font-size: 16px;
+        line-height: 1.2;
+        color: var(--adv-feedback-error);
+    }
+
+    .feedback-alert__body {
+        min-width: 0;
+    }
+
+    .feedback-alert__title {
+        font-weight: 600;
+        color: #b23c38;
+    }
+
+    .feedback-alert__list {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        list-style: disc;
+
+        li {
+            margin: 2px 0;
+            color: var(--adv-feedback-error);
+        }
+    }
+
+    .feedback-alert__server {
+        margin-top: 6px;
+        font-weight: 500;
+    }
+
+    // Поля
+    .feedback-form {
+        margin: 0;
+    }
+
+    .feedback-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 0 0 20px;
+        align-items: start;
+
+        .feedback-field {
+            margin-bottom: 0;
+        }
+    }
+
+    .feedback-field {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        margin: 0 0 20px;
+    }
+
+    .feedback-label {
+        display: block;
+        margin: 0 0 8px;
+        font-size: 14px;
+        line-height: 1.4;
+        font-weight: 500;
+        color: var(--cs-1);
+    }
+
+    .feedback-required {
+        color: var(--adv-feedback-error);
+        font-weight: 500;
+    }
+
+    .feedback-control {
+        display: block;
+        width: 100%;
+        height: 44px;
+        min-height: 44px;
+        padding: 10px 14px;
+        box-sizing: border-box;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-4);
+        box-shadow: none;
+        color: var(--cs-1);
+        font-size: 15px;
+        line-height: 22px;
+        outline: none;
+        transition: border-color 0.15s ease;
+
+        &::placeholder {
+            color: var(--cs-3);
+            opacity: 1;
+        }
+
+        &:hover {
+            border-color: var(--cs-7);
+        }
+
+        &:focus {
+            border-color: var(--cs-6);
+            box-shadow: none;
+            outline: none;
+        }
+    }
+
+    textarea.feedback-control,
+    .feedback-control.feedback-textarea {
+        height: auto;
+        min-height: 120px;
+        padding: 12px 14px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+
+    .feedback-control.feedback-textarea--items {
+        min-height: 88px;
+    }
+
+    .feedback-field--error {
+        .feedback-control {
+            border-color: var(--adv-feedback-error);
+
+            &:focus {
+                border-color: var(--adv-feedback-error);
+            }
+        }
+    }
+
+    .feedback-hint {
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--cs-3);
+    }
+
+    .feedback-field-error {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--adv-feedback-error);
+
+        i {
+            flex: 0 0 auto;
+            margin-top: 2px;
+            font-size: 13px;
+            line-height: 1.2;
+        }
+    }
+
+    // Радиокнопки
+    .feedback-radios {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        margin: 0 0 24px;
+    }
+
+    .feedback-radio {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.4;
+        font-weight: 400;
+        color: var(--cs-1);
+        cursor: pointer;
+
+        .custom-input-radio {
+            margin-right: 0;
+            flex: 0 0 auto;
+        }
+    }
+
+    .feedback-radio__text {
+        display: inline-block;
+    }
+
+    // Вложения
+    .feedback-file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+        opacity: 0;
+    }
+
+    .feedback-drop {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 52px;
+        padding: 12px 16px;
+        box-sizing: border-box;
+        border: 1px dashed var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-4);
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .feedback-drop__icon {
+        flex: 0 0 auto;
+        font-size: 15px;
+        color: var(--cs-3);
+    }
+
+    .feedback-drop__text {
+        flex: 1 1 auto;
+        color: var(--cs-8);
+        min-width: 0;
+    }
+
+    .feedback-drop__btn {
+        flex: 0 0 auto;
+        margin: 0 0 0 auto;
+        padding: 0;
+        color: var(--cs-6);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .feedback-file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .feedback-file-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        align-self: flex-start;
+        max-width: 100%;
+        padding: 10px 12px;
+        box-sizing: border-box;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-4);
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--cs-1);
+    }
+
+    .feedback-file-chip__icon {
+        flex: 0 0 auto;
+        color: var(--cs-3);
+    }
+
+    .feedback-file-chip__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 320px;
+    }
+
+    .feedback-file-chip__size {
+        flex: 0 0 auto;
+        color: var(--cs-3);
+        white-space: nowrap;
+    }
+
+    .feedback-file-chip__remove {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        margin: 0 0 0 2px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--cs-3);
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--adv-feedback-error);
+        }
+    }
+
+    .feedback-file-pick {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 16px;
+    }
+
+    .feedback-file-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 44px;
+        margin: 0;
+        padding: 0 16px;
+        box-sizing: border-box;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-4);
+        color: var(--cs-1);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+
+        i {
+            color: var(--cs-6);
+            font-size: 14px;
+        }
+
+        &:hover {
+            border-color: var(--cs-6);
+        }
+    }
+
+    .feedback-file-hint {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--cs-3);
+    }
+
+    .feedback-file-more {
+        display: inline-flex;
+        align-items: center;
+        margin: 10px 0 0;
+        color: var(--cs-6);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .feedback-basket-link {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 8px;
+        margin: 10px 0 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--cs-6);
+        font-size: 14px;
+        line-height: 1.4;
+        cursor: pointer;
+
+        i {
+            font-size: 14px;
+        }
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    // Autocompleter (DaData) внутри формы
+    .feedback-autocompleter {
+        display: block;
+        width: 100%;
+
+        input {
+            width: 100%;
+        }
+    }
+
+    // BotDetect (если Яндекс SmartCaptcha не активна)
+    .feedback-captcha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+
+        .input-small {
+            height: 44px;
+            border: 1px solid var(--cs-2);
+            border-radius: 8px;
+            background-color: var(--cs-4);
+        }
+    }
+
+    // Кнопка и подпись
+    .feedback-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 24px;
+        margin-top: 24px;
+    }
+
+    .feedback-submit.btn {
+        min-width: 0;
+        height: 44px;
+        margin: 0;
+        padding: 0 24px;
+        border: 1px solid var(--cs-6);
+        border-radius: 8px;
+        background-color: var(--cs-6);
+        color: var(--cs-4);
+        font-size: 15px;
+        line-height: 1.4;
+        font-weight: 500;
+        box-shadow: none;
+
+        &:hover,
+        &:focus {
+            background-color: var(--cs-6);
+            border-color: var(--cs-6);
+            color: var(--cs-4);
+            opacity: 0.92;
+        }
+
+        &[disabled],
+        &.disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+    }
+
+    .feedback-required-note {
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--cs-3);
+    }
+
+    // Страница успешной отправки
+    .feedback-success-block {
+        margin-top: 8px;
+        padding: 28px;
+        border: 1px solid var(--adv-feedback-success-border);
+        border-radius: 10px;
+        background-color: var(--adv-feedback-success-bg);
+    }
+
+    .feedback-success__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        background-color: var(--adv-feedback-success);
+        color: var(--cs-4);
+        font-size: 13px;
+        line-height: 1;
+    }
+
+    .feedback-success__title {
+        margin-bottom: 10px;
+        font-size: 20px;
+        line-height: 1.3;
+        font-weight: 600;
+        color: var(--cs-1);
+    }
+
+    .feedback-success__number {
+        margin-bottom: 18px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--cs-1);
+
+        strong {
+            font-weight: 600;
+        }
+    }
+
+    .feedback-success__tip {
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--cs-1);
+
+        .static-block {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--cs-1);
+        }
+    }
+
+    .feedback-success__urgent {
+        margin-top: 14px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--cs-3);
+
+        a {
+            color: var(--cs-3);
+            text-decoration: none;
+
+            &:hover {
+                color: var(--cs-6);
+                text-decoration: underline;
+            }
+        }
+    }
+
+    // Блок «Рекомендуем также» — на всю ширину контейнера, заголовок по центру (как в макете)
+    .feedback-success__recommend {
+        width: 100%;
+        margin-top: 32px;
+
+        .block {
+            width: 100%;
+        }
+
+        .block-head {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .block-head .h2,
+        .h2 {
+            display: block;
+            width: 100%;
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.3;
+            font-weight: 500;
+            color: var(--cs-1);
+            text-align: center;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .feedback-page {
+        .feedback-page__container {
+            padding-right: 16px;
+            padding-left: 16px;
+        }
+
+        .breadcrumbs {
+            margin-bottom: 16px;
+        }
+
+        .feedback-tabs {
+            flex-wrap: nowrap;
+            gap: 20px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
+
+        .feedback-tab {
+            font-size: 14px;
+            padding-bottom: 10px;
+        }
+
+        .feedback-description {
+            min-height: 195px;
+            margin-bottom: 20px;
+        }
+
+        .feedback-row {
+            grid-template-columns: 1fr;
+            row-gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .feedback-field {
+            margin-bottom: 20px;
+        }
+
+        .feedback-radios {
+            gap: 12px 20px;
+            margin-bottom: 20px;
+        }
+
+        .feedback-drop {
+            flex-wrap: wrap;
+            align-items: flex-start;
+            padding: 12px;
+        }
+
+        .feedback-drop__btn {
+            margin-left: 0;
+        }
+
+        .feedback-file-chip {
+            width: 100%;
+        }
+
+        .feedback-file-chip__name {
+            max-width: none;
+            flex: 1 1 auto;
+        }
+
+        .feedback-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+        }
+
+        .feedback-submit.btn {
+            width: 100%;
+        }
+
+        .feedback-success-block {
+            padding: 20px;
+        }
+
+        .feedback-success__title {
+            font-size: 18px;
+        }
+
+        .feedback-success__recommend {
+            margin-top: 24px;
+
+            .block-head {
+                margin-bottom: 16px;
+            }
+
+            .block-head .h2,
+            .h2 {
+                font-size: 20px;
+            }
+        }
+    }
+}
+
+@media (max-width: 360px) {
+    .feedback-page {
+        .feedback-description {
+            min-height: 245px;
+        }
+    }
+}

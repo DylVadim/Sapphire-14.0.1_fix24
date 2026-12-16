@@ -157,10 +157,14 @@ namespace AdvantShop.Extensions
             if (order?.Manager != null)
             {
                 var members = await RequestBuilder.GetMembers().Process(pyrusClient);
-                person = members.Members.FirstOrDefault(x => x.Email == order.Manager.Email);
+                // Vadim_Dyl_39309162: email в Pyrus и в магазине может отличаться регистром
+                person = members.Members.FirstOrDefault(x =>
+                    !string.IsNullOrEmpty(x.Email) &&
+                    string.Equals(x.Email, order.Manager.Email, StringComparison.OrdinalIgnoreCase));
             }
             var customer = CustomerContext.CurrentCustomer;
-            if (customer == null && order != null)
+            // Vadim_Dyl_39309162: для гостя берём покупателя из заказа (ссылка на карточку в Pyrus)
+            if ((customer == null || !customer.RegistredUser) && order != null)
                 customer = CustomerService.GetCustomer(order.OrderCustomer.CustomerID);
 
             var formResponse = await RequestBuilder.GetForm(formId).Process(pyrusClient);
@@ -354,9 +358,11 @@ namespace AdvantShop.Extensions
                     builder = builder.Add(SetFormFieldText(field as FormFieldText, model.INN));
                 else if (field.Name == "КПП (Наименование организации)" || field.Info?.Code == "Dadata Kpp")
                     builder = builder.Add(SetFormFieldText(field as FormFieldText, (model.CompanyKPP ?? "").Replace("null", "")));
-                else if ((field.Name == "Менеджер" || field.Info?.Code == "Manager") && person != null)
-                    builder = builder.Add(SetFormFieldPerson(field as FormFieldPerson, person));
-                else if ((field.Name == "Менеджер" || field.Info?.Code == "Manager") && person != null)
+                // Vadim_Dyl_39309162: в форме «Почта Sales» (1535344) поле ответственного —
+                // «Ответственный человек» (ResponsiblePerson), а не «Менеджер»/Manager.
+                // При заполненном покупателем номере заказа ставим менеджера заказа автоматически.
+                else if ((field.Name == "Ответственный человек" || field.Info?.Code == "ResponsiblePerson" ||
+                          field.Name == "Менеджер" || field.Info?.Code == "Manager") && person != null)
                     builder = builder.Add(SetFormFieldPerson(field as FormFieldPerson, person));
                 else if ((field.Name == "Ссылка на страницу" || field.Info?.Code == "PageUrl") && customer != null)
                     builder = builder.Add(SetFormFieldText(field as FormFieldText, UrlService.GetAdminUrl("customers/view/" + customer.Id, true)));
