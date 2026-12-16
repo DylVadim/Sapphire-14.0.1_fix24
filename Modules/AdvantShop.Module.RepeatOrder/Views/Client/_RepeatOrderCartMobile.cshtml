@@ -1,0 +1,23 @@
+﻿@model AdvantShop.Module.RepeatOrder.Models.RepeatOrderCartModel
+<div id="content">
+    <a href="@Url.RouteUrl("CatalogRoot")" class="panel no-borders back-link cs-bg-3 cs-l-1">
+        @T("Mobile.Cart.BackToCatalog")
+        <div class="panel-arrow ar-l icon-left-open-before cs-l-1"></div>
+    </a>
+    <div class="cart-fullcartmessage" data-module data-key="fullcartmessage">
+        @Html.RenderModules("fullcartmessage")
+    </div>
+    @if (!string.IsNullOrEmpty(Model.Information))
+    {
+        <div class="row">
+            <div class="col-xs" style="margin: 10px;">
+                <div>Заказ сформирован с изменениями:</div>
+                @Html.Raw(Model.Information)
+            </div>
+        </div>
+    }
+    <div data-cart-mobile-full></div>
+    @Html.StaticBlock("shoppingcart")
+    @Html.RenderModules("shoppingcart")
+    @Html.RenderModules("shoppingcart_after")
+</div>

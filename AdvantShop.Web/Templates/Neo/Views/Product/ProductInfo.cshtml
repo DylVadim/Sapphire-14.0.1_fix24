@@ -237,8 +237,15 @@
                                   'not-available': !product.offerSelected.IsReallyAvailable || product.offerSelected.IsPreOrderOnly}">
                 <span data-ng-if="product.offerSelected.IsPreOrderOnly">@T("Product.NotAvailable")</span>
                 @*data-bind-html-compile - for inplace on change avalable*@
-                <div data-ng-if="!product.offerSelected.IsPreOrderOnly" data-bind-html-compile="product.offerSelected.Available"></div>
-                <div data-ng-if="!product.offerSelected.IsPreOrderOnly && product.offerSelected.Available == null">@Html.Raw(Model.Availble)</div>
+                @if (product.Enabled)/*GlorySoft_002*/
+                {
+                    <div data-ng-if="!product.offerSelected.IsPreOrderOnly" data-bind-html-compile="product.offerSelected.Available"></div>
+                    <div data-ng-if="!product.offerSelected.IsPreOrderOnly && product.offerSelected.Available == null">@Html.Raw(Model.Availble)</div>
+                }
+                else//GlorySoft_002
+                {
+                    <div>@T("Product.NotEnabled")</div>
+                }
             </span>
         </div>
         @if (SettingsDesign.CartAddType != SettingsDesign.eCartAddTypeButton.WithSpinbox)

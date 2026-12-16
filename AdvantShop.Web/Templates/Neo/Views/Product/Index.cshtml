@@ -306,12 +306,13 @@
                                      data-start-offer-id="@offer.OfferId"
                                      data-offer-id="product.offerSelected.OfferId"
                                      data-init-fn="product.addPriceAmountList(priceAmountList)"
-                     data-source="product">
+                                     data-source="product">
                                 </div>
                             </div>
                         </div>
                     }
 
+                    @Html.RenderModules("product_right_before", new { product, offer })@*GlorySoft_002*@
                     <div class="cs-bg-4 block-exuding details-actions-list">
 
                         @if (Model.RenderShippings)

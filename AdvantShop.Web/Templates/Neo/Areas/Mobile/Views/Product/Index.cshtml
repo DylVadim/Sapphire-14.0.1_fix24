@@ -138,8 +138,15 @@
                                   data-ng-class="{'available': product.offerSelected.IsReallyAvailable && !product.offerSelected.IsPreOrderOnly,
                                                   'not-available': !product.offerSelected.IsReallyAvailable || product.offerSelected.IsPreOrderOnly}">
                                 <span data-ng-if="product.offerSelected.IsPreOrderOnly">@T("Product.NotAvailable")</span>
-                                <span data-ng-if="!product.offerSelected.IsPreOrderOnly" data-ng-bind-html="product.offerSelected.Available"></span>
-                                <span data-ng-if="!product.offerSelected.IsPreOrderOnly && product.offerSelected.Available == null">@Html.Raw(Model.Availble)</span>
+                                @if (product.Enabled)/*GlorySoft_002*/
+                                {
+                                    <span data-ng-if="!product.offerSelected.IsPreOrderOnly" data-ng-bind-html="product.offerSelected.Available"></span>
+                                    <span data-ng-if="!product.offerSelected.IsPreOrderOnly && product.offerSelected.Available == null">@Html.Raw(Model.Availble)</span>
+                                }
+                                else//GlorySoft_002
+                                {
+                                    <span>@T("Product.NotEnabled")</span>
+                                }
                             </span>
                         </div>
                     </div>

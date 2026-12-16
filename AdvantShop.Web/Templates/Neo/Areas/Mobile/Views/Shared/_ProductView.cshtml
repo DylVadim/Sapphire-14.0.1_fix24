@@ -280,7 +280,17 @@
                     }
                     @if (SettingsMobile.ShowAddButton && !Model.HidePrice)
                     {
-                    var isAvailable = product.RoundedPrice > 0 && product.AmountByMultiplicity > 0;
+                    //var isAvailable = product.RoundedPrice > 0 && product.AmountByMultiplicity > 0;GlorySoft_002
+                    //var showBuyButton = (isAvailable || allowToBuy);GlorySoft_002
+                    //var showPreOrderButton = Model.DisplayPreOrderButton && !showBuyButton && !isAvailable && product.AllowPreorder && product.OfferId != 0 && !Model.AllowBuyOutOfStockProducts;GlorySoft_002
+
+                    //GlorySoft_002
+                    var priceOnRequest = false;
+                    if (product.RoundedPrice == 0)
+                    {
+                        priceOnRequest = AdvantShop.Catalog.ProductService.GetProduct(product.ProductId).IsMarkingRequired;
+                    }
+                    var isAvailable = (product.RoundedPrice > 0 || priceOnRequest) && product.AmountByMultiplicity > 0;
                     var showBuyButton = (isAvailable || allowToBuy);
                     var showPreOrderButton = Model.DisplayPreOrderButton && !showBuyButton && !isAvailable && product.AllowPreorder && product.OfferId != 0 && !Model.AllowBuyOutOfStockProducts;
 
