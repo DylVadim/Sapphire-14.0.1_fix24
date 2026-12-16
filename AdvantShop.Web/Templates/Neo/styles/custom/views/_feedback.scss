@@ -647,8 +647,31 @@ html:has(.feedback-page) {
         }
     }
 
+    // Блок «Рекомендуем также» — на всю ширину контейнера, заголовок по центру (как в макете)
     .feedback-success__recommend {
+        width: 100%;
         margin-top: 32px;
+
+        .block {
+            width: 100%;
+        }
+
+        .block-head {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .block-head .h2,
+        .h2 {
+            display: block;
+            width: 100%;
+            margin: 0;
+            font-size: 24px;
+            line-height: 1.3;
+            font-weight: 500;
+            color: var(--cs-1);
+            text-align: center;
+        }
     }
 }
 
@@ -739,6 +762,15 @@ html:has(.feedback-page) {
 
         .feedback-success__recommend {
             margin-top: 24px;
+
+            .block-head {
+                margin-bottom: 16px;
+            }
+
+            .block-head .h2,
+            .h2 {
+                font-size: 20px;
+            }
         }
     }
 }

@@ -14,6 +14,7 @@ const carouselService = function ($q, $timeout) {
             return deferMain.promise;
         }
 
+        // eslint-disable-next-line complexity
         return $timeout(() => {
             const countLoadInit = carouselOptions.visibleMax;
             let countLoad;
@@ -88,7 +89,8 @@ const carouselService = function ($q, $timeout) {
                 deferMain.resolve();
             }
 
-            return $q.all(promises);
+            // Vadim_Dyl_39309162: ошибка загрузки картинки (404) не должна оставлять карусель скрытой
+            return $q.all(promises.map((promise) => promise.catch(() => null)));
         });
     };
 };
