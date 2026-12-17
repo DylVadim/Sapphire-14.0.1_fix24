@@ -31,10 +31,19 @@
                 <span class="text-required">Секретный ключ (server key)</span>
             </div>
             <div class="col-xs-12 col-md-6 relative">
-                <input type="text" class="form-control input-alt" ng-model="$ctrl.settings.ServerKey" placeholder="ysc2_..." />
+                <input type="password" autocomplete="new-password" class="form-control input-alt"
+                       ng-model="$ctrl.settings.ServerKey"
+                       ng-disabled="$ctrl.settings.ClearServerKey"
+                       placeholder="{{$ctrl.settings.ServerKeySet ? 'Ключ сохранён — оставьте пустым, чтобы не менять' : 'ysc2_...'}}" />
                 <help-trigger class="ng-cloak help-trigger-icon-abs module--m-l-md">
                     Приватный ключ. Используется только на сервере, на клиент не передаётся. Начинается с <b>ysc2_</b>.
+                    Сохранённый ключ в админке не показывается.
                 </help-trigger>
+                <label class="adv-checkbox-label" ng-if="$ctrl.settings.ServerKeySet">
+                    <input type="checkbox" class="adv-checkbox-input control-checkbox" ng-model="$ctrl.settings.ClearServerKey" />
+                    <span class="adv-checkbox-emul"></span>
+                    Удалить сохранённый ключ
+                </label>
             </div>
         </div>
 

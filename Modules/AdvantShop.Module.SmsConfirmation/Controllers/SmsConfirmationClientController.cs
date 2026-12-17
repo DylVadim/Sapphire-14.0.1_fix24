@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Web;
 //using System.Collections.Generic;
+using AdvantShop.Core.Modules;
+using AdvantShop.Core.Modules.Interfaces;
 using AdvantShop.Core.Services.Helpers;
 using AdvantShop.Core.Services.Smses;
 using AdvantShop.Web.Infrastructure.Controllers;
@@ -69,7 +71,8 @@ namespace AdvantShop.Module.SmsConfirmation.Controllers
             {
                 FormTitle = SmsConfirmationSettings.FormTitle,
                 FormContent = SmsConfirmationSettings.FormContent,
-                UseCaptcha = SmsConfirmationSettings.UseCaptcha
+                // Vadim_Dyl_381073705: при внешней капче (Yandex SmartCaptcha, место sms) BotDetect не показываем.
+                UseCaptcha = SmsConfirmationSettings.UseCaptcha && !CaptchaPlaces.IsEnabled("sms")
             };
 
             if (pageType == "registration" || pageType == "checkout")//GlorySoft_018
@@ -145,6 +148,10 @@ namespace AdvantShop.Module.SmsConfirmation.Controllers
             if (!standardPhone.HasValue)
                 return JsonError("Введите корректный номер телефона");
 
+            // Vadim_Dyl_381073705: Yandex SmartCaptcha для подтверждения телефона по SMS (место sms).
+            if (!ModulesExecuter.CheckInfo(System.Web.HttpContext.Current, ECheckType.Other, null, null, phone: phone))
+                return Json(new { result = false, msg = T("Common.SpamCheckFailed"), captchaError = true });
+
             //GlorySoft_004
             var exist = SmsConfirmationService.GetCustomersByPhone(phone, null, null).Count > 0;
             var enabled = SmsConfirmationService.GetCustomersByPhone(phone, true, null).Count > 0;
@@ -164,6 +171,7 @@ namespace AdvantShop.Module.SmsConfirmation.Controllers
 
             if (pageType == "login" 
                 && SmsConfirmationSettings.UseCaptcha 
+                && !CaptchaPlaces.IsEnabled("sms")
                 && !MvcCaptcha.Validate("CaptchaSourceCallback", captchaCode, captchaSource))
             {
                 return Json(new { result = false, msg = "Неверно введен код", captchaError = true });

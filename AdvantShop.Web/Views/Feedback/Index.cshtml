@@ -93,7 +93,7 @@
                                     </span>
                                 </span>
                             </label>
-                            @if (SettingsMain.EnableCaptchaInFeedback)
+                            @if (SettingsMain.EnableCaptchaInFeedback && !AdvantShop.Core.Modules.CaptchaPlaces.IsEnabled("feedback"))
                             {
                                 <label class="row">
                                     <span class="col-xs-12 col-sm-4">

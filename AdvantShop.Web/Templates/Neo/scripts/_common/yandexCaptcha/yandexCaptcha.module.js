@@ -11,10 +11,30 @@
  */
 const moduleName = 'yandexCaptcha';
 
-const CONFIG_URL = '/module/yandexsmartcaptcha/getConfig';
+// Абсолютный URL с origin: в партнёрском приложении интерцептор $http добавляет к относительным путям base href /partners/.
+const CONFIG_URL =
+    (typeof window !== 'undefined' && window.location && window.location.origin
+        ? window.location.origin
+        : '') + '/module/yandexsmartcaptcha/getConfig';
 const SCRIPT_URL =
     'https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=__advYandexCaptchaOnload';
 const HEADER_NAME = 'X-Yandex-Captcha-Token';
+const FORM_FIELD_NAME = 'YandexCaptchaToken';
+
+const PLACE_ENDPOINTS = [
+    { suffix: 'user/registration', place: 'registration' },
+    { suffix: 'reviews/add', place: 'reviews' },
+    { suffix: 'checkout/checkoutbuyinoneclick', place: 'buyinoneclick' },
+    { suffix: 'checkout/checkoutpreorder', place: 'preorder' },
+    { suffix: 'smsconfirmationclient/sendcode', place: 'sms' },
+    { suffix: 'smsconfirmationclient/sendsmscode', place: 'sms' },
+];
+
+const FORM_PLACES = [
+    { match: 'checkout/indexpost', place: 'checkout' },
+    { match: 'giftcertificate', place: 'gift' },
+    { match: 'preorder/preorderindex', place: 'preorder' },
+];
 
 const AUTH_SUFFIXES = [
     'user/authorizationdata',
@@ -36,8 +56,13 @@ function pathMatches(url, suffix) {
     return path === suffix || path.endsWith('/' + suffix);
 }
 
-function isRegistrationRequest(url) {
-    return pathMatches(url, 'user/registration');
+function placeForRequest(url) {
+    for (let i = 0; i < PLACE_ENDPOINTS.length; i++) {
+        if (pathMatches(url, PLACE_ENDPOINTS[i].suffix)) {
+            return PLACE_ENDPOINTS[i].place;
+        }
+    }
+    return null;
 }
 
 function isAuthRequest(url) {
@@ -243,21 +268,25 @@ class YandexCaptchaService {
         });
     }
 
-    requireRegistrationToken() {
+    requirePlaceToken(placeName) {
         return this.getConfig().then((cfg) => {
-            const place = cfg && cfg.places ? cfg.places.registration : null;
+            const place = cfg && cfg.places ? cfg.places[placeName] : null;
             if (!cfg || !cfg.enabled || !cfg.siteKey || !place || !place.enabled) {
                 return null;
             }
 
             const attempts = place.attempts || 0;
-            if (attempts > 0 && this._getAttempts('registration') < attempts) {
-                this._setAttempts('registration', this._getAttempts('registration') + 1);
+            if (attempts > 0 && this._getAttempts(placeName) < attempts) {
+                this._setAttempts(placeName, this._getAttempts(placeName) + 1);
                 return null;
             }
 
-            return this._execute('registration');
+            return this._execute(placeName);
         });
+    }
+
+    requireRegistrationToken() {
+        return this.requirePlaceToken('registration');
     }
 
     captchaRequired(type) {
@@ -296,10 +325,11 @@ function yandexCaptchaInterceptor($injector) {
     return {
         request(config) {
             const url = config.url || '';
+            const place = placeForRequest(url);
 
-            if (isRegistrationRequest(url)) {
+            if (place) {
                 const service = $injector.get('yandexCaptchaService');
-                return service.requireRegistrationToken().then(
+                return service.requirePlaceToken(place).then(
                     (token) => {
                         if (token) {
                             config.headers = config.headers || {};
@@ -393,6 +423,95 @@ function patchRegistrationService($injector) {
     registrationService.__yandexPatched = true;
 }
 
+function matchFormPlace(form, $window) {
+    const action = String(form.getAttribute('action') || '').toLowerCase();
+    const page = String(($window.location && $window.location.pathname) || '').toLowerCase();
+
+    for (let i = 0; i < FORM_PLACES.length; i++) {
+        if (action.indexOf(FORM_PLACES[i].match) !== -1) {
+            return FORM_PLACES[i].place;
+        }
+    }
+
+    if (action.indexOf('account/registration') !== -1 && page.indexOf('/partners') !== -1) {
+        return 'other';
+    }
+
+    return null;
+}
+
+function setHiddenFormField(doc, form, name, value) {
+    let el = form.querySelector('input[name="' + name + '"]');
+    if (!el) {
+        el = doc.createElement('input');
+        el.type = 'hidden';
+        el.name = name;
+        form.appendChild(el);
+    }
+    el.value = value;
+}
+
+function attachFormHook($injector, $window) {
+    if (!$window || !$window.document || !$window.HTMLFormElement) {
+        return;
+    }
+
+    const proto = $window.HTMLFormElement.prototype;
+    const nativeSubmit = proto.submit;
+    if (typeof nativeSubmit !== 'function' || nativeSubmit.__yandexHooked) {
+        return;
+    }
+
+    const service = $injector.get('yandexCaptchaService');
+
+    const submitWithCaptcha = function (form, place) {
+        if (form.__yandexCaptchaSubmitting) {
+            return;
+        }
+        form.__yandexCaptchaSubmitting = true;
+
+        service.requirePlaceToken(place).then(
+            (token) => {
+                if (token) {
+                    setHiddenFormField(form.ownerDocument, form, FORM_FIELD_NAME, token);
+                }
+                nativeSubmit.call(form);
+            },
+            () => {
+                nativeSubmit.call(form);
+            },
+        );
+    };
+
+    const hookedSubmit = function () {
+        const place = matchFormPlace(this, $window);
+        if (place) {
+            submitWithCaptcha(this, place);
+            return;
+        }
+        return nativeSubmit.apply(this, arguments);
+    };
+    hookedSubmit.__yandexHooked = true;
+    proto.submit = hookedSubmit;
+
+    $window.document.addEventListener(
+        'submit',
+        function (event) {
+            const form = event.target;
+            if (!form || form.tagName !== 'FORM') {
+                return;
+            }
+            const place = matchFormPlace(form, $window);
+            if (!place) {
+                return;
+            }
+            event.preventDefault();
+            submitWithCaptcha(form, place);
+        },
+        true,
+    );
+}
+
 angular
     .module(moduleName, [])
     .factory('yandexCaptchaService', YandexCaptchaService)
@@ -405,9 +524,11 @@ angular
     ])
     .run([
         '$injector',
-        function ($injector) {
+        '$window',
+        function ($injector, $window) {
             patchCaptchaService($injector);
             patchRegistrationService($injector);
+            attachFormHook($injector, $window);
         },
     ]);
 

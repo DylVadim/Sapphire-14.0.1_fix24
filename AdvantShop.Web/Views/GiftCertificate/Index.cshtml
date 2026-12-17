@@ -134,7 +134,7 @@
                                         </label>
                                     }
 
-                                    if (SettingsMain.EnableCaptchaInGiftCerticate)
+                                    if (SettingsMain.EnableCaptchaInGiftCerticate && !AdvantShop.Core.Modules.CaptchaPlaces.IsEnabled("gift"))
                                     {
                                         <label class="row middle-xs">
                                             <span class="col-xs-4">

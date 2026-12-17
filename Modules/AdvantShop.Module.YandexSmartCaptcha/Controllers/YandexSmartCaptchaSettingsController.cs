@@ -40,7 +40,9 @@ namespace AdvantShop.Module.YandexSmartCaptcha.Controllers
             {
                 Enabled = YandexSmartCaptchaSettings.Enabled,
                 ClientKey = YandexSmartCaptchaSettings.ClientKey,
-                ServerKey = YandexSmartCaptchaSettings.ServerKey,
+                // Vadim_Dyl_381073705: секретный ключ не отдаём в браузер, только признак наличия.
+                ServerKey = string.Empty,
+                ServerKeySet = !string.IsNullOrWhiteSpace(YandexSmartCaptchaSettings.ServerKey),
                 InCheckout = YandexSmartCaptchaSettings.InCheckout,
                 InRegistration = YandexSmartCaptchaSettings.InRegistration,
                 InSmsConfirmation = YandexSmartCaptchaSettings.InSmsConfirmation,
@@ -62,7 +64,17 @@ namespace AdvantShop.Module.YandexSmartCaptcha.Controllers
 
             YandexSmartCaptchaSettings.Enabled = model.Enabled;
             YandexSmartCaptchaSettings.ClientKey = model.ClientKey;
-            YandexSmartCaptchaSettings.ServerKey = model.ServerKey;
+
+            // Vadim_Dyl_381073705: пустое поле не затирает сохранённый ключ.
+            if (model.ClearServerKey)
+            {
+                YandexSmartCaptchaSettings.ServerKey = string.Empty;
+            }
+            else if (!string.IsNullOrWhiteSpace(model.ServerKey))
+            {
+                YandexSmartCaptchaSettings.ServerKey = model.ServerKey.Trim();
+            }
+
             YandexSmartCaptchaSettings.InCheckout = model.InCheckout;
             YandexSmartCaptchaSettings.InRegistration = model.InRegistration;
             YandexSmartCaptchaSettings.InSmsConfirmation = model.InSmsConfirmation;

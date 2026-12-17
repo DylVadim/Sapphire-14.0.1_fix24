@@ -183,13 +183,15 @@ angular.module(scrollToBlockModule).run(
     },
 );
 
-
 import cacheModule from '../../../scripts/_common/cache/cache.module.ts';
 appDependency.addItem(cacheModule);
+
+// Vadim_Dyl_381073705: Yandex SmartCaptcha на других страницах (регистрация партнёра, место other).
+import yandexCaptchaModule from '../../../Templates/Neo/scripts/_common/yandexCaptcha/yandexCaptcha.module.js';
+appDependency.addItem(yandexCaptchaModule);
 
 import '../../../styles/views/errors.scss';
 
 import '../../../styles/snippets.scss';
 
 import '../Content/scripts/app.js';
-

@@ -40,6 +40,7 @@
             return $http.post('../module/yandexSmartCaptchaSettings/saveSettings', ctrl.settings).then(function (response) {
                 ctrl.btnLoading = false;
                 if (response.data && response.data.result === true) {
+                    ctrl.getSettings();
                     toaster.pop('success', '', 'Настройки сохранены');
                 } else {
                     toaster.pop('error', '', 'Ошибка при сохранении настроек');

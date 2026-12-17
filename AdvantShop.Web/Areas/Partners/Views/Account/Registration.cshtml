@@ -135,7 +135,7 @@
                         </span>
                     </label>
 
-                    if (SettingsPartners.EnableCaptchaInRegistrationPartners)
+                    if (SettingsPartners.EnableCaptchaInRegistrationPartners && !AdvantShop.Core.Modules.CaptchaPlaces.IsEnabled("other"))
                     {
                         <label class="row middle-xs">
                             <span class="col-xs-12 col-md-4">
