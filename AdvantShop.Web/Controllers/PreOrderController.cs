@@ -120,7 +120,8 @@ namespace AdvantShop.Controllers
             isValid &= requestModel.Amount > 0;
             isValid &= ValidationHelper.IsValidEmail(requestModel.Email);
 
-            if (SettingsMain.EnableCaptchaInPreOrder)
+            // Vadim_Dyl_381073705: при внешней капче для preorder BotDetect не проверяем.
+            if (SettingsMain.EnableCaptchaInPreOrder && !CaptchaPlaces.IsEnabled("preorder"))
             {
                 if (!ModelState.IsValidField("CaptchaCode"))
                     isValid = false;

@@ -9,6 +9,7 @@ using AdvantShop.Configuration;
 using AdvantShop.Core;
 using AdvantShop.Core.Common.Extensions;
 using AdvantShop.Core.Controls;
+using AdvantShop.Core.Modules;
 using AdvantShop.Core.Services.Mails;
 using AdvantShop.Core.Services.Partners;
 using AdvantShop.Core.UrlRewriter;
@@ -229,7 +230,8 @@ namespace AdvantShop.Areas.Partners.Controllers
             if (PartnerContext.CurrentPartner != null)
                 return RedirectToAction("Index", "Home");
 
-            if (SettingsPartners.EnableCaptchaInRegistrationPartners && !ModelState.IsValidField("CaptchaCode"))
+            // Vadim_Dyl_381073705: при внешней капче для partners BotDetect не проверяем.
+            if (SettingsPartners.EnableCaptchaInRegistrationPartners && !CaptchaPlaces.IsEnabled("other") && !ModelState.IsValidField("CaptchaCode"))
             {
                 ShowMessage(NotifyType.Error, "Введенный код не совпадает.");
                 return View(model);

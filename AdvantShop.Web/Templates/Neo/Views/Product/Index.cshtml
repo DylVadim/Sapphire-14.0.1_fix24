@@ -198,9 +198,9 @@
                                     {
                                         <div class="details-payment-item details-payment-inline @(!Model.IsPreOrderOnly ? "ng-hide" : string.Empty)"
                                              data-ng-if="product.offerSelected.IsPreOrderOnly">
-                                            <a href="javascript:void(0)" class="btn btn-middle btn-action btn-block adv-product-btn--preorder" data-pre-order-trigger data-pre-order-modal="modalPreOrder_@product.ProductId">
+                                            <a href="javascript:void(0)" class="btn btn-middle btn-action btn-block adv-product-btn--preorder" data-pre-order-trigger data-pre-order-modal="modalPreOrderOnly_@product.ProductId">
                                                 @Model.PreOrderButtonText
-                                                <div id="modalPreOrder_@product.ProductId" class="modal ng-hide"
+                                                <div id="modalPreOrderOnly_@product.ProductId" class="modal ng-hide"
                                                      data-modal-control
                                                      data-modal-class="pre-order-dialog"
                                                      data-callback-close="preOrderTrigger.modalCallbackClose(modalScope)">
@@ -251,9 +251,9 @@
                                         <div class="details-payment-item @(!Model.IsAvailableForPurchaseOnBuyOneClick ? "ng-hide" : string.Empty)"
                                              data-ng-class="{'ng-hide': product.dirty === false ? @(!Model.IsAvailableForPurchaseOnBuyOneClick ? "true" : "false") : !product.offerSelected.IsAvailableForPurchaseOnBuyOneClick}">
                                             <div class="details-buy-one-click">
-                                                <a href="javascript:void(0)" class="btn btn-action btn-block btn-middle" data-buy-one-click-trigger data-buy-one-click-modal="modalBuyOneClick_@product.ProductId">
+                                                <a href="javascript:void(0)" class="btn btn-action btn-block btn-middle" data-buy-one-click-trigger data-buy-one-click-modal="modalBuyOneClickIndex_@product.ProductId">
                                                     @SettingsCheckout.BuyInOneClickLinkText
-                                                    <div id="modalBuyOneClick_@product.ProductId" class="modal ng-hide"
+                                                    <div id="modalBuyOneClickIndex_@product.ProductId" class="modal ng-hide"
                                                          data-modal-control
                                                          data-modal-overlay-class="buy-one-ckick-very-top"
                                                          data-modal-class="buy-one-click-dialog"

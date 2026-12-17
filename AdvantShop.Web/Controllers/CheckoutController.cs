@@ -275,7 +275,8 @@ namespace AdvantShop.Controllers
                 return RedirectToReferrerOnPost("Index");
             }
 
-            if (SettingsMain.EnableCaptchaInCheckout)
+            // Vadim_Dyl_381073705: при внешней капче (Yandex SmartCaptcha) для checkout BotDetect не проверяем.
+            if (SettingsMain.EnableCaptchaInCheckout && !CaptchaPlaces.IsEnabled("checkout"))
             {
                 if (!ModelState.IsValidField("CaptchaCode"))
                 {
@@ -1121,7 +1122,8 @@ namespace AdvantShop.Controllers
         [HttpPost, ValidateJsonAntiForgeryToken]
         public JsonResult CheckoutBuyInOneClick(BuyOneInClickJsonModel model)
         {
-            if (SettingsMain.EnableCaptchaInBuyInOneClick &&
+            // Vadim_Dyl_381073705: при внешней капче для buyinoneclick BotDetect не проверяем.
+            if (SettingsMain.EnableCaptchaInBuyInOneClick && !CaptchaPlaces.IsEnabled("buyinoneclick") &&
                 !MvcCaptcha.Validate("CaptchaSourceBuyInOneClick", model.CaptchaCode, model.CaptchaSource))
             {
                 return Json(new BuyOneClickResult { error = T("Checkout.CheckoutBuyInOneClick.CapchaWrong") });
@@ -1167,7 +1169,8 @@ namespace AdvantShop.Controllers
                 SettingsCheckout.AgreementDefaultChecked,
                 UseFullNameSuggestions = suggestionsModule != null && suggestionsModule.SuggestFullNameInClient,
                 SuggestFullNameUrl = suggestionsModule != null ? suggestionsModule.SuggestFullNameUrl : null,
-                SettingsMain.EnableCaptchaInBuyInOneClick,
+                // Vadim_Dyl_381073705: при внешней капче не показываем BotDetect-блок в форме.
+                EnableCaptchaInBuyInOneClick = SettingsMain.EnableCaptchaInBuyInOneClick && !CaptchaPlaces.IsEnabled("buyinoneclick"),
                 CaptchaCode = T("Captcha.Code"),
                 ShowUserAgreementForPromotionalNewsletter = SettingsDesign.ShowUserAgreementForPromotionalNewsletter 
                                                             && !CustomerContext.CurrentCustomer.IsAgreeForPromotionalNewsletter,
@@ -1628,7 +1631,9 @@ namespace AdvantShop.Controllers
             isValid &= requestModel.Amount > 0;
             isValid &= ValidationHelper.IsValidEmail(requestModel.Email);
 
-            if (SettingsMain.EnableCaptchaInPreOrder && !MvcCaptcha.Validate("CaptchaSourcePreOrder", requestModel.CaptchaCode, requestModel.CaptchaSource))
+            // Vadim_Dyl_381073705: при внешней капче для preorder BotDetect не проверяем.
+            if (SettingsMain.EnableCaptchaInPreOrder && !CaptchaPlaces.IsEnabled("preorder") &&
+                !MvcCaptcha.Validate("CaptchaSourcePreOrder", requestModel.CaptchaCode, requestModel.CaptchaSource))
                 return JsonError("Неверный код");
 
             requestModel.Comment = HttpUtility.HtmlDecode(requestModel.Comment);
@@ -1676,7 +1681,8 @@ namespace AdvantShop.Controllers
                 field = new
                 {
                     SettingsMain.EnablePhoneMask,
-                    SettingsMain.EnableCaptchaInPreOrder,
+                    // Vadim_Dyl_381073705: при внешней капче не показываем BotDetect-блок в форме.
+                    EnableCaptchaInPreOrder = SettingsMain.EnableCaptchaInPreOrder && !CaptchaPlaces.IsEnabled("preorder"),
                     SettingsCheckout.IsShowUserAgreementText,
                     SettingsCheckout.UserAgreementText,
                     SettingsCheckout.AgreementDefaultChecked,

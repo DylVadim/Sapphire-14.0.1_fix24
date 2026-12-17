@@ -14,7 +14,7 @@ namespace AdvantShop.Module.YandexSmartCaptcha
     /// Регистрация (физ/юр) подключается через штатный интерфейс ICheckInfo,
     /// вход — через IAuthCaptchaProvider (его использует ядро вместо BotDetect).
     /// </summary>
-    public class YandexSmartCaptcha : IModule, IAdminModuleSettings, ICheckInfo, IAuthCaptchaProvider
+    public class YandexSmartCaptcha : IModule, IAdminModuleSettings, ICheckInfo, IAuthCaptchaProvider, ICaptchaPlaceProvider
     {
         public static string ModuleId
         {
@@ -109,6 +109,16 @@ namespace AdvantShop.Module.YandexSmartCaptcha
         public int MaxAttempts
         {
             get { return YandexSmartCaptchaSettings.GetAttempts(YandexSmartCaptchaSettings.PlaceLogin); }
+        }
+
+        #endregion
+
+        #region ICaptchaPlaceProvider
+
+        /// <summary>Включена ли внешняя капча для места (общий тумблер + флаг места).</summary>
+        public bool IsPlaceEnabled(string place)
+        {
+            return YandexSmartCaptchaSettings.Enabled && YandexSmartCaptchaSettings.IsEnabled(place);
         }
 
         #endregion

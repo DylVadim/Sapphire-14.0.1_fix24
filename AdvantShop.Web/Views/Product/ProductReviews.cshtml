@@ -18,7 +18,7 @@
          data-is-show-user-agreement-text="@SettingsCheckout.IsShowUserAgreementText.ToLowerString()"
          data-agreement-default-checked="@SettingsCheckout.AgreementDefaultChecked.ToLowerString()"
          data-user-agreement-text="@SettingsCheckout.UserAgreementText">
-        @if (SettingsMain.EnableCaptchaInProductReview)
+        @if (SettingsMain.EnableCaptchaInProductReview && !AdvantShop.Core.Modules.CaptchaPlaces.IsEnabled("reviews"))
         {
             <div class="form-field row reviews-captcha">
                 <div class="col-xs-12 col-sm-4">

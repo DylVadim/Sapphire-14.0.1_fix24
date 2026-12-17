@@ -1,7 +1,10 @@
-﻿using System.Web.Mvc;
+﻿using System.Web;
+using System.Web.Mvc;
 using AdvantShop.Configuration;
 using AdvantShop.Core.Common.Extensions;
 using AdvantShop.Core.Controls;
+using AdvantShop.Core.Modules;
+using AdvantShop.Core.Modules.Interfaces;
 using AdvantShop.Core.Services.Configuration;
 using AdvantShop.Customers;
 using AdvantShop.Handlers.GiftCertificate;
@@ -90,7 +93,8 @@ namespace AdvantShop.Controllers
                 ShowMessage(NotifyType.Error, T("GiftCertificate.Index.WrongPaymentMethod"));
             }
 
-            if (SettingsMain.EnableCaptchaInGiftCerticate)
+            // Vadim_Dyl_381073705: при внешней капче для gift BotDetect не проверяем.
+            if (SettingsMain.EnableCaptchaInGiftCerticate && !CaptchaPlaces.IsEnabled("gift"))
             {
                 if (!ModelState.IsValidField("CaptchaCode"))
                 {
@@ -98,6 +102,13 @@ namespace AdvantShop.Controllers
                     ShowMessage(NotifyType.Error, T("Captcha.Wrong"));
                 }
                 MvcCaptcha.ResetCaptcha("CaptchaSource");
+            }
+
+            // Vadim_Dyl_381073705: Yandex SmartCaptcha для подарочного сертификата (ICheckInfo, ECheckType.Other).
+            if (!ModulesExecuter.CheckInfo(System.Web.HttpContext.Current, ECheckType.Other, model.EmailFrom, model.NameFrom, message: model.Message, phone: model.Phone))
+            {
+                isValid = false;
+                ShowMessage(NotifyType.Error, T("Common.SpamCheckFailed"));
             }
 
             if (SettingsCheckout.IsShowUserAgreementText && !model.Agreement)

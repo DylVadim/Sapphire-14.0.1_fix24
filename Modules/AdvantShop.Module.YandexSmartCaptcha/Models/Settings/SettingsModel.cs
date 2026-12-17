@@ -6,7 +6,15 @@ namespace AdvantShop.Module.YandexSmartCaptcha.Models.Settings
     {
         public bool Enabled { get; set; }
         public string ClientKey { get; set; }
+
+        /// <summary>Новый server key из формы. В GetSettings всегда пустой: сохранённый ключ не отдаётся.</summary>
         public string ServerKey { get; set; }
+
+        /// <summary>Признак того, что server key уже сохранён в настройках модуля.</summary>
+        public bool ServerKeySet { get; set; }
+
+        /// <summary>Удалить сохранённый server key при сохранении.</summary>
+        public bool ClearServerKey { get; set; }
 
         public bool InCheckout { get; set; }
         public bool InRegistration { get; set; }
