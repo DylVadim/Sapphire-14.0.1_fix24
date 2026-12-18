@@ -72,6 +72,7 @@ appDependency.addItem(advMyAccountModule);
 import feedbackCaptchaModule from '../../../scripts/_common/feedbackCaptcha/feedbackCaptcha.module.js';
 appDependency.addItem(feedbackCaptchaModule);
 import '../scripts/_partials/order/styles/orderHistory.scss';
+import '../scripts/_partials/order/styles/orderDetails.scss';
 
 import "../../../features/sticky-buy-button"
 

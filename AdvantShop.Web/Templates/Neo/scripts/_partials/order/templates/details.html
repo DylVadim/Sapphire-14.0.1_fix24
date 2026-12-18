@@ -1,0 +1,410 @@
+<div class="order-details">
+    <!-- Шапка заказа -->
+    <div class="order-details__head">
+        <div class="order-details__head-main">
+            <a href="javascript:void(0)"
+               class="order-details__back"
+               data-ng-click="parentScope.changeModeAll();parentScope.resetMode();parentScope.resetOrderNumber()">
+                <span class="order-details__back-chevron" aria-hidden="true">‹</span>
+                <span>Вернуться к списку заказов</span>
+            </a>
+
+            <div class="order-details__title-row">
+                <h2 class="order-details__title">Заказ №{{ parentScope.orderDetails.Number }}</h2>
+                <span class="order-details__status"
+                      data-ng-style="parentScope.detailsBadgeStyle()"
+                      data-ng-bind="parentScope.orderDetails.StatusName"></span>
+            </div>
+
+            <div class="order-details__meta">
+                <span class="order-details__date">от {{ parentScope.orderDetails.OrderDate }}</span>
+                <span class="order-details__meta-dot" data-ng-if="!parentScope.orderDetails.Canceled" aria-hidden="true">·</span>
+                <span class="order-details__pay-state"
+                      data-ng-if="!parentScope.orderDetails.Canceled"
+                      data-ng-class="{'order-details__pay-state--paid': parentScope.orderDetails.Payed, 'order-details__pay-state--unpaid': !parentScope.orderDetails.Payed}">
+                    <svg class="order-details__pay-icon" data-ng-if="parentScope.orderDetails.Payed" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="7" fill="currentColor"></circle>
+                        <path d="M4.8 8.2l2.2 2.2 4.2-4.4" fill="none" stroke="#fff" stroke-width="1.6"></path>
+                    </svg>
+                    <span>{{ parentScope.orderDetails.Payed ? 'Заказ оплачен' : 'Заказ не оплачен' }}</span>
+                </span>
+            </div>
+
+            <div class="order-details__note"
+                 data-ng-if="parentScope.orderDetails.KeepFreeUntilMode === 'reserve' && parentScope.orderDetails.KeepFreeUntil">
+                <svg class="order-details__note-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+                    <path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+                </svg>
+                <span>срок резерва заказа до {{ parentScope.formatKeepFreeUntil(parentScope.orderDetails.KeepFreeUntil) }}</span>
+            </div>
+            <div class="order-details__note"
+                 data-ng-if="parentScope.orderDetails.KeepFreeUntilMode === 'storage' && parentScope.orderDetails.KeepFreeUntil">
+                <svg class="order-details__note-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+                    <path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+                </svg>
+                <span>срок хранения заказа до {{ parentScope.formatKeepFreeUntil(parentScope.orderDetails.KeepFreeUntil) }}</span>
+            </div>
+
+            <div class="order-details__track"
+                 data-ng-if="parentScope.orderDetails.ShowTrackNumber && parentScope.orderDetails.TrackNumber">
+                <span>Трек-номер отправления:
+                    <b data-ng-bind="parentScope.orderDetails.TrackNumber"></b>
+                </span>
+                <button type="button"
+                        class="order-details__copy"
+                        title="Скопировать трек-номер"
+                        aria-label="Скопировать трек-номер"
+                        data-ng-click="parentScope.copyDetailsTrack(parentScope.orderDetails, $event)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <rect x="5" y="5" width="8" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+                        <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+                    </svg>
+                </button>
+                <span class="order-details__copied" data-ng-if="parentScope.copiedDetailsTrack">Скопировано</span>
+            </div>
+        </div>
+
+        <div class="order-details__head-side">
+            <a class="order-details__link order-details__link--print"
+               data-ng-href="printorder/{{ parentScope.orderDetails.Code }}"
+               target="_blank"
+               rel="noopener">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+                </svg>
+                <span>Распечатать заказ</span>
+            </a>
+
+            <div class="order-details__actions">
+                <a class="order-details__btn order-details__btn--pay"
+                   data-ng-if="parentScope.orderDetails.CanPay"
+                   data-ng-href="checkout/billing?code={{ parentScope.orderDetails.Code }}&hash={{ parentScope.orderDetails.Hash }}"
+                   target="_blank"
+                   rel="noopener">Оплатить {{ parentScope.orderDetails.TotalPrice }}</a>
+                <a class="order-details__btn order-details__btn--repeat"
+                   data-ng-if="parentScope.orderDetails.CanRepeat"
+                   data-ng-href="addrepeatorder/{{ parentScope.orderDetails.Number }}">
+                    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M13 8a5 5 0 1 1-1.46-3.54" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+                        <path d="M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <span>Повторить заказ</span>
+                </a>
+                <a class="order-details__btn order-details__btn--bill"
+                   data-ng-if="parentScope.orderDetails.IsPaymentBill"
+                   data-ng-href="paymentreceipt/bill?ordernumber={{ parentScope.orderDetails.Number }}"
+                   target="_blank"
+                   rel="noopener">Распечатать счёт</a>
+            </div>
+
+            <div class="order-details__links">
+                <a class="order-details__link"
+                   data-ng-if="parentScope.orderDetails.ChequeUrl"
+                   data-ng-href="{{ parentScope.orderDetails.ChequeUrl }}"
+                   target="_blank"
+                   rel="noopener">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 1.5h10v13l-2-1.3-1.5 1.3L8 13.2l-1.5 1.3L5 13.2 3 14.5zM5.5 5h5M5.5 8h5" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+                    </svg>
+                    <span>Электронный чек</span>
+                </a>
+                <div class="order-details__review"
+                     data-ng-if="parentScope.orderDetails.AllowAddOrderReview && parentScope.orderDetails.IsCompleted">
+                    <div data-order-review order-number="::parentScope.orderDetails.Number" review="::parentScope.orderDetails.OrderReview"></div>
+                </div>
+                <a class="order-details__link order-details__link--cancel"
+                   data-ng-if="!parentScope.orderDetails.StatusCancelForbidden"
+                   href="javascript:void(0)"
+                   data-ng-click="parentScope.cancelOrder(parentScope.orderDetails.Number)">Отменить заказ</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Содержание заказа -->
+    <div class="order-details__section-title">Содержание заказа</div>
+
+    <div class="order-details__products" data-ng-if="parentScope.orderDetails.OrderItems.length > 0">
+        <div class="order-details__products-head">
+            <div class="order-details__col order-details__col--product">Товар</div>
+            <div class="order-details__col order-details__col--amount">Количество</div>
+            <div class="order-details__col order-details__col--price">Цена за ед.</div>
+            <div class="order-details__col order-details__col--cost">Стоимость</div>
+        </div>
+        <div class="order-details__product" data-ng-repeat="item in ::parentScope.orderDetails.OrderItems track by $index">
+            <figure class="order-details__photo">
+                <a class="order-details__photo-link"
+                   data-ng-if="item.Url && !parentScope.isLp && !parentScope.linkAsQuickview"
+                   data-ng-href="{{ item.Url }}">
+                    <img data-ng-src="{{ item.Photo }}" alt="">
+                </a>
+                <span class="order-details__photo-link"
+                      data-ng-if="!item.Url || parentScope.isLp || parentScope.linkAsQuickview">
+                    <img data-ng-src="{{ item.Photo }}" alt="">
+                </span>
+            </figure>
+            <div class="order-details__product-info">
+                <a class="order-details__product-name"
+                   data-ng-if="item.Url && !parentScope.isLp && !parentScope.linkAsQuickview"
+                   data-ng-href="{{ item.Url }}"
+                   data-ng-bind="::item.Name"></a>
+                <span class="order-details__product-name"
+                      data-ng-if="!item.Url || parentScope.isLp || parentScope.linkAsQuickview"
+                      data-ng-bind="::item.Name"></span>
+                <ul class="order-details__props"
+                    data-ng-if="item.ColorName || item.SizeName || (item.CustomOptions != null && item.CustomOptions.length > 0)">
+                    <li class="order-details__prop" data-ng-if="item.ColorName">
+                        <span class="order-details__prop-name" data-ng-bind="::(item.ColorHeader + ':')"></span>
+                        <span data-ng-bind="::item.ColorName"></span>
+                    </li>
+                    <li class="order-details__prop" data-ng-if="item.SizeName">
+                        <span class="order-details__prop-name" data-ng-bind="::(item.SizeHeader + ':')"></span>
+                        <span data-ng-bind="::item.SizeName"></span>
+                    </li>
+                    <li class="order-details__prop" data-ng-repeat="option in item.CustomOptions track by $index">
+                        <span class="order-details__prop-name" data-ng-bind="::(option.CustomOptionTitle + (option.OptionTitle ? ':':''))"></span>
+                        <span data-ng-bind="::option.OptionTitle"></span>
+                    </li>
+                </ul>
+            </div>
+            <div class="order-details__col order-details__col--amount">
+                <span data-ng-bind="::item.Amount"></span> <span data-ng-bind="::item.UnitName"></span>
+            </div>
+            <div class="order-details__col order-details__col--price" data-ng-bind="::item.Price"></div>
+            <div class="order-details__col order-details__col--cost" data-ng-bind="::item.TotalPrice"></div>
+        </div>
+    </div>
+
+    <div class="order-details__certs"
+         data-ng-if="parentScope.orderDetails.OrderCertificates != null && parentScope.orderDetails.OrderCertificates.length > 0">
+        <div class="order-details__cert" data-ng-repeat="cert in ::parentScope.orderDetails.OrderCertificates track by $index">
+            <span class="order-details__cert-name">Подарочный сертификат</span>
+            <span class="order-details__cert-code" data-ng-bind="::cert.Code"></span>
+            <b class="order-details__cert-price" data-ng-bind="::cert.Price"></b>
+        </div>
+    </div>
+
+    <div class="order-details__summary-wrap">
+        <div class="order-details__summary">
+            <div class="order-details__summary-row">
+                <span>Товары ({{ parentScope.orderDetails.OrderItems.length }})</span>
+                <b data-ng-bind="::parentScope.orderDetails.ProductsPrice"></b>
+            </div>
+            <div class="order-details__summary-row">
+                <span>Стоимость доставки</span>
+                <b data-ng-if="::parentScope.orderDetails.IsFreeShipping">Бесплатно</b>
+                <b data-ng-if="!parentScope.orderDetails.IsFreeShipping" data-ng-bind="::parentScope.orderDetails.ShippingPrice"></b>
+            </div>
+            <div class="order-details__summary-row"
+                 data-ng-if="parentScope.orderDetails.TotalDiscount !== 0 || parentScope.orderDetails.TotalDiscountPrice !== 0">
+                <span>Скидка<span data-ng-if="parentScope.orderDetails.TotalDiscount"> ({{ ::parentScope.orderDetails.TotalDiscount }}%)</span></span>
+                <b class="order-details__summary-discount">- {{ ::parentScope.orderDetails.TotalDiscountPriceFormatted }}</b>
+            </div>
+            <div class="order-details__summary-row" data-ng-if="::parentScope.orderDetails.Coupon != '' && parentScope.orderDetails.Coupon != null">
+                <span>Купон</span>
+                <b data-ng-bind="::parentScope.orderDetails.Coupon"></b>
+            </div>
+            <div class="order-details__summary-row" data-ng-if="::parentScope.orderDetails.Bonus != '' && parentScope.orderDetails.Bonus != null">
+                <span>Бонусы</span>
+                <b>- {{ ::parentScope.orderDetails.Bonus }}</b>
+            </div>
+            <div class="order-details__summary-row" data-ng-if="::parentScope.orderDetails.CertificatePrice != '' && parentScope.orderDetails.CertificatePrice != null">
+                <span>Сертификат</span>
+                <b data-ng-bind="::parentScope.orderDetails.CertificatePrice"></b>
+            </div>
+            <div class="order-details__summary-row" data-ng-if="::parentScope.orderDetails.PaymentPrice != '' && parentScope.orderDetails.PaymentPrice != null">
+                <span data-ng-bind="::(parentScope.orderDetails.PaymentPriceText + ':')"></span>
+                <b data-ng-bind="::parentScope.orderDetails.PaymentPrice"></b>
+            </div>
+            <div class="order-details__summary-row" data-ng-if="::parentScope.orderDetails.TaxesNames != '' && parentScope.orderDetails.TaxesNames != null">
+                <span data-ng-bind="::('в т.ч. ' + parentScope.orderDetails.TaxesNames)"></span>
+                <b data-ng-bind="::parentScope.orderDetails.TaxesPrice"></b>
+            </div>
+            <div class="order-details__summary-total">
+                <span>Итого</span>
+                <b data-ng-bind="parentScope.orderDetails.TotalPrice"></b>
+            </div>
+            <div class="order-details__summary-row order-details__summary-row--bonus"
+                 data-ng-if="parentScope.orderDetails.AccrueBonuses != null">
+                <span>{{ parentScope.orderDetails.AccrueBonuses.IsAccrued === true ? 'Бонусы на карту' : (parentScope.orderDetails.AccrueBonuses.IsAccrued === null ? 'Начислим бонусов' : 'Бонусы на карту после оплаты') }}</span>
+                <b data-ng-bind="parentScope.orderDetails.AccrueBonuses.Bonuses.toFixed(2)"></b>
+            </div>
+        </div>
+    </div>
+
+    <!-- Получение заказа / Получатель / Оплата -->
+    <div class="order-details__info">
+        <div class="order-details__info-col">
+            <div class="order-details__card order-details__card--pickup">
+                <div class="order-details__card-title">
+                    <span class="order-details__icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 20 20">
+                            <path d="M10 18s6-5.2 6-10a6 6 0 0 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                            <circle cx="10" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                        </svg>
+                    </span>
+                    <span>Получение заказа</span>
+                </div>
+                <div class="order-details__shipping-name" data-ng-bind="parentScope.orderDetails.ArchivedShippingName"></div>
+
+                <div class="order-details__address-box" data-ng-if="parentScope.orderDetails.IsPickPoint">
+                    <div class="order-details__address-label">Пункт выдачи</div>
+                    <div class="order-details__address-line" data-ng-bind="parentScope.orderDetails.PickPointAddress"></div>
+                    <div class="order-details__address-note"
+                         data-ng-if="parentScope.orderDetails.PickPointNote"
+                         data-ng-bind="parentScope.orderDetails.PickPointNote"></div>
+                </div>
+                <div class="order-details__address-box" data-ng-if="!parentScope.orderDetails.IsPickPoint">
+                    <div class="order-details__address-label">Адрес покупателя</div>
+                    <div class="order-details__address-line" data-ng-bind="parentScope.orderDetails.ShippingInfo.Street"></div>
+                    <div class="order-details__address-note" data-ng-bind="parentScope.getShippingAddressLine()"></div>
+                </div>
+
+                <a class="order-details__track-link"
+                   data-ng-if="parentScope.orderDetails.TrackingUrl"
+                   data-ng-href="{{ parentScope.orderDetails.TrackingUrl }}"
+                   target="_blank"
+                   rel="noopener">Отследить отправление ›</a>
+            </div>
+        </div>
+
+        <div class="order-details__info-col">
+            <div class="order-details__card">
+                <div class="order-details__card-title">
+                    <span class="order-details__icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 20 20">
+                            <circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                            <path d="M3.5 17c.8-3.4 3.3-5 6.5-5s5.7 1.6 6.5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+                        </svg>
+                    </span>
+                    <span>Получатель заказа</span>
+                </div>
+                <div class="order-details__kv">
+                    <span class="order-details__kv-label">Имя</span>
+                    <span class="order-details__kv-value" data-ng-bind="parentScope.getRecipientName()"></span>
+                </div>
+                <div class="order-details__kv" data-ng-if="parentScope.getRecipientPhone()">
+                    <span class="order-details__kv-label">Телефон</span>
+                    <span class="order-details__kv-value" data-ng-bind="parentScope.getRecipientPhone()"></span>
+                </div>
+            </div>
+
+            <div class="order-details__card">
+                <div class="order-details__card-title">
+                    <span class="order-details__icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 20 20">
+                            <rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"></rect>
+                            <path d="M2.5 8.5h15" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+                        </svg>
+                    </span>
+                    <span>Оплата</span>
+                </div>
+                <div class="order-details__kv" data-ng-if="parentScope.orderDetails.PaymentMethodName">
+                    <span class="order-details__kv-label">Способ</span>
+                    <span class="order-details__kv-value" data-ng-bind="parentScope.orderDetails.PaymentMethodName"></span>
+                </div>
+                <div class="order-details__kv">
+                    <span class="order-details__kv-label">Статус</span>
+                    <span class="order-details__kv-value order-details__kv-value--paid"
+                          data-ng-if="parentScope.orderDetails.Payed">Заказ оплачен</span>
+                    <span class="order-details__kv-value order-details__kv-value--unpaid"
+                          data-ng-if="!parentScope.orderDetails.Payed">Заказ не оплачен</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Комментарий к заказу / Менеджер заказа -->
+    <div class="order-details__bottom">
+        <div class="order-details__card order-details__card--comment">
+            <div class="order-details__comment-title">Комментарий к заказу</div>
+            <div class="order-details__comment-who" data-ng-if="parentScope.orderDetails.CustomerComment">{{ parentScope.orderDetails.ShippingInfo.Name }} · {{ parentScope.orderDetails.OrderDate }}</div>
+            <div class="order-details__comment-text" data-ng-if="parentScope.orderDetails.CustomerComment" data-ng-bind="::parentScope.orderDetails.CustomerComment"></div>
+            <div class="order-details__comment-empty" data-ng-if="!parentScope.orderDetails.CustomerComment">Комментарий к заказу не оставлен</div>
+        </div>
+
+        <div class="order-details__card order-details__card--manager"
+             data-ng-if="parentScope.orderDetails.ManagerName">
+            <div class="order-details__manager-caption">Менеджер вашего заказа</div>
+            <div class="order-details__manager-head">
+                <div class="order-details__avatar" data-ng-bind="parentScope.getManagerInitials()"></div>
+                <div class="order-details__manager-info">
+                    <div class="order-details__manager-name" data-ng-bind="parentScope.orderDetails.ManagerName"></div>
+                    <div class="order-details__manager-position"
+                         data-ng-if="parentScope.orderDetails.ManagerPosition"
+                         data-ng-bind="parentScope.orderDetails.ManagerPosition"></div>
+                </div>
+            </div>
+            <div class="order-details__manager-row" data-ng-if="parentScope.orderDetails.ManagerPhone">
+                <span class="order-details__manager-label">Телефон</span>
+                <span data-ng-bind="parentScope.orderDetails.ManagerPhone"></span>
+            </div>
+            <div class="order-details__manager-row" data-ng-if="parentScope.orderDetails.ManagerEmail">
+                <span class="order-details__manager-label">E-mail</span>
+                <span data-ng-bind="parentScope.orderDetails.ManagerEmail"></span>
+            </div>
+            <div class="order-details__manager-row" data-ng-if="parentScope.orderDetails.ManagerWorkTime">
+                <span class="order-details__manager-label">Режим</span>
+                <span data-ng-bind="parentScope.orderDetails.ManagerWorkTime"></span>
+            </div>
+            <a class="order-details__write-btn" href="/feedback" target="_blank" rel="noopener">Написать</a>
+        </div>
+    </div>
+
+    <!-- История посылки (если есть данные трекинга) -->
+    <div class="order-details__history"
+         data-ng-if="parentScope.orderDetails.ShippingHistory && parentScope.orderDetails.ShippingHistory.HistoryOfMovement && parentScope.orderDetails.ShippingHistory.HistoryOfMovement.length">
+        <div class="order-details__history-title">Статус посылки</div>
+        <div class="order-details__history-list">
+            <div class="order-details__history-row"
+                 data-ng-repeat="item in ::parentScope.orderDetails.ShippingHistory.HistoryOfMovement | orderBy:predicate:reverse track by $index"
+                 data-ng-show="!$index || parentScope.orderDetails.ShippingHistory.ShowAll">
+                <div class="order-details__history-name" data-ng-bind="::item.Name"></div>
+                <div class="order-details__history-date">
+                    {{ ::item.DateString }}
+                    <div class="order-details__history-comment">{{ ::item.Comment }}</div>
+                </div>
+            </div>
+        </div>
+        <a class="order-details__history-toggle"
+           href="javascript:void(0)"
+           data-ng-if="parentScope.orderDetails.ShippingHistory.HistoryOfMovement.length > 1"
+           data-ng-click="parentScope.orderDetails.ShippingHistory.ShowAll = !parentScope.orderDetails.ShippingHistory.ShowAll">
+            {{ parentScope.orderDetails.ShippingHistory.ShowAll ? 'Свернуть' : 'Показать все' }}
+        </a>
+    </div>
+
+    <!-- Файлы заказа -->
+    <div class="order-details__extra"
+         data-ng-if="parentScope.orderDetails.CustomerOrderAttachments.length > 0 || parentScope.orderDetails.AllowUploadFiles">
+        <div class="order-details__extra-block" data-ng-if="parentScope.orderDetails.CustomerOrderAttachments.length > 0">
+            <div class="order-details__extra-title">Файлы</div>
+            <ol class="order-details__files">
+                <li data-ng-repeat="attachment in parentScope.orderDetails.CustomerOrderAttachments track by $index">
+                    <a data-ng-href="myaccount/getorderfile?attachmentId={{ attachment.Id }}" target="_blank" rel="noopener" data-ng-bind="attachment.FileName"></a>
+                </li>
+            </ol>
+        </div>
+        <div class="order-details__extra-block" data-ng-if="parentScope.orderDetails.AllowUploadFiles">
+            <figure class="order-details__upload">
+                <button class="btn btn-xsmall btn-action"
+                        data-ngf-change="parentScope.selectedFiles($files, $file, $newFiles, $duplicateFiles, $invalidFiles, $event)"
+                        type="button"
+                        data-ngf-drop
+                        data-ngf-max-size="15MB"
+                        data-ngf-select=""
+                        data-ngf-keep="true"
+                        data-ngf-pattern="parentScope.orderDetails.AllowedFileExtensions"
+                        data-ngf-accept="parentScope.orderDetails.AllowedFileExtensions"
+                        data-ngf-multiple="true"
+                        ladda="parentScope.loadingFiles">
+                    <i class="fa fa-upload"></i>&nbsp;&nbsp;<span class="bold">Выбрать файл</span>
+                </button>
+                <help-trigger class="ng-cloak m-l-xs" use-template="true">
+                    <div class="help-content" data-ng-bind-html="parentScope.orderDetails.FilesHelpText"></div>
+                </help-trigger>
+            </figure>
+        </div>
+    </div>
+</div>

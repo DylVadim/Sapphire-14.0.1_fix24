@@ -1,8 +1,9 @@
-﻿import './styles/orderHistory.scss'
+﻿import './styles/orderHistory.scss';
+import './styles/orderDetails.scss';
 import itemsTemplate from './templates/items.html';
-import detailsTemplate from '../../../../../scripts/_partials/order/templates/details.html';
-import mobileDetailsTemplate from './templates/mobileDetails.html';
+import detailsTemplate from './templates/details.html';
 import { attachOrderListHelpers } from './orderHistoryList';
+import { attachOrderDetailsHelpers } from './orderDetails';
 
 try {
     angular.module('order')
@@ -27,10 +28,31 @@ try {
                 return $delegate;
             });
 
-            $provide.decorator('orderHistoryDetailsDirective', /*@ngInject*/ function ($delegate) {
+            // Vadim_Dyl_398328878: T-27 — «Заказ подробно» по макету «Модерн» (desktop + mobile, один адаптивный шаблон).
+            $provide.decorator('orderHistoryDetailsDirective', /*@ngInject*/ function ($delegate, $timeout, $window) {
                 const directive = $delegate[0];
+                const originalLink = directive.link;
+                const originalCompile = directive.compile;
+                let baseLink = originalLink;
+                if (!baseLink && typeof originalCompile === 'function') {
+                    try {
+                        baseLink = originalCompile();
+                    } catch (e) {
+                        baseLink = null;
+                    }
+                }
+                const wrappedLink = function (scope, element, attrs, ctrl) {
+                    attachOrderDetailsHelpers(ctrl, $timeout, $window);
+                    if (baseLink) {
+                        return baseLink.apply(this, arguments);
+                    }
+                };
 
-                directive.templateUrl = (_element, attrs) => attrs.isMobile ? mobileDetailsTemplate : detailsTemplate;
+                directive.templateUrl = detailsTemplate;
+                directive.link = wrappedLink;
+                directive.compile = function () {
+                    return wrappedLink;
+                };
 
                 return $delegate;
             });
