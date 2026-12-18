@@ -1,47 +1,125 @@
-﻿<div>
-    <div
-        class="h2 myaccount-subtitle"
-        data-ng-bind-html="parentScope.titleText != null && parentScope.titleText.length > 0 ? parentScope.titleText: 'Заказы <span class=\'order-history-count\'>' + parentScope.items.Orders.length + '</span>' "></div>
+﻿<div class="order-history-modern">
+    <div class="h2 myaccount-subtitle order-history-modern__title">Заказы</div>
 
-    <ul class="order-history-list">
-        <li class="order-history-list__item" data-ng-repeat="item in parentScope.items.Orders track by $index"
+    <div class="order-history-tabs" role="tablist">
+        <button type="button"
+                class="order-history-tabs__tab"
+                role="tab"
+                data-ng-repeat="tab in parentScope.orderTabs track by tab.key"
+                data-ng-class="{'order-history-tabs__tab--active': parentScope.activeOrderTab === tab.key}"
+                data-ng-click="parentScope.setOrderTab(tab.key)">
+            {{ tab.label }}
+            <span class="order-history-tabs__count" data-ng-bind="parentScope.getTabCount(tab.key)"></span>
+        </button>
+    </div>
+
+    <ul class="order-history-cards" data-ng-if="parentScope.filteredOrders().length > 0">
+        <li class="order-card"
+            data-ng-repeat="item in parentScope.filteredOrders() track by $index"
+            data-ng-class="{'order-card--done': item.Group === 'done'}"
             data-ng-click="parentScope.view(item.OrderNumber)">
-            <div class="order-history-list__item-header">
-                <h6 class="order-history-list__item-date">
-                    <span data-ng-bind="'Js.Order.Order' | translate"></span>
-                    <span data-ng-bind="'№' + item.OrderNumber"></span>
-                    <span data-ng-bind="'Js.Order.OrderFrom' | translate"></span>
-                    <span data-ng-bind="item.OrderDate"></span>
-                </h6>
-                <div class="order-history-list__item-cost">
-                    <span class="order-history-list__item-cost-payed"
-                          data-ng-bind="item.Payed ? 'Js.Order.IsPaied' : 'Js.Order.IsNotPaid' | translate"></span>
-                    <span class="order-history-list__item-cost-value" data-ng-bind="item.Sum"></span>
+            <div class="order-card__head">
+                <div class="order-card__title-wrap">
+                    <h3 class="order-card__title">
+                        <span data-ng-bind="'Js.Order.Order' | translate"></span>
+                        <span data-ng-bind="'№' + item.OrderNumber"></span>
+                        <span data-ng-bind="'Js.Order.OrderFrom' | translate"></span>
+                        <span data-ng-bind="item.OrderDate"></span>
+                    </h3>
+                    <span class="order-card__status"
+                          data-ng-style="parentScope.statusBadgeStyle(item)"
+                          data-ng-bind="item.Status"></span>
+                </div>
+                <div class="order-card__payment">
+                    <span class="order-card__pay-state"
+                          data-ng-class="{'order-card__pay-state--paid': item.Payed, 'order-card__pay-state--unpaid': !item.Payed}">
+                        <svg class="order-card__pay-icon" data-ng-if="item.Payed" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                            <circle cx="8" cy="8" r="7" fill="currentColor"></circle>
+                            <path d="M4.8 8.2l2.2 2.2 4.2-4.4" fill="none" stroke="#fff" stroke-width="1.6"></path>
+                        </svg>
+                        <span>{{ item.Payed ? 'Заказ оплачен' : 'Заказ не оплачен' }}</span>
+                    </span>
+                    <span class="order-card__sum" data-ng-bind="item.Sum"></span>
                 </div>
             </div>
-            <div class="order-history-list__item-data cs-bg-7">
-                <div class="order-history-list__item-shipping">
-                    <div class="order-history-list__item-shipping-name" data-ng-bind="item.ShippingMethodName"></div>
-                    <div class="order-history-list__item-shipping-data cs-t-3">
-                        <span data-ng-if="item.DeliveryDate">
-                            <span data-ng-bind="'Js.Order.DeliveryDate'|translate"></span> :
-                            <span data-ng-bind="item.DeliveryDate"></span>
-                        </span>
-                        <span data-ng-if="item.DeliveryAddress">
-                            <span data-ng-bind="'Js.Order.DeliveryAddress'|translate"></span> :
-                            <span data-ng-bind="item.DeliveryAddress"></span>
-                        </span>
-                    </div>
 
+            <div class="order-card__body">
+                <div class="order-card__info">
+                    <div class="order-card__shipping" data-ng-bind="item.ShippingMethodName"></div>
+                    <div class="order-card__address" data-ng-if="item.DeliveryAddress">
+                        <span data-ng-bind="'Js.Order.DeliveryAddress' | translate"></span> :
+                        <span data-ng-bind="item.DeliveryAddress"></span>
+                    </div>
+                    <div class="order-card__note"
+                         data-ng-if="item.KeepFreeUntilMode === 'reserve' && item.KeepFreeUntil">
+                        <svg class="order-card__note-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+                            <path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+                        </svg>
+                        <span>срок резерва заказа до {{ parentScope.formatKeepFreeUntil(item.KeepFreeUntil) }}</span>
+                    </div>
+                    <div class="order-card__note"
+                         data-ng-if="item.KeepFreeUntilMode === 'storage' && item.KeepFreeUntil">
+                        <svg class="order-card__note-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+                            <path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+                        </svg>
+                        <span>срок хранения заказа до {{ parentScope.formatKeepFreeUntil(item.KeepFreeUntil) }}</span>
+                    </div>
+                    <div class="order-card__track"
+                         data-ng-if="item.ShowTrackNumber && item.TrackNumber">
+                        <span>Трек-номер: <b data-ng-bind="item.TrackNumber"></b></span>
+                        <button type="button"
+                                class="order-card__copy"
+                                title="Скопировать трек-номер"
+                                aria-label="Скопировать трек-номер"
+                                data-ng-click="parentScope.copyTrack(item, $event)">
+                            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                                <rect x="5" y="5" width="8" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+                                <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+                            </svg>
+                        </button>
+                        <span class="order-card__copied"
+                              data-ng-if="parentScope.copiedTrack === item.OrderNumber">Скопировано</span>
+                    </div>
                 </div>
-                <div class="order-history-list__item-photo-list">
-                    <img class="order-history-list__item-photo-item" data-ng-src="{{orderItem.Photo.ProductImageSrcBig}}"
-                         data-ng-repeat="orderItem in item.OrderItems track by $index" alt="{{orderItem.Alt || orderItem.Title}}">
+
+                <div class="order-card__side">
+                    <div class="order-card__actions" data-ng-if="item.CanPay || item.CanRepeat">
+                        <a class="order-card__btn order-card__btn--pay"
+                           data-ng-if="item.CanPay"
+                           data-ng-href="checkout/billing?code={{::item.Code}}&hash={{::item.Hash}}"
+                           target="_blank"
+                           rel="noopener"
+                           data-ng-click="$event.stopPropagation()">Оплатить</a>
+                        <a class="order-card__btn order-card__btn--repeat"
+                           data-ng-if="item.CanRepeat"
+                           data-ng-href="addrepeatorder/{{::item.OrderNumber}}"
+                           data-ng-click="$event.stopPropagation()">
+                            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M13 8a5 5 0 1 1-1.46-3.54" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                                <path d="M13.5 2.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                            </svg>
+                            <span>Повторить заказ</span>
+                        </a>
+                    </div>
+                    <div class="order-card__photos" data-ng-if="item.Products && item.Products.length > 0">
+                        <img class="order-card__photo"
+                             data-ng-repeat="product in item.Products | limitTo: parentScope.productsLimit() track by $index"
+                             data-ng-src="{{ product.Photo }}"
+                             alt="{{ product.Name }}">
+                        <span class="order-card__more"
+                              data-ng-if="item.Products.length > parentScope.productsLimit()">+{{ item.Products.length - parentScope.productsLimit() }} арт.</span>
+                    </div>
                 </div>
             </div>
         </li>
     </ul>
 
+    <div class="order-history-modern__empty"
+         data-ng-if="parentScope.items.Orders.length > 0 && parentScope.filteredOrders().length === 0">
+        Заказов не найдено
+    </div>
 
     <div data-ng-if="parentScope.items.Orders.length == 0">
         <div class="order-history-empty-text">{{ ::'Js.Order.EmptyOrderListMsg' | translate }}</div>
@@ -49,5 +127,4 @@
             <a href="catalog" class="btn btn-middle btn-confirm">{{ ::'Js.Order.GoToCatalog' | translate }}</a>
         </div>
     </div>
-
 </div>

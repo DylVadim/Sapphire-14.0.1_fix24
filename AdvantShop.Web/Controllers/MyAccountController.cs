@@ -221,6 +221,7 @@ namespace AdvantShop.Controllers
 
             var ordershistory = OrderService.GetCustomerOrderHistory(CustomerContext.CurrentCustomer.Id);//GlorySoft_027
             var orders = ordershistory.Select(x => OrderService.GetOrder(x.OrderID)).ToList()/*GlorySoft_027 OrderService.GetCustomerOrderHistory(CustomerContext.CurrentCustomer.Id)*/;
+            var repeatOrderModuleActive = ModulesRepository.IsActiveModule("RepeatOrder"); // Vadim_Dyl_398266929
 
             var customerOrders = from item in orders
                                  select new
@@ -235,10 +236,12 @@ namespace AdvantShop.Controllers
                                      Sum = PriceFormatService.FormatPrice(item.Sum, item.OrderCurrency.CurrencyValue, item.OrderCurrency.CurrencySymbol, item.OrderCurrency.CurrencyCode, item.OrderCurrency.IsCodeBefore, null),//GlorySoft_027
                                      item.Number/*GlorySoft_027 OrderNumber*/,
                                      item.Payed,
-                                     //item.TrackNumber,GlorySoft_027
-                                     TrackNumber = item.ShippingMethod != null ?//GlorySoft_027
-                                         ((item.ShippingMethod?.TrackingUrl ?? "").IsNotEmpty() ?
-                                             string.Format(item.ShippingMethod?.TrackingUrl, item.TrackNumber) : null) : null,
+                                     // Vadim_Dyl_398266929: сырой трек-номер и ссылка отслеживания отдельно (по макету «Модерн»)
+                                     TrackNumber = item.TrackNumber,
+                                     TrackingUrl = item.ShippingMethod != null && item.TrackNumber.IsNotEmpty() &&
+                                                    (item.ShippingMethod.TrackingUrl ?? string.Empty).IsNotEmpty()
+                                         ? string.Format(item.ShippingMethod.TrackingUrl, item.TrackNumber)
+                                         : null,
                                      DeliveryAddress = item.OrderPickPoint == null || item.OrderPickPoint.PickPointAddress/*GlorySoft_027 item.PickPointAddress*/.IsNullOrEmpty()
                                          ? StringHelper.AggregateStrings(", ",
                                              item.OrderCustomer.Country,
@@ -255,16 +258,24 @@ namespace AdvantShop.Controllers
                                      item.OrderItems,
 
                                      //GlorySoft_068
+                                     StatusId = item.OrderStatusId,
                                      StatusColor = $"#{item.OrderStatus.Color}",
                                      ProcessType = (int)(item.PaymentMethod != null ? item.PaymentMethod.ProcessType : ProcessType.None),
                                      Code = item.Code.ToString(),
                                      item.PaymentMethodId,
                                      item.PayCode,
                                      Hash = OrderService.GetBillingLinkHash(item),
-                                     KeepFreeUntil = item.ShippingMethod != null ?
-                                         (!item.OrderStatus.IsCompleted && !item.OrderStatus.IsCanceled ? OrderService.GetOrderAdditionalData(item.OrderID, "KeepFreeUntil") : null) : null,
+                                     KeepFreeUntil = GetOrderHistoryKeepFreeUntil(item),
+                                     KeepFreeUntilMode = GetOrderHistoryKeepFreeUntilMode(item.OrderStatus), // Vadim_Dyl_398266929
                                      PaymentMethodIsOnline = item.PaymentMethod?.ProcessType != null && item.PaymentMethod?.ProcessType != ProcessType.None,
                                      Canceled = item.OrderStatus?.IsCanceled ?? false,
+                                     // Vadim_Dyl_398266929: сущности карточки истории заказов (табы, оплата, повтор, трек)
+                                     IsCompleted = item.OrderStatus?.IsCompleted ?? false,
+                                     IsCanceled = item.OrderStatus?.IsCanceled ?? false,
+                                     Group = GetOrderHistoryGroup(item),
+                                     CanPay = !item.Payed && item.OrderStatus != null && !item.OrderStatus.IsCanceled && !item.OrderStatus.IsCompleted,
+                                     CanRepeat = repeatOrderModuleActive && IsOrderHistoryRepeatAllowed(item.OrderStatus),
+                                     ShowTrackNumber = IsOrderHistoryTrackVisible(item.OrderStatus),
                                      IsPaymentBill = item.PaymentMethod?.PaymentKey == "Bill",
                                      item.ManagerConfirmed,
                                      Products = from it in OrderService.GetOrderItems(item.OrderID)
@@ -277,7 +288,7 @@ namespace AdvantShop.Controllers
                                                     it.Price,
                                                     it.Size,
                                                     it.Color,
-                                                    Photo = it.Photo?.ImageSrcXSmall()
+                                                    Photo = it.Photo != null ? it.Photo.ImageSrcXSmall() : "images/nophoto_xsmall.png"
                                                 }
                                  };
             var totalPrice = orders.Where(item => item.Payed).Sum(item => item.Sum * item.OrderCurrency.CurrencyValue/*GlorySoft_027 CurrencyValue*/);
@@ -288,6 +299,83 @@ namespace AdvantShop.Controllers
                 Orders = customerOrders,
                 TotalSum = PriceFormatService.FormatPrice(totalPrice, CurrencyService.CurrentCurrency)
             });
+        }
+
+        // Vadim_Dyl_398266929: правила карточки истории заказов (табы, повтор, трек, сроки хранения/резерва)
+        private static string NormalizeOrderHistoryStatusName(string statusName)
+        {
+            return (statusName ?? string.Empty).Trim().ToLowerInvariant().Replace('ё', 'е');
+        }
+
+        private static string GetOrderHistoryGroup(Order item)
+        {
+            var status = item.OrderStatus;
+            if (status == null)
+                return null;
+
+            if (status.IsCompleted || status.IsCanceled)
+                return "done";
+
+            var statusName = NormalizeOrderHistoryStatusName(status.StatusName);
+
+            if (!item.Payed && (statusName == "оформлен" || statusName == "подтвержден"))
+                return "wait";
+
+            if (item.Payed &&
+                (statusName == "подтвержден" ||
+                 statusName == "на сборке" ||
+                 statusName == "передан в доставку" ||
+                 statusName == "готов к выдаче" ||
+                 statusName == "получите на складе"))
+                return "work";
+
+            return null;
+        }
+
+        private static bool IsOrderHistoryTrackVisible(OrderStatus status)
+        {
+            if (status == null || status.IsCanceled)
+                return false;
+
+            var statusName = NormalizeOrderHistoryStatusName(status.StatusName);
+            return statusName == "передан в доставку" ||
+                   statusName == "готов к выдаче" ||
+                   statusName == "получите на складе" ||
+                   statusName == "исполнен";
+        }
+
+        private static bool IsOrderHistoryRepeatAllowed(OrderStatus status)
+        {
+            if (status == null)
+                return false;
+
+            var statusName = NormalizeOrderHistoryStatusName(status.StatusName);
+            return statusName == "исполнен" ||
+                   statusName == "отменен менеджером" ||
+                   statusName == "отменен покупателем";
+        }
+
+        private static string GetOrderHistoryKeepFreeUntil(Order item)
+        {
+            if (item.OrderStatus == null || item.OrderStatus.IsCompleted || item.OrderStatus.IsCanceled)
+                return null;
+
+            return OrderService.GetOrderAdditionalData(item.OrderID, "KeepFreeUntil");
+        }
+
+        private static string GetOrderHistoryKeepFreeUntilMode(OrderStatus status)
+        {
+            if (status == null || status.IsCompleted || status.IsCanceled)
+                return null;
+
+            var statusName = NormalizeOrderHistoryStatusName(status.StatusName);
+            if (statusName == "подтвержден")
+                return "reserve";
+
+            if (statusName == "готов к выдаче" || statusName == "получите на складе")
+                return "storage";
+
+            return null;
         }
 
         [HttpPost, ValidateJsonAntiForgeryToken]

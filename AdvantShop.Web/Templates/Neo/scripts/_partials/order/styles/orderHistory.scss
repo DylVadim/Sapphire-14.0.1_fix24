@@ -1,80 +1,457 @@
-﻿.order-history-header-item {
-    background-color: var(--cs-11);
-    border-bottom: 0;
+﻿// Vadim_Dyl_398266929: T-26 — история заказов по макету «Модерн» (вкладки, карточки, статусы).
+.order-history-modern {
+    &__empty {
+        padding: 40px 0;
+        color: var(--cs-3);
+        font-size: 15px;
+        text-align: center;
+    }
 }
 
-.order-history-count {
-    color: var(--cs-7);
-}
+.order-history-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
 
-.order-history-list {
-    padding: 0;
-    margin: 0;
-    list-style: none;
-
-    &__item {
-        padding: var(--adv-m-4);
-        border-radius: var(--adv-rounded-4);
-        margin: 0 0 var(--adv-m-4);
-        cursor: pointer;
+    &__tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 14px;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
         background-color: var(--cs-11);
+        color: var(--cs-1);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 
         &:hover {
-            background-color: var(--cs-10);
+            border-color: var(--cs-6);
+            color: var(--cs-6);
+
+            .order-history-tabs__count {
+                color: var(--cs-6);
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cs-6);
+            outline-offset: 2px;
+        }
+
+        &--active {
+            border-color: var(--cs-6);
+            background-color: var(--cs-6);
+            color: #fff;
+
+            &:hover {
+                border-color: var(--cs-6);
+                color: #fff;
+
+                .order-history-tabs__count {
+                    color: #fff;
+                }
+            }
+
+            .order-history-tabs__count {
+                background-color: rgba(255, 255, 255, 0.2);
+                color: #fff;
+            }
         }
     }
 
-    &__item-header {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        margin: 0 0 var(--adv-m-2);
+    // Число заказов — отдельный бейдж в геометрии бейджей статусов (6 px).
+    &__count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 6px;
+        background-color: var(--cs-10);
+        color: var(--cs-3);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+        transition: background-color 0.15s, color 0.15s;
+    }
+}
+
+.order-history-cards {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-card {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--cs-2);
+    border-radius: 18px;
+    background-color: var(--cs-11);
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    &:hover {
+        background-color: var(--cs-10);
+
+        .order-card__body {
+            background-color: var(--cs-11);
+        }
     }
 
-
-    &__item-date,
-    &__item-cost-value {
-        font-size: var(--adv-text-1);
-        font-weight: 600;
-    }
-
-    &__item-date {
-        margin: 0;
-    }
-
-    &__item-cost-payed {
-        font-size: var(--adv-text-4);
-    }
-
-    &__item-data {
-        padding: var(--adv-m-4);
-        border-radius: var(--adv-rounded-4);
-        display: flex;
-        justify-content: space-between;
-    }
-
-    &__item-photo-list {
+    &__head {
         display: flex;
         align-items: center;
-        gap: var(--adv-m-2);
-        overflow: auto;
-        scroll-snap-type: x mandatory;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 26px;
     }
 
-    &__item-photo-item {
-        max-width: 86px;
-        scroll-snap-align: center;
-        scroll-snap-stop: always;
+    &__title-wrap {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        min-width: 0;
     }
 
-    &__item-shipping-name {
-        font-size: var(--adv-text-1);
+    &__title {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+        color: var(--cs-1);
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    &__status {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 6px;
+        font-size: 12px;
         font-weight: 500;
-        margin-bottom: var(--adv-m-1);
+        line-height: 1.4;
+        white-space: nowrap;
     }
 
-    &__item-shipping-data {
+    &__payment {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    &__pay-state {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
         font-weight: 500;
+
+        &--paid {
+            color: var(--adv-order-paid, #1db556);
+        }
+
+        &--unpaid {
+            color: var(--adv-order-unpaid, #e02020);
+        }
+    }
+
+    &__pay-icon {
+        flex: 0 0 auto;
+    }
+
+    &__sum {
+        color: var(--cs-1);
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    &__body {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 4px;
+        padding: 12px 16px;
+        border-radius: 16px;
+        background-color: transparent;
+        transition: background-color 0.15s;
+    }
+
+    &__info {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__shipping {
+        margin-bottom: 4px;
+        color: var(--cs-1);
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+
+    &__address {
+        color: var(--adv-order-muted, #8f8f9a);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+
+    &__note {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 10px;
+        color: var(--adv-order-unpaid, #e02020);
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    &__note-icon {
+        flex: 0 0 auto;
+    }
+
+    &__track {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 10px;
+        color: var(--cs-13);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+
+        b {
+            font-weight: 700;
+        }
+    }
+
+    &__copy {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 4px;
+        padding: 2px;
+        border: 0;
+        background: transparent;
+        color: var(--adv-order-muted, #8f8f9a);
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            color: var(--cs-6);
+        }
+    }
+
+    &__copied {
+        margin-left: 6px;
+        color: var(--adv-order-paid, #1db556);
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    &__side {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: filter 0.15s, background-color 0.15s;
+
+        &:hover,
+        &:focus {
+            text-decoration: none;
+        }
+
+        &--pay {
+            border: 1px solid var(--cs-6);
+            background-color: var(--cs-6);
+            color: #fff;
+
+            &:hover,
+            &:focus {
+                border-color: var(--cs-6);
+                background-color: #4d8ff5;
+                color: #fff;
+            }
+        }
+
+        &--repeat {
+            border: 2px solid var(--adv-order-repeat-border, #1d3c8f);
+            background-color: var(--adv-order-repeat-bg, #eaf1ff);
+            color: var(--cs-6);
+
+            &:hover,
+            &:focus {
+                background-color: #dde8ff;
+                color: var(--cs-6);
+            }
+        }
+    }
+
+    &__photos {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    &__photo {
+        display: block;
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 110px;
+        height: auto;
+        max-height: 72px;
+        object-fit: contain;
+    }
+
+    &__more {
+        flex: 0 0 auto;
+        color: var(--adv-order-muted, #8f8f9a);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    &--done {
+        .order-card__shipping {
+            color: #6b6b6b;
+        }
+
+        .order-card__sum,
+        .order-card__photo {
+            opacity: 0.55;
+        }
+
+        .order-card__payment .order-card__pay-state {
+            opacity: 1;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .order-history-tabs {
+        flex-wrap: nowrap;
+        margin: 0 -16px 16px;
+        padding: 0 16px 2px;
+        overflow-x: auto;
+
+        &__tab {
+            flex: 0 0 auto;
+        }
+    }
+
+    .order-card {
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: 16px;
+
+        &:hover {
+            background-color: var(--cs-11);
+        }
+
+        &__head {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        &__title-wrap {
+            gap: 8px;
+        }
+
+        &__title {
+            font-size: 15px;
+        }
+
+        &__payment {
+            align-self: flex-start;
+        }
+
+        &__body {
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+            padding: 12px;
+        }
+
+        &__shipping {
+            font-size: 15px;
+        }
+
+        &__address {
+            font-size: 12px;
+        }
+
+        &__side {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            width: 100%;
+            gap: 12px;
+        }
+
+        &__actions {
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        &__btn {
+            flex: 1 1 0;
+            height: 40px;
+        }
+
+        &__photos {
+            justify-content: flex-start;
+            overflow-x: auto;
+        }
+
+        &__photo {
+            max-height: 64px;
+        }
     }
 }
 
@@ -113,4 +490,3 @@
         }
     }
 }
-

@@ -25,11 +25,6 @@ $surface-border: 1px solid var(--adv-surface-border-color, var(--cs-2));
     }
 }
 
-// История заказов: карточка заказа.
-.order-history-list .order-history-list__item {
-    border: $surface-border;
-}
-
 // Блоки товара/главной, которым фон давал cs-bg-4.
 .block-exuding.cs-bg-4,
 .recently-viewed-block.cs-bg-4,

@@ -37,6 +37,14 @@
     --adv-feedback-success: #1a9c35;
     --adv-feedback-success-bg: #f0f8f1;
     --adv-feedback-success-border: #cfe7d3;
+
+    // Vadim_Dyl_398266929: T-26 — история заказов (макет «Модерн»).
+    // Статус-бейдж считается от цвета статуса из настроек, здесь — оплата, трек и кнопка повтора.
+    --adv-order-paid: #1db556;
+    --adv-order-unpaid: #e02020;
+    --adv-order-muted: #8f8f9a;
+    --adv-order-repeat-bg: #eaf1ff;
+    --adv-order-repeat-border: #1d3c8f;
 }
 
 // Акцентная рамка при фокусе — как у остальных полей темы.
