@@ -113,6 +113,28 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Действия и сумма -->
+            <div class="order-actions-container">
+                <div class="order-actions">
+                    <div class="order-actions__payment">
+                    <span class="order-actions__paid-label">
+                        {{ ::'Js.Order.IsPaied' | translate }}: {{item.Payed ?
+                        ('Js.Order.Yes' | translate) : ('Js.Order.No' | translate)}}
+                    </span>
+                    <span class="order-actions__sum">{{item.Sum}}</span>
+                    </div>
+
+                    <div class="order-actions__buttons">
+                    <button class="btn btn-action btn-pay" ng-if="!item.Payed && item.ManagerConfirmed && !item.Canceled && item.PaymentMethodIsOnline">
+                        {{ item.IsPaymentBill ? 'Распечатать счет' : 'Оплатить заказ' }}
+                    </button>
+                    <a class="btn btn-action btn-repeat" href="addrepeatorder/{{item.OrderNumber}}" target="_blank">
+                        Повторить заказ
+                    </a>
+                    </div>
+                </div>
+            </div>
         </li>
     </ul>
 

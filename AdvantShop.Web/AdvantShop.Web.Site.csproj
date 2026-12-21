@@ -2871,7 +2871,6 @@
     <Content Include="Templates\Neo\Views\_ViewStart.cshtml" />
     <Content Include="Templates\Neo\Views\Feedback\Index.cshtml" />
     <Content Include="Templates\Neo\Views\Feedback\Success.cshtml" />
-    <None Include="vendors\ckeditor\plugins\fileman\index.html.bak" />
     <Content Include="vendors\ckeditor\plugins\fileman\js\custom.js" />
     <Content Include="vendors\ckeditor\plugins\fileman\js\directory.js" />
     <Content Include="vendors\ckeditor\plugins\fileman\js\file.js" />

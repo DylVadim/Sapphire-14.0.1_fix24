@@ -3,7 +3,7 @@ $(document).ready(function () {
     $(document).on('click', '.order-history-body-item-row, .order-history-list__item', function () {
 
         var waitInterval = setInterval(function () {
-            var orderNumElem = $('.order-history-details-header-hidden');/*GlorySoft_038 .order-history-details-header-selected*/
+            var orderNumElem = $('.order-history-details-header-selected');
             if (orderNumElem.length > 0) {
                 clearInterval(waitInterval);
 
