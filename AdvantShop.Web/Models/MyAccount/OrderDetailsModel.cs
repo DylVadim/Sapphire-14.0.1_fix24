@@ -106,6 +106,25 @@ namespace AdvantShop.Models.MyAccount
         public string TrackingUrl { get; set; }
         public string KeepFreeUntil { get; set; }
         public string AdminComment { get; set; }
+
+        // Vadim_Dyl_398328878: T-27 — сущности «Заказа подробно» по макету «Модерн».
+        public string Hash { get; set; }
+        public bool CanPay { get; set; }
+        public bool CanRepeat { get; set; }
+        public bool ShowTrackNumber { get; set; }
+        public string KeepFreeUntilMode { get; set; }
+        public bool IsPaymentBill { get; set; }
+        public bool IsLegalEntity { get; set; }
+        public bool IsCompleted { get; set; }
+        public bool IsFreeShipping { get; set; }
+        public string CustomerPhone { get; set; }
+        public bool IsPickPoint { get; set; }
+        public string PickPointAddress { get; set; }
+        public string PickPointNote { get; set; }
+        public string ManagerName { get; set; }
+        public string ManagerEmail { get; set; }
+        public string ManagerPosition { get; set; }
+        public string ManagerWorkTime { get; set; }
     }
 
     public class AccrueBonusesModel

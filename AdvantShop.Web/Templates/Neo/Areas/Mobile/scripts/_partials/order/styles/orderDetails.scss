@@ -1,0 +1,170 @@
+// Vadim_Dyl_398328878: T-27 — «Заказ подробно» в мобильном шаблоне (html.is-mobile).
+.is-mobile {
+    .order-details {
+        &__head {
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 16px;
+            border-radius: 16px;
+        }
+
+        &__back {
+            margin-bottom: 12px;
+        }
+
+        &__title {
+            font-size: 24px;
+        }
+
+        &__head-side {
+            flex: 0 0 auto;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+        }
+
+        &__link--print {
+            order: 3;
+            align-self: flex-start;
+        }
+
+        &__actions {
+            order: 1;
+            width: 100%;
+        }
+
+        &__links {
+            order: 2;
+            justify-content: space-between;
+        }
+
+        &__btn {
+            width: 100%;
+            min-height: 48px;
+        }
+
+        &__section-title {
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+
+        &__products-head {
+            display: none;
+        }
+
+        &__product {
+            grid-template-columns: 72px minmax(0, 1fr) auto;
+            grid-template-areas:
+                'img info info'
+                'img amount cost'
+                'img price cost';
+            row-gap: 4px;
+            column-gap: 12px;
+            align-items: start;
+            padding: 14px 0;
+
+            .order-details__photo {
+                align-self: center;
+            }
+
+            .order-details__col--amount,
+            .order-details__col--price {
+                color: var(--adv-order-subtle, #6b6b6b);
+                font-size: 13px;
+                text-align: left;
+            }
+
+            .order-details__col--cost {
+                align-self: center;
+                font-size: 16px;
+            }
+        }
+
+        &__photo {
+            width: 72px;
+            height: 72px;
+        }
+
+        &__photo-link img {
+            max-height: 72px;
+        }
+
+        &__cert {
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            padding: 12px 0;
+        }
+
+        &__summary-wrap {
+            grid-template-columns: minmax(0, 1fr);
+            margin: 16px 0 20px;
+            padding-bottom: 20px;
+        }
+
+        &__summary {
+            grid-column: auto;
+            width: 100%;
+            padding: 18px;
+            border-radius: 16px;
+        }
+
+        &__summary-row {
+            min-height: 32px;
+            font-size: 14px;
+        }
+
+        &__summary-total {
+            span {
+                font-size: 19px;
+            }
+
+            b {
+                font-size: 26px;
+            }
+        }
+
+        &__info {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        &__info-col {
+            gap: 14px;
+        }
+
+        &__card {
+            padding: 18px;
+            border-radius: 16px;
+        }
+
+        &__shipping-name {
+            font-size: 16px;
+        }
+
+        &__kv-label {
+            flex-basis: 72px;
+        }
+
+        &__bottom {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+
+            .order-details__card--comment,
+            .order-details__card--manager {
+                grid-column: auto;
+            }
+        }
+
+        &__comment-text {
+            max-height: 240px;
+        }
+
+        &__history-row {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2px;
+        }
+    }
+}

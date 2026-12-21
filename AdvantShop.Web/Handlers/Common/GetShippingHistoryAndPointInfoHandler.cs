@@ -26,6 +26,10 @@ namespace AdvantShop.Handlers.Common
             var pointId = _order.OrderPickPoint?.PickPointId;
             
             var shippingType = ReflectionExt.GetTypeByAttributeValue<Core.Common.Attributes.ShippingKeyAttribute>(typeof(BaseShipping), atr => atr.Value, shippingMethod.ShippingType);
+            // Vadim_Dyl_398328878: если модуль/тип доставки отсутствует, не роняем карточку заказа —
+            // история отправления и данные пункта выдачи просто не выводятся.
+            if (shippingType == null)
+                return null;
             var shipping = (BaseShipping)Activator.CreateInstance(shippingType, shippingMethod, null);
             
             var pointInfo = pointId.IsNotEmpty()

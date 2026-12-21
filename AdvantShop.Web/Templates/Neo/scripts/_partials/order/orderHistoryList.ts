@@ -99,7 +99,7 @@ function copyTextFallback(text: string, $window: any): Promise<void> {
     });
 }
 
-function copyText(text: string, $window: any): Promise<void> {
+export function copyTextToClipboard(text: string, $window: any): Promise<void> {
     const navigator = $window.navigator;
     if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
         return navigator.clipboard.writeText(text).catch(() => copyTextFallback(text, $window));
@@ -136,7 +136,7 @@ export function attachOrderListHelpers(ctrl: any, $timeout: any, $window: any): 
         }
         const trackNumber = item.TrackNumber;
         const orderNumber = item.OrderNumber;
-        copyText(trackNumber, $window)
+        copyTextToClipboard(trackNumber, $window)
             .then(() => {
                 $timeout(() => {
                     ctrl.copiedTrack = orderNumber;
