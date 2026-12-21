@@ -1,4 +1,4 @@
-﻿<div>
+<div>
     <div
         class="h2 myaccount-subtitle"
         data-ng-bind-html="parentScope.titleText != null && parentScope.titleText.length > 0 ? parentScope.titleText: 'Заказы <span class=\'order-history-count\'>' + parentScope.items.Orders.length + '</span>' "></div>
@@ -37,6 +37,28 @@
                 <div class="order-history-list__item-photo-list">
                     <img class="order-history-list__item-photo-item" data-ng-src="{{orderItem.Photo.ProductImageSrcBig}}"
                          data-ng-repeat="orderItem in item.OrderItems track by $index" alt="{{orderItem.Alt || orderItem.Title}}">
+                </div>
+            </div>
+
+            <!-- Действия и сумма -->
+            <div class="order-actions-container">
+                <div class="order-actions">
+                    <div class="order-actions__payment">
+                    <span class="order-actions__paid-label">
+                        {{ ::'Js.Order.IsPaied' | translate }}: {{item.Payed ?
+                        ('Js.Order.Yes' | translate) : ('Js.Order.No' | translate)}}
+                    </span>
+                    <span class="order-actions__sum">{{item.Sum}}</span>
+                    </div>
+
+                    <div class="order-actions__buttons">
+                    <button class="btn btn-action btn-pay" ng-if="!item.Payed && item.ManagerConfirmed && !item.Canceled && item.PaymentMethodIsOnline">
+                        {{ item.IsPaymentBill ? 'Распечатать счет' : 'Оплатить заказ' }}
+                    </button>
+                    <a class="btn btn-action btn-repeat" href="addrepeatorder/{{item.OrderNumber}}" target="_blank">
+                        Повторить заказ
+                    </a>
+                    </div>
                 </div>
             </div>
         </li>
