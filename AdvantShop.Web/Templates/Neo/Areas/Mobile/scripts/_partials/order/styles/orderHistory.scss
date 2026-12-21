@@ -1,14 +1,82 @@
-﻿.order-history-list {
-    &__item-date,
-    &__item-cost {
-        width: 100%;
+﻿// Vadim_Dyl_398266929: T-26 — история заказов в мобильном шаблоне (html.is-mobile).
+.is-mobile {
+    .order-history-tabs {
+        flex-wrap: nowrap;
+        margin: 0 -16px 16px;
+        padding: 0 16px 2px;
+        overflow-x: auto;
+
+        &__tab {
+            flex: 0 0 auto;
+        }
     }
 
-    &__item-date {
-        margin-bottom: var(--adv-m-1);
-    }
-    &__item-photo-list{
-        max-width: 87px;
-        flex-shrink: 0;
+    .order-card {
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: 16px;
+
+        &:hover {
+            background-color: var(--cs-11);
+        }
+
+        &__head {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        &__title-wrap {
+            gap: 8px;
+        }
+
+        &__title {
+            font-size: 15px;
+        }
+
+        &__payment {
+            align-self: flex-start;
+        }
+
+        &__body {
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 8px;
+            padding: 12px;
+        }
+
+        &__shipping {
+            font-size: 15px;
+        }
+
+        &__address {
+            font-size: 12px;
+        }
+
+        &__side {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            width: 100%;
+            gap: 12px;
+        }
+
+        &__actions {
+            justify-content: flex-start;
+            width: 100%;
+        }
+
+        &__btn {
+            flex: 1 1 0;
+            height: 40px;
+        }
+
+        &__photos {
+            justify-content: flex-start;
+            overflow-x: auto;
+        }
+
+        &__photo {
+            max-height: 64px;
+        }
     }
 }
