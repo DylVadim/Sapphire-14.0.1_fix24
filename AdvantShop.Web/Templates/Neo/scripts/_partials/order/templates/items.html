@@ -23,9 +23,11 @@
                     <h3 class="order-card__title">
                         <span data-ng-bind="'Js.Order.Order' | translate"></span>
                         <span data-ng-bind="'№' + item.OrderNumber"></span>
+                    </h3>
+                    <span class="order-card__title-date">
                         <span data-ng-bind="'Js.Order.OrderFrom' | translate"></span>
                         <span data-ng-bind="item.OrderDate"></span>
-                    </h3>
+                    </span>
                     <span class="order-card__status"
                           data-ng-style="parentScope.statusBadgeStyle(item)"
                           data-ng-bind="item.Status"></span>
@@ -79,6 +81,12 @@
                                 <path d="M3 11V3.5A1.5 1.5 0 0 1 4.5 2H10" fill="none" stroke="currentColor" stroke-width="1.4"></path>
                             </svg>
                         </button>
+                        <a class="order-card__track-link"
+                           data-ng-if="item.TrackingUrl"
+                           data-ng-href="{{::item.TrackingUrl}}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           data-ng-click="$event.stopPropagation()">Отследить</a>
                         <span class="order-card__copied"
                               data-ng-if="parentScope.copiedTrack === item.OrderNumber">Скопировано</span>
                     </div>
