@@ -116,6 +116,7 @@ namespace AdvantShop.Models.MyAccount
         public bool IsPaymentBill { get; set; }
         public bool IsLegalEntity { get; set; }
         public bool IsCompleted { get; set; }
+        public bool HasReview { get; set; }
         public bool IsFreeShipping { get; set; }
         public string CustomerPhone { get; set; }
         public bool IsPickPoint { get; set; }

@@ -290,31 +290,6 @@
     &__review {
         display: inline-flex;
         align-items: center;
-
-        input[type='button'] {
-            display: inline;
-            width: auto;
-            min-height: 0;
-            height: auto;
-            margin: 0;
-            padding: 0;
-            border: 0;
-            border-radius: 0;
-            background: transparent;
-            color: var(--cs-6, #3375f2);
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.4;
-            text-decoration: none;
-            cursor: pointer;
-
-            &:hover,
-            &:focus {
-                color: var(--cs-6, #3375f2);
-                text-decoration: underline;
-            }
-        }
     }
 
     // ---------- Содержание заказа ----------

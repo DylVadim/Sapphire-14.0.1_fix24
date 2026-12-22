@@ -102,6 +102,13 @@
                             </svg>
                             <span>Повторить заказ</span>
                         </a>
+                        <div class="order-card__review"
+                             data-ng-if="item.CanShowReview"
+                             data-ng-click="$event.stopPropagation()">
+                            <div data-order-review
+                                 data-order-number="::item.OrderNumber"
+                                 data-review="::item.OrderReview"></div>
+                        </div>
                     </div>
                     <div class="order-card__photos" data-ng-if="item.Products && item.Products.length > 0">
                         <img class="order-card__photo"

@@ -182,6 +182,7 @@ namespace AdvantShop.Handlers.MyAccount
                 BonusCardPurchase = BonusSystem.IsInternal ? PurchaseService.GetByOrderId(_order.OrderID) : null,
                 OrderRecipient = OrderService.GetOrderRecipient(_order.OrderID),
                 OrderReview = _order.OrderReview,
+                HasReview = _order.OrderReview != null && _order.OrderReview.Readonly, // Vadim_Dyl_398328878: отзыв уже оставлен
                 DeliveryDateTime = deliveryDate,
                 AllowAddOrderReview = SettingsCheckout.AllowAddOrderReview && (_order.Payed || !SettingsCheckout.ReviewOnlyPaidOrder),
                 AllowUploadFiles = SettingsCheckout.AllowUploadFiles,

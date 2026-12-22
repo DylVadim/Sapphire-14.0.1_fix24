@@ -2,6 +2,7 @@
 import './styles/orderDetails.scss';
 import itemsTemplate from './templates/items.html';
 import detailsTemplate from './templates/details.html';
+import reviewLinkTemplate from './templates/reviewLink.html';
 import { attachOrderListHelpers } from './orderHistoryList';
 import { attachOrderDetailsHelpers } from './orderDetails';
 
@@ -53,6 +54,17 @@ try {
                 directive.compile = function () {
                     return wrappedLink;
                 };
+
+                return $delegate;
+            });
+
+            // Vadim_Dyl_398328878: T-26/T-27 — ссылка «Оставить отзыв» / «Посмотреть отзыв» с иконкой звезды
+            // (в списке истории заказов и в шапке «Заказа подробно»); модалка/логика остаются платформенными.
+            $provide.decorator('orderReviewDirective', /*@ngInject*/ function ($delegate) {
+                const directive = $delegate[0];
+                // бандлер отдаёт URL html-ассета — используем templateUrl вместо строкового template
+                directive.template = undefined;
+                directive.templateUrl = reviewLinkTemplate;
 
                 return $delegate;
             });
