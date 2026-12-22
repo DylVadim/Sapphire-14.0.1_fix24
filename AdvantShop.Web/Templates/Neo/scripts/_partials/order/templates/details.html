@@ -111,8 +111,10 @@
                     <span>Электронный чек</span>
                 </a>
                 <div class="order-details__review"
-                     data-ng-if="parentScope.orderDetails.AllowAddOrderReview && parentScope.orderDetails.IsCompleted">
-                    <div data-order-review order-number="::parentScope.orderDetails.Number" review="::parentScope.orderDetails.OrderReview"></div>
+                     data-ng-if="parentScope.orderDetails.HasReview || (parentScope.orderDetails.AllowAddOrderReview && parentScope.orderDetails.IsCompleted)">
+                    <div data-order-review
+                         data-order-number="::parentScope.orderDetails.Number"
+                         data-review="parentScope.orderDetails.OrderReview"></div>
                 </div>
                 <a class="order-details__link order-details__link--cancel"
                    data-ng-if="!parentScope.orderDetails.StatusCancelForbidden"

@@ -1,0 +1,17 @@
+<button type="button"
+        class="order-review-link"
+        data-ng-class="{'order-review-link--done': orderReview.review != null && orderReview.review.Readonly}">
+    <svg class="order-review-link__star"
+         data-ng-if="!(orderReview.review != null && orderReview.review.Readonly)"
+         width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1.7l1.95 3.95 4.36.63-3.15 3.07.74 4.34L8 11.56 4.1 13.69l.74-4.34L1.69 6.28l4.36-.63L8 1.7z"
+              fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
+    </svg>
+    <svg class="order-review-link__star order-review-link__star--filled"
+         data-ng-if="orderReview.review != null && orderReview.review.Readonly"
+         width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 1.7l1.95 3.95 4.36.63-3.15 3.07.74 4.34L8 11.56 4.1 13.69l.74-4.34L1.69 6.28l4.36-.63L8 1.7z"
+              fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
+    </svg>
+    <span>{{ (orderReview.review != null && orderReview.review.Readonly) ? 'Посмотреть отзыв' : 'Оставить отзыв' }}</span>
+</button>

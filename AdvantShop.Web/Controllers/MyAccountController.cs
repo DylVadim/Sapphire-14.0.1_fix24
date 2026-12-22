@@ -277,6 +277,12 @@ namespace AdvantShop.Controllers
                                      CanRepeat = repeatOrderModuleActive && IsOrderHistoryRepeatAllowed(item.OrderStatus),
                                      ShowTrackNumber = IsOrderHistoryTrackVisible(item.OrderStatus),
                                      IsPaymentBill = item.PaymentMethod?.PaymentKey == "Bill",
+                                     // Vadim_Dyl_398328878: ссылка «Оставить отзыв» / «Посмотреть отзыв» в карточке истории заказов
+                                     OrderReview = item.OrderReview != null && item.OrderReview.Readonly ? item.OrderReview : null,
+                                     HasReview = item.OrderReview != null && item.OrderReview.Readonly,
+                                     CanShowReview = (item.OrderReview != null && item.OrderReview.Readonly) ||
+                                                     ((item.OrderStatus?.IsCompleted ?? false) && SettingsCheckout.AllowAddOrderReview &&
+                                                      (item.Payed || !SettingsCheckout.ReviewOnlyPaidOrder)),
                                      item.ManagerConfirmed,
                                      Products = from it in OrderService.GetOrderItems(item.OrderID)
                                                 select new
