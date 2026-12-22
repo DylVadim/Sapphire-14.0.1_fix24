@@ -23,6 +23,7 @@ using AdvantShop.Security;
 using AdvantShop.ViewModel.MyAccount;
 using AdvantShop.Web.Infrastructure.Controllers;
 using AdvantShop.Diagnostics;
+using AdvantShop.Extensions;
 using AdvantShop.Core.Services.Mails;
 using AdvantShop.Web.Infrastructure.Filters;
 using AdvantShop.Core.Services.Localization;
@@ -237,11 +238,9 @@ namespace AdvantShop.Controllers
                                      item.Number/*GlorySoft_027 OrderNumber*/,
                                      item.Payed,
                                      // Vadim_Dyl_398266929: сырой трек-номер и ссылка отслеживания отдельно (по макету «Модерн»)
+                                     // Vadim_Dyl_398266929: TrackingUrl — нативный шаблон из админки, иначе российский сервис по ArchivedShippingName
                                      TrackNumber = item.TrackNumber,
-                                     TrackingUrl = item.ShippingMethod != null && item.TrackNumber.IsNotEmpty() &&
-                                                    (item.ShippingMethod.TrackingUrl ?? string.Empty).IsNotEmpty()
-                                         ? string.Format(item.ShippingMethod.TrackingUrl, item.TrackNumber)
-                                         : null,
+                                     TrackingUrl = OrderTrackingUrlBuilder.Build(item.ArchivedShippingName, item.TrackNumber, item.ShippingMethod?.TrackingUrl),
                                      DeliveryAddress = item.OrderPickPoint == null || item.OrderPickPoint.PickPointAddress/*GlorySoft_027 item.PickPointAddress*/.IsNullOrEmpty()
                                          ? StringHelper.AggregateStrings(", ",
                                              item.OrderCustomer.Country,

@@ -138,7 +138,14 @@
         color: var(--cs-1);
         font-size: 15px;
         font-weight: 700;
-        line-height: 1.4;
+        // тема задаёт line-height через `body * !important`: с line-height 1.2 блок текста выше,
+        // и иконка копирования/ссылка «Отследить» уходят ниже визуального центра букв
+        line-height: 1 !important;
+
+        span,
+        b {
+            line-height: 1 !important;
+        }
 
         b {
             font-weight: 700;
@@ -147,6 +154,9 @@
     }
 
     &__copy {
+        position: relative;
+        // оптическое выравнивание: иконка симметрична, но центр букв жирного текста чуть выше центра строки
+        top: -0.5px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -616,14 +626,18 @@
         word-break: break-word;
     }
 
+    // Vadim_Dyl_398266929: ссылка «Отследить» рядом с кнопкой копирования трек-номера (только российские сервисы)
     &__track-link {
+        position: relative;
+        // ссылка 13px при flex-центрировании выглядит ниже букв трек-номера — поднимаем к оптическому центру
+        top: -1px;
         display: inline-block;
-        margin-top: 12px;
         color: var(--cs-6, #3375f2);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 500;
-        line-height: 1.4;
+        line-height: 1 !important;
         text-decoration: none;
+        white-space: nowrap;
 
         &:hover,
         &:focus {

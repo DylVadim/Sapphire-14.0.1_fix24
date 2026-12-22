@@ -14,6 +14,7 @@ using AdvantShop.Core.Services.Catalog;
 using AdvantShop.Core.Services.Localization;
 using AdvantShop.Core.Services.Orders;
 using AdvantShop.Customers;
+using AdvantShop.Extensions;
 using AdvantShop.Handlers.Common;
 using AdvantShop.Helpers;
 using AdvantShop.Localization;
@@ -276,8 +277,11 @@ namespace AdvantShop.Handlers.MyAccount
                 };
 
             //GlorySoft_027
-            if (_order.ShippingMethod != null && orderDetails.TrackNumber.IsNotEmpty() && _order.ShippingMethod.TrackingUrl.IsNotEmpty())
-                orderDetails.TrackingUrl = string.Format(_order.ShippingMethod.TrackingUrl, orderDetails.TrackNumber);
+            // Vadim_Dyl_398266929: нативный TrackingUrl метода из админки, иначе российский сервис по ArchivedShippingName
+            orderDetails.TrackingUrl = OrderTrackingUrlBuilder.Build(
+                _order.ArchivedShippingName,
+                orderDetails.TrackNumber,
+                _order.ShippingMethod?.TrackingUrl);
             if (_order.OrderStatusId == OrderStatusService.DefaultOrderStatus)
                 orderDetails.AdminComment = LocalizationService.GetResource("MyAccount.OrderDetails.AdminComment.DefaultOrderStatus");
 
