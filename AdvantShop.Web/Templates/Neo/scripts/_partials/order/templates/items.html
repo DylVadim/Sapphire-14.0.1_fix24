@@ -107,7 +107,8 @@
                         <img class="order-card__photo"
                              data-ng-repeat="product in item.Products | limitTo: parentScope.productsLimit() track by $index"
                              data-ng-src="{{ product.Photo }}"
-                             alt="{{ product.Name }}">
+                             onerror="this.onerror=null;this.src='/images/nophoto_xsmall.png';"
+                             alt="">
                         <span class="order-card__more"
                               data-ng-if="item.Products.length > parentScope.productsLimit()">+{{ item.Products.length - parentScope.productsLimit() }} арт.</span>
                     </div>

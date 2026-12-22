@@ -343,18 +343,39 @@
     &__photo {
         display: block;
         flex: 0 0 auto;
-        width: auto;
-        max-width: 110px;
-        height: auto;
-        max-height: 72px;
+        box-sizing: border-box;
+        width: 64px;
+        height: 64px;
+        padding: 3px;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-11, #fff);
         object-fit: contain;
+        color: var(--adv-order-muted, #8f8f9a);
+        font-size: 8px;
+        line-height: 1.1;
+        overflow: hidden;
     }
 
     &__more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex: 0 0 auto;
+        box-sizing: border-box;
+        width: 64px;
+        height: 64px;
+        padding: 4px;
+        border: 1px solid var(--cs-2);
+        border-radius: 8px;
+        background-color: var(--cs-11, #fff);
         color: var(--adv-order-muted, #8f8f9a);
         font-size: 12px;
-        white-space: nowrap;
+        font-weight: 500;
+        line-height: 1.2;
+        text-align: center;
+        white-space: normal;
+        word-break: break-word;
     }
 
     &--done {
@@ -363,7 +384,8 @@
         }
 
         .order-card__sum,
-        .order-card__photo {
+        .order-card__photo,
+        .order-card__more {
             opacity: 0.55;
         }
 
@@ -450,7 +472,14 @@
         }
 
         &__photo {
-            max-height: 64px;
+            width: 56px;
+            height: 56px;
+        }
+
+        &__more {
+            width: 56px;
+            height: 56px;
+            font-size: 11px;
         }
     }
 }

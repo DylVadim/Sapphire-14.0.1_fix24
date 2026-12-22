@@ -349,10 +349,9 @@ namespace AdvantShop.Controllers
             if (status == null)
                 return false;
 
-            var statusName = NormalizeOrderHistoryStatusName(status.StatusName);
-            return statusName == "исполнен" ||
-                   statusName == "отменен менеджером" ||
-                   statusName == "отменен покупателем";
+            // Vadim_Dyl_398266929: повтор доступен для всех завершённых и отменённых статусов
+            // (включая «Отказ получения»), а не только для трёх статусов по названию.
+            return status.IsCompleted || status.IsCanceled;
         }
 
         private static string GetOrderHistoryKeepFreeUntil(Order item)

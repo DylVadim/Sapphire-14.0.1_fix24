@@ -222,7 +222,7 @@ namespace AdvantShop.Handlers.MyAccount
             orderDetails.CanPay = !_order.Payed && isActiveStatus &&
                 (statusName == "оформлен" || statusName == "подтвержден" || statusName == "на сборке");
             orderDetails.CanRepeat = ModulesRepository.IsActiveModule("RepeatOrder") &&
-                (statusName == "исполнен" || statusName == "отменен менеджером" || statusName == "отменен покупателем");
+                status != null && (status.IsCompleted || status.IsCanceled);
             orderDetails.ShowTrackNumber = status != null && !status.IsCanceled &&
                 (statusName == "передан в доставку" || statusName == "готов к выдаче" ||
                  statusName == "получите на складе" || statusName == "исполнен");

@@ -76,7 +76,14 @@
         }
 
         &__photo {
-            max-height: 64px;
+            width: 56px;
+            height: 56px;
+        }
+
+        &__more {
+            width: 56px;
+            height: 56px;
+            font-size: 11px;
         }
     }
 }
