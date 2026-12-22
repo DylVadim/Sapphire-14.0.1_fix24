@@ -1314,7 +1314,7 @@
     <Content Include="Templates\Neo\scripts\_partials\order-product\templates\orderProducts.html" />
     <Content Include="Templates\Neo\scripts\_partials\order-product\templates\orderProducts.mobile.html" />
     <Content Include="Templates\Neo\scripts\_partials\order\templates\items.html" />
-    <Content Include="Templates\Neo\scripts\_partials\order\templates\mobileDetails.html" />
+    <Content Include="Templates\Neo\scripts\_partials\order\templates\details.html" />
     <Content Include="Templates\Neo\scripts\_partials\payment\templates\paymentList.html" />
     <Content Include="Templates\Neo\scripts\_partials\price-amount-list\priceAmountList.module.js" />
     <Content Include="Templates\Neo\scripts\_partials\reviews\reviews.module.js" />
