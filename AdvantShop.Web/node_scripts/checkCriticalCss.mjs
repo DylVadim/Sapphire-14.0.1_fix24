@@ -14,6 +14,8 @@ const required = [
     'cart.critical.css',
     'checkout.critical.css',
     'login.critical.css',
+    'staticpage.critical.css',
+    'newsItem.critical.css',
 ];
 const targets = [
     path.join(templateRoot, '_criticalcss'),
@@ -51,6 +53,21 @@ for (const file of fs.readdirSync(desktopDir)) {
         // eslint-disable-next-line no-console
         console.error(`[criticalcss] нет layout-правил adv-popover: ${file}`);
         failed = true;
+    }
+}
+
+// T-28 (390015091): на статических страницах и страницах новостей первый экран — контент
+// .help-article; его базовые правила должны быть в критическом CSS (desktop + mobile).
+for (const dir of targets) {
+    for (const name of ['staticpage.critical.css', 'newsItem.critical.css']) {
+        const file = path.join(dir, name);
+        if (!fs.existsSync(file)) continue;
+        const css = fs.readFileSync(file, 'utf8');
+        if (!css.includes('.help-article')) {
+            // eslint-disable-next-line no-console
+            console.error(`[criticalcss] нет правил .help-article: ${file}`);
+            failed = true;
+        }
     }
 }
 

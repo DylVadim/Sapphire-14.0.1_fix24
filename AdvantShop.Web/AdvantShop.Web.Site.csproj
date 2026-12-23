@@ -1171,6 +1171,8 @@
     <Content Include="Templates\Neo\Areas\Mobile\bundle_config\checkOrder.js" />
     <Content Include="Templates\Neo\Areas\Mobile\bundle_config\commonTemplate.js" />
     <Content Include="Templates\Neo\Areas\Mobile\bundle_config\compareExtend.js" />
+    <Content Include="Templates\Neo\Areas\Mobile\bundle_config\staticPage.js" />
+    <Content Include="Templates\Neo\Areas\Mobile\bundle_config\newsItem.js" />
     <Content Include="Templates\Neo\Areas\Mobile\bundle_config\_pages.js" />
     <Content Include="Templates\Neo\Areas\Mobile\images\icons\delete.svg" />
     <Content Include="Templates\Neo\Areas\Mobile\images\icons\print.svg" />
@@ -1183,6 +1185,8 @@
     <Content Include="Templates\Neo\bundle_config\checkOrder.js" />
     <Content Include="Templates\Neo\bundle_config\commonTemplate.js" />
     <Content Include="Templates\Neo\bundle_config\compareExtend.js" />
+    <Content Include="Templates\Neo\bundle_config\staticPage.js" />
+    <Content Include="Templates\Neo\bundle_config\newsItem.js" />
     <Content Include="Templates\Neo\bundle_config\_pages.js" />
     <Content Include="Templates\Neo\design\backgrounds\_none\styles\styles.css" />
     <Content Include="Templates\Neo\design\colors\alizarin\styles\styles.css" />
@@ -2814,6 +2818,7 @@
     <Content Include="Templates\Neo\styles\views\news.scss" />
     <Content Include="Templates\Neo\styles\views\product.scss" />
     <Content Include="Templates\Neo\styles\views\registration.scss" />
+    <Content Include="Templates\Neo\styles\views\staticpage.scss" />
     <Content Include="Templates\Neo\styles\views\wishlist.scss" />
     <Content Include="Templates\Neo\template.config" />
     <Content Include="Templates\Neo\vendors\flatpickr\flatpickr.custom.scss" />
