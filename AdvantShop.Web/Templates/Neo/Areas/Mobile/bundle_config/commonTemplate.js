@@ -4,6 +4,7 @@ import '../styles/variables.scss';
 
 import '../styles/cssFramework.scss';
 import '../styles/general.scss';
+import '../../../styles/partials/skeleton.scss';
 
 import '../../../styles/common/inputs.scss';
 import '../../../styles/common/buttons.scss';

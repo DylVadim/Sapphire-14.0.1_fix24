@@ -32,6 +32,7 @@ import '../styles/partials/product-reviews.scss';
 import '../styles/partials/product-specials.scss';
 import '../styles/partials/footer.scss';
 import '../styles/partials/toolbar-top.scss';
+import '../styles/partials/skeleton.scss';
 import '../styles/partials/news-block.scss';
 import '../styles/partials/product-categories.scss';
 import '../styles/partials/pagenumberer.scss';

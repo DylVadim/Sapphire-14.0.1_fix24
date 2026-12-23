@@ -1,0 +1,124 @@
+// Vadim_Dyl_381073705: лёгкие skeleton-заглушки для контента, который грузится после первого кадра.
+// Основа — цвета схемы (--cs-10/--cs-11), без жёстких цветов.
+:root {
+    --adv-skeleton-base: var(--cs-10, #f3f3f3);
+    --adv-skeleton-highlight: var(--cs-11, #f9f9f9);
+}
+
+@keyframes adv-skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@mixin adv-skeleton-surface {
+    background-color: var(--adv-skeleton-base);
+    background-image: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--adv-skeleton-highlight) 50%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: adv-skeleton-shimmer 1.4s linear infinite;
+}
+
+// Фото товаров: фон виден, только пока картинка не загружена (в т.ч. при lazy-load).
+// После load/error скрипт ставит .adv-img-ready; штатная заглушка nophoto — без фона.
+.products-view-picture:not(.adv-img-ready),
+.gallery-picture-obj:not(.adv-img-ready),
+.gallery-photos-item-obj:not(.adv-img-ready),
+.gallery-photos-item img:not(.adv-img-ready),
+.mobile-product-view-item-image-block img:not(.adv-img-ready) {
+    @include adv-skeleton-surface;
+}
+
+.products-view-picture[src*="nophoto"],
+.gallery-picture-obj[src*="nophoto"],
+.gallery-photos-item-obj[src*="nophoto"],
+.gallery-photos-item img[src*="nophoto"],
+.mobile-product-view-item-image-block img[src*="nophoto"],
+.products-view-picture[src=""],
+.gallery-picture-obj[src=""],
+.gallery-photos-item-obj[src=""],
+.gallery-photos-item img[src=""],
+.mobile-product-view-item-image-block img[src=""] {
+    animation: none;
+    background-image: none;
+    background-color: transparent;
+}
+
+// Готовые/заменённые на заглушку фото: перебиваем shimmer из критического CSS.
+.products-view-picture.adv-img-ready,
+.gallery-picture-obj.adv-img-ready,
+.gallery-photos-item-obj.adv-img-ready,
+.gallery-photos-item img.adv-img-ready,
+.mobile-product-view-item-image-block img.adv-img-ready {
+    animation: none;
+    background-image: none;
+    background-color: transparent;
+}
+
+.adv-skeleton {
+    @include adv-skeleton-surface;
+    border-radius: var(--adv-rounded-1, 4px);
+}
+
+// Заглушки карточек при догрузке списка товаров (showMore).
+.adv-skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--adv-m-4, 20px);
+    width: 100%;
+    padding: var(--adv-m-4, 20px) 0;
+}
+
+.adv-skeleton-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--adv-m-2, 12px);
+    min-width: 0;
+}
+
+.adv-skeleton-card__image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--adv-rounded-2, 8px);
+}
+
+.adv-skeleton-card__line {
+    height: 14px;
+    width: 100%;
+}
+
+.adv-skeleton-card__line--short {
+    width: 60%;
+}
+
+.adv-skeleton-card__line--price {
+    width: 40%;
+    height: 18px;
+}
+
+@media (max-width: 991px) {
+    .adv-skeleton-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .products-view-picture:not(.adv-img-ready),
+    .gallery-picture-obj:not(.adv-img-ready),
+    .gallery-photos-item-obj:not(.adv-img-ready),
+    .gallery-photos-item img:not(.adv-img-ready),
+    .mobile-product-view-item-image-block img:not(.adv-img-ready),
+    .adv-skeleton {
+        animation: none;
+        background-image: none;
+    }
+}
