@@ -11,4 +11,8 @@ let pages = new PagesStorage();
 pages.addItem('commonTemplate', __dirname + '/commonTemplate.js');
 pages.addItem('checkOrder', __dirname + '/checkOrder.js');
 pages.addItem('compareExtend', __dirname + '/compareExtend.js');
+// Vadim_Dyl_390015091: T-28 - asset статических страниц со стилями статей .help-article.
+pages.addItem('staticPage', __dirname + '/staticPage.js');
+// Vadim_Dyl_390015091: T-28 - asset новости: те же стили .help-article для контента новостей.
+pages.addItem('newsItem', __dirname + '/newsItem.js');
 export default pages;

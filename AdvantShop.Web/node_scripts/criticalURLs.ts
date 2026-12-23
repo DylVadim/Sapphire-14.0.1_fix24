@@ -36,10 +36,15 @@ list.set('recoveryPassword', 'recoveryPassword');
 list.set('login', 'login');
 list.set('myaccount', { url: 'myaccount', admin: true });
 list.set('news', 'news');
-list.set('newsItem', 'news/postuplenie-novykh-tovarov');
+// Vadim_Dyl_390015091: T-28 — к новости добавляем страницу-статью с .help-article,
+// иначе правила контента новостей не попадают в newsItem.critical.css (старые новости
+// в БД верстались инлайн-стилями без .help-article).
+list.set('newsItem', ['news/postuplenie-novykh-tovarov', 'pages/payment']);
 list.set('product', ['products/rubashka', 'products/chasy']);
 list.set('productlist', ['productlist/best', 'productlist/new', 'productlist/sale', 'productlist/newarrivals']);
-list.set('staticpage', 'pages/contacts');
+// Vadim_Dyl_390015091: T-28 — помимо контактов снимаем статью .help-article,
+// иначе правила статических статей не попадают в staticpage.critical.css.
+list.set('staticpage', ['pages/payment', 'pages/izmenenie-lichnykh-dannykh-v-kabinete-pokupatelya', 'pages/contacts']);
 list.set('wishlist', 'wishlist');
 
 export { list };
