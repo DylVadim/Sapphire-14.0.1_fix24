@@ -30,6 +30,13 @@ var menuTopDisplaySubItems = TemplateSettingsProvider.GetSettingValue("MenuTopDi
     menuModel.isMainMenu = false;
     menuModel.OnePageCatalog = SettingsDesign.OnePageCatalog;
 
+    // Vadim_Dyl_396567914: для юрлица в кнопке ЛК показываем название организации,
+    // а не имя. Название берём из реквизитов (поле «Название организации»).
+    var headerCustomer = CustomerContext.CurrentCustomer;
+    var headerAccountTitle = headerCustomer.CustomerType == CustomerType.LegalEntity &&
+                             !string.IsNullOrWhiteSpace(headerCustomer.CustomerCompanyName)
+        ? headerCustomer.CustomerCompanyName
+        : headerCustomer.FirstName;
 }
 @helper MyAccountButton(string text)
 {
@@ -138,7 +145,7 @@ var menuTopDisplaySubItems = TemplateSettingsProvider.GetSettingValue("MenuTopDi
             <a class="site-head-button cs-l-2 link-text-decoration-none"
                href="@Url.AbsoluteRouteUrl("MyAccount")"
                @Html.Raw(!showTextIconsInHeader ? "title=\"" + @T("Common.TopPanel.MyAccount") + "\"" : "")>
-                @MyAccountButton(showTextIconsInHeader ? CustomerContext.CurrentCustomer.FirstName : "")
+                @MyAccountButton(showTextIconsInHeader ? headerAccountTitle/*GlorySoft_038 CustomerContext.CurrentCustomer.FirstName*/ : "")
             </a>
             }
             else

@@ -153,7 +153,7 @@
                     <a class="site-head-button cs-l-2 link-text-decoration-none"
                        href="@Url.AbsoluteRouteUrl("MyAccount")"
                        title="@(showTextIconsInHeader ? headerAccountTitle : T("Common.TopPanel.MyAccount").ToString())">
-                        @MyAccountButton(showTextIconsInHeader ? headerAccountTitle : "")
+                        @MyAccountButton(showTextIconsInHeader ? headerAccountTitle/*GlorySoft_038 CustomerContext.CurrentCustomer.FirstName*/ : "")
                     </a>
                 }
                 else

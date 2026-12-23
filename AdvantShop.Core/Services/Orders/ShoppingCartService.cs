@@ -640,6 +640,10 @@ namespace AdvantShop.Orders
             if (!ShopService.AllowCheckoutNow())
                 return LocalizationService.GetResource("Cart.Error.NotAllowCheckoutNow");
 
+            //GlorySoft_038
+            if (cart.Any(x => (x.Offer.Amount <= 0 || x.PriceWithDiscount <= 0) && !((OfferService.GetOffer(x.OfferId) ?? new Offer()).Product ?? new Product()).IsMarkingRequired))
+                return LocalizationService.GetResource("Cart.Error.NotAvailableProducts");
+
             return string.Empty;
         }
     }

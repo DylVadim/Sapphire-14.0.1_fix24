@@ -156,12 +156,12 @@ namespace AdvantShop.Module.OneSApi.Infrastructure
             //   namespaces: new[] { "AdvantShop.Module.OneSApi.Controllers" }
             //   );
 
-            routes.MapRoute(
-               name: "CartGetCart1cv8",
-               url: "1cv8/cart/getCart",
-               defaults: new { controller = "OneS", action = "CartGetCart1cv8" },
-               namespaces: new[] { "AdvantShop.Module.OneSApi.Controllers" }
-               );
+            //routes.MapRoute(
+            //   name: "CartGetCart1cv8",
+            //   url: "1cv8/cart/getCart",
+            //   defaults: new { controller = "OneS", action = "CartGetCart1cv8" },
+            //   namespaces: new[] { "AdvantShop.Module.OneSApi.Controllers" }
+            //   );
             //routes.MapRoute(
             //   name: "CartGetCart",
             //   url: "cart/getCart",
