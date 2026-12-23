@@ -66,8 +66,13 @@
                 <div class="catalog-view__product-item-wrap"
                      data-bind-html-compile="showMore.products">
                 </div>
-                <div data-ng-if="showMore.isShowSpinner"
-                     class="spinner-after spinner text-align-center">
+                <div data-ng-if="showMore.isShowSpinner" class="adv-skeleton-grid" aria-hidden="true">
+                    <div class="adv-skeleton-card" data-ng-repeat="i in [1,2,3,4]">
+                        <div class="adv-skeleton adv-skeleton-card__image"></div>
+                        <div class="adv-skeleton adv-skeleton-card__line"></div>
+                        <div class="adv-skeleton adv-skeleton-card__line adv-skeleton-card__line--short"></div>
+                        <div class="adv-skeleton adv-skeleton-card__line adv-skeleton-card__line--price"></div>
+                    </div>
                 </div>
 
                 <div class="panel no-borders pagination-block-wrap cs-br-1">

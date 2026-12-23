@@ -55,23 +55,122 @@ else
     html {
         scrollbar-gutter: stable;
     }
+    /* Vadim_Dyl_381073705: базовый шрифт body из Neo — до загрузки commonTemplate,
+       чтобы common.css (13px) не менял метрики шапки и не давал CLS. */
+    html body {
+        font-size: var(--adv-text-2, 16px);
+        line-height: 1.2;
+    }
     @@supports not (scrollbar-gutter: stable) {
         html {
             overflow-y: scroll;
         }
     }
+    .stretch-container .container,
     .stretch-container .site-body-inner,
     .stretch-container .site-head-inner {
         max-width: var(--adv-site-width, 1920px);
         min-width: var(--adv-site-min-width, 940px);
     }
     .stretch-container .container {
-        min-width: var(--adv-site-min-width, 940px);
+        margin-inline: auto;
+    }
+    .stretch-container .site-body-inner {
+        padding-inline: var(--margin-inline--main, 40px);
+    }
+    .stretch-container .site-head-inner {
+        padding-inline: 0;
+    }
+    /* Vadim_Dyl_381073705: полоса «Администрирование» у админа — стили с первого кадра,
+       чтобы она не появлялась «голой» и не сдвигала шапку. */
+    .toolbar-top {
+        position: relative;
+        z-index: 5;
+        background-color: var(--cs-10, #f3f3f3);
+        color: var(--cs-3, #94969b);
+        line-height: 1.625;
+        font-size: 14px;
+    }
+    .toolbar-top__inner {
+        margin-inline: var(--margin-inline--main, 40px);
+    }
+    .toolbar-top-item {
+        padding: 9px 0 10px;
+        margin: 0;
+        font-size: var(--adv-text-4, 14px);
+        color: var(--cs-3, #94969b);
+    }
+    .toolbar-top-link-alt {
+        margin: 0 7px;
+        color: var(--cs-3, #94969b);
+        text-decoration: none;
+    }
+    .toolbar-top-link-alt:first-child {
+        margin-left: 0;
+    }
+    .toolbar-top-link-alt:last-child {
+        margin-right: 0;
+    }
+    .toolbar-top-link-alt:hover,
+    .toolbar-top-link-alt:active {
+        color: var(--cs-3, #94969b);
+    }
+    /* Vadim_Dyl_381073705: лёгкий skeleton-фон у фото товаров, только пока картинка
+       грузится. После load/error скрипт добавляет .adv-img-ready; для штатной
+       заглушки nophoto фон не показываем (правила-исключения ниже). */
+    @@keyframes adv-skeleton-shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    .products-view-picture:not(.adv-img-ready),
+    .gallery-picture-obj:not(.adv-img-ready),
+    .gallery-photos-item-obj:not(.adv-img-ready),
+    .gallery-photos-item img:not(.adv-img-ready),
+    .mobile-product-view-item-image-block img:not(.adv-img-ready) {
+        background-color: var(--cs-10, #f3f3f3);
+        background-image: linear-gradient(90deg, transparent 0%, var(--cs-11, #f9f9f9) 50%, transparent 100%);
+        background-size: 200% 100%;
+        background-repeat: no-repeat;
+        animation: adv-skeleton-shimmer 1.4s linear infinite;
+    }
+    .products-view-picture[src*="nophoto"],
+    .gallery-picture-obj[src*="nophoto"],
+    .gallery-photos-item-obj[src*="nophoto"],
+    .gallery-photos-item img[src*="nophoto"],
+    .mobile-product-view-item-image-block img[src*="nophoto"],
+    .products-view-picture[src=""],
+    .gallery-picture-obj[src=""],
+    .gallery-photos-item-obj[src=""],
+    .gallery-photos-item img[src=""],
+    .mobile-product-view-item-image-block img[src=""] {
+        animation: none;
+        background-image: none;
+        background-color: transparent;
+    }
+    /* Готовые/заменённые на заглушку фото: перебиваем shimmer из критического CSS. */
+    .products-view-picture.adv-img-ready,
+    .gallery-picture-obj.adv-img-ready,
+    .gallery-photos-item-obj.adv-img-ready,
+    .gallery-photos-item img.adv-img-ready,
+    .mobile-product-view-item-image-block img.adv-img-ready {
+        animation: none;
+        background-image: none;
+        background-color: transparent;
+    }
+    @@media (prefers-reduced-motion: reduce) {
+        .products-view-picture:not(.adv-img-ready),
+        .gallery-picture-obj:not(.adv-img-ready),
+        .gallery-photos-item-obj:not(.adv-img-ready),
+        .gallery-photos-item img:not(.adv-img-ready),
+        .mobile-product-view-item-image-block img:not(.adv-img-ready) {
+            animation: none;
+            background-image: none;
+        }
     }
     @@media (max-width: 939px) {
+        .stretch-container .container,
         .stretch-container .site-body-inner,
-        .stretch-container .site-head-inner,
-        .stretch-container .container {
+        .stretch-container .site-head-inner {
             min-width: 0;
         }
     }

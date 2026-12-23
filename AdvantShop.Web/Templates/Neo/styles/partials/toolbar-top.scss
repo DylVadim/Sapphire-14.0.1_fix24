@@ -1,7 +1,41 @@
-﻿.toolbar-top__inner{
+﻿// Vadim_Dyl_381073705: полоса «Администрирование» (TopPanel, видна администратору).
+// Базовые стили из платформенного styles/partials/toolbar-top.scss в бандл Neo не попадают,
+// поэтому оформляем здесь через переменные цветовой схемы.
+.toolbar-top {
+    position: relative;
+    z-index: 5;
+    background-color: var(--cs-10);
+    color: var(--cs-3);
+    line-height: 1.625;
+    font-size: var(--adv-text-4);
+}
+
+.toolbar-top__inner {
     margin-inline: var(--margin-inline--main);
 }
-.toolbar-top-item{
+
+.toolbar-top-item {
+    padding: 9px 0 10px;
+    margin: 0;
     font-size: var(--adv-text-4);
-    margin-right: 0;
+    color: var(--cs-3);
+}
+
+.toolbar-top-link-alt {
+    margin: 0 7px;
+    color: var(--cs-3);
+    text-decoration: none;
+
+    &:first-child {
+        margin-left: 0;
+    }
+
+    &:last-child {
+        margin-right: 0;
+    }
+
+    &:hover,
+    &:active {
+        color: var(--cs-3);
+    }
 }
