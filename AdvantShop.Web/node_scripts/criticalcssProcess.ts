@@ -1,11 +1,14 @@
 import process from 'node:process';
-import { Cratocss, blockExternalRequests } from './cratocss';
+import { Cratocss, applyNodeTlsEnv, blockExternalRequests, getBrowserContextOptions, getBrowserLaunchOptions } from './cratocss';
 import fs from 'fs';
 import path from 'path';
 import yargs from 'yargs';
 import { type CriticalURLEntry, list } from './criticalURLs';
 import { getDirname, removeAllFiles } from './shopPath.js';
 import { type Cookie, type BrowserContext, chromium } from 'playwright-core';
+
+// Vadim_Dyl_381073705: CRITICAL_CSS_IGNORE_HTTPS=1 отключает проверку TLS и для fetch в Node.
+applyNodeTlsEnv();
 
 interface PathData {
     templateName: string | null;
@@ -128,10 +131,8 @@ await go(listFiltered);
 
 type RunInBrowserCallbackFunction<TResult> = (browserContext: BrowserContext) => Promise<TResult>;
 async function runInBrowser<TResult>(func: RunInBrowserCallbackFunction<TResult>): Promise<TResult> {
-    const browser = await chromium.launch({
-        headless,
-    });
-    const context = await browser.newContext();
+    const browser = await chromium.launch(getBrowserLaunchOptions({ headless }));
+    const context = await browser.newContext(getBrowserContextOptions());
 
     try {
         return await func(context);
@@ -359,11 +360,9 @@ export async function installTemplate(templateId: string, cookies: Cookie[]): Pr
 
     urlObj.searchParams.append('templateId', templateId);
 
-    const browser = await chromium.launch({
-        headless,
-    });
+    const browser = await chromium.launch(getBrowserLaunchOptions({ headless }));
 
-    const context = await browser.newContext();
+    const context = await browser.newContext(getBrowserContextOptions());
     context.setDefaultTimeout(90000);
     await blockExternalRequests(context, new URL(__baseUrl));
 
@@ -375,9 +374,9 @@ export async function installTemplate(templateId: string, cookies: Cookie[]): Pr
 }
 
 export async function assertIsInstallTemplate(templateId: string): Promise<void> {
-    const browser = await chromium.launch({ headless });
+    const browser = await chromium.launch(getBrowserLaunchOptions({ headless }));
 
-    const context = await browser.newContext();
+    const context = await browser.newContext(getBrowserContextOptions());
     context.setDefaultTimeout(90000);
     await blockExternalRequests(context, new URL(__baseUrl));
 

@@ -59,6 +59,9 @@ const LAYOUT_PROPERTY_SOURCE =
 // модалки, подсказки поиска). В debug-режиме их может не быть в DOM, но правила
 // позиционирования нужны сразу — иначе блок рендерится в потоке и сдвигает макет.
 const ALWAYS_LAYOUT_SELECTOR_PREFIXES = [
+    // Vadim_Dyl_390015091 (T-28): стили статей .help-article подключаются в staticpage/newsItem,
+    // но в DOM стенда этих страниц может не быть — layout-правила нужны в критическом CSS.
+    'help-article',
     'adv-popover',
     'cookies-policy',
     'modal-',
@@ -68,6 +71,42 @@ const ALWAYS_LAYOUT_SELECTOR_PREFIXES = [
     'autocomplete',
     'sticky-element',
 ];
+
+// Vadim_Dyl_381073705: настройки окружения для сборки на тестовых/внутренних стендах
+// (без правки node_scripts после каждой выкладки кода):
+//   CRITICAL_CSS_CHANNEL=chrome       — использовать системный Chrome (channel) вместо браузера Playwright;
+//   CRITICAL_CSS_IGNORE_HTTPS=1       — не проверять сертификат (самоподписанный стенд), также
+//                                       выставляет NODE_TLS_REJECT_UNAUTHORIZED=0 для fetch в Node.
+// По умолчанию (переменные не заданы) поведение прежнее — браузер Playwright и проверка TLS.
+export const isCriticalCssIgnoreHttps = (): boolean => {
+    const value = (process.env.CRITICAL_CSS_IGNORE_HTTPS || '').trim().toLowerCase();
+    return value === '1' || value === 'true' || value === 'yes';
+};
+
+export const getCriticalCssChannel = (): string | undefined => {
+    const channel = (process.env.CRITICAL_CSS_CHANNEL || '').trim();
+    return channel.length > 0 ? channel : undefined;
+};
+
+export const getBrowserLaunchOptions = (options: { headless?: boolean } = {}): Record<string, unknown> => {
+    const channel = getCriticalCssChannel();
+    return {
+        ...options,
+        ...(channel ? { channel } : {}),
+    };
+};
+
+export const getBrowserContextOptions = (options: Record<string, unknown> = {}): Record<string, unknown> => ({
+    ...options,
+    ...(isCriticalCssIgnoreHttps() ? { ignoreHTTPSErrors: true } : {}),
+});
+
+export const applyNodeTlsEnv = (): void => {
+    // NODE_TLS_REJECT_UNAUTHORIZED должен быть задан до первого HTTPS-запроса в процессе.
+    if (isCriticalCssIgnoreHttps() && !process.env.NODE_TLS_REJECT_UNAUTHORIZED) {
+        process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+    }
+};
 
 // tsx/esbuild добавляет вызовы __name(...) в source функций; в браузере их нет.
 // Убираем их перед передачей функции в page.evaluate/new Function.
@@ -370,7 +409,7 @@ class Cratocss {
      * Main method for generate CSS files critical css
      */
     async generate(data: [string, string | string[] | UrlListObject][]): Promise<void> {
-        const browser = await chromium.launch(this.browserOptions);
+        const browser = await chromium.launch(getBrowserLaunchOptions(this.browserOptions));
         let contextOptions: Record<string, unknown> = {};
         let deviceData: (typeof devices)[number];
         let viewport: { width: number; height: number } | null = null;
@@ -398,12 +437,12 @@ class Cratocss {
             contextOptions.viewport = viewport;
         }
 
-        const context = await browser.newContext(contextOptions);
+        const context = await browser.newContext(getBrowserContextOptions(contextOptions));
         context.setDefaultTimeout(this.timeout);
         await blockExternalRequests(context, this.baseURL);
 
         const dataUrlsWithContext = await this.preparePages(data, async () => {
-            const contextCustom = await browser.newContext(contextOptions);
+            const contextCustom = await browser.newContext(getBrowserContextOptions(contextOptions));
             contextCustom.setDefaultTimeout(this.timeout);
             await blockExternalRequests(contextCustom, this.baseURL);
             return contextCustom;

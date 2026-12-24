@@ -54,6 +54,12 @@ const argv = yargs(process.argv)
     .help()
     .alias('help', 'h')
     .parseSync();
+// Vadim_Dyl_381073705: при CRITICAL_CSS_IGNORE_HTTPS=1 отключаем проверку TLS и для fetch
+// в дочернем процессе (самоподписанный сертификат тестового стенда).
+if (/^(?:1|true|yes)$/iu.test((process.env.CRITICAL_CSS_IGNORE_HTTPS || '').trim()) && !process.env.NODE_TLS_REJECT_UNAUTHORIZED) {
+    process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
+
 const ignoreListTemplates = new Set(['.git']);
 
 let __baseUrl: string = argv.baseUrl || 'http://localhost:8825/';
