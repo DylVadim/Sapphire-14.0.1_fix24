@@ -11,6 +11,9 @@ const required = [
     'home.critical.css',
     'catalog.critical.css',
     'product.critical.css',
+    // Vadim_Dyl_394482551: плитка на /productlist/* берёт asset productList —
+    // без файла страница до загрузки commonTemplate показывала плитку по центру, затем выравнивала.
+    'productList.critical.css',
     'cart.critical.css',
     'checkout.critical.css',
     'login.critical.css',

@@ -41,7 +41,9 @@ list.set('news', 'news');
 // в БД верстались инлайн-стилями без .help-article).
 list.set('newsItem', ['news/postuplenie-novykh-tovarov', 'pages/payment']);
 list.set('product', ['products/rubashka', 'products/chasy']);
-list.set('productlist', ['productlist/best', 'productlist/new', 'productlist/sale', 'productlist/newarrivals']);
+// Vadim_Dyl_394482551: ключ = имя asset «productList» (как в CriticalCssService),
+// иначе файл productlist.critical.css не находился на Linux-проде (регистр).
+list.set('productList', ['productlist/best', 'productlist/new', 'productlist/sale', 'productlist/newarrivals']);
 // Vadim_Dyl_390015091: T-28 — помимо контактов снимаем статью .help-article,
 // иначе правила статических статей не попадают в staticpage.critical.css.
 list.set('staticpage', ['pages/payment', 'pages/izmenenie-lichnykh-dannykh-v-kabinete-pokupatelya', 'pages/contacts']);

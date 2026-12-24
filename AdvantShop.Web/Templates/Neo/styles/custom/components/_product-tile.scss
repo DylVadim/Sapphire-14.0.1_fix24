@@ -20,12 +20,12 @@
 .products-view-tile {
     .products-view-block {
         display: flex;
-        height: 100%;
+        height: auto;
     }
 
     .products-view-block > .products-view-item {
         flex: 1 1 auto;
-        height: auto;
+        height: 100%;
         // платформенное правило плитки запрещает padding-left (!important) — возвращаем внутренний отступ
         padding-left: 12px !important;
     }
@@ -202,6 +202,13 @@
             font-weight: 700;
         }
 
+        // Название и мета всегда слева: перебиваем платформенное `.products-view-tile .products-view-meta{text-align:center}`
+        // из productList/common — иначе при загрузке стилей по частям плитка мигает центрированием.
+        .products-view-name,
+        .products-view-meta {
+            text-align: left;
+        }
+
         .products-view-name {
             order: -1;
             flex: 0 0 auto;
@@ -366,8 +373,9 @@
         // «Уведомить» (нет в наличии): не активная кнопка — светлая заливка и обводка,
         // но не бледная: текст акцентный, при наведении фон темнеет.
         .rar-product-view {
-            height: 42px;
-            min-height: 42px;
+            // высота как у «В корзину» в плитке (47 px)
+            height: 47px;
+            min-height: 47px;
             box-sizing: border-box;
             border: 1px solid var(--cs-2);
             background-color: var(--cs-10);
@@ -626,6 +634,12 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
         color: var(--cs-1);
+    }
+
+    // текст карточки всегда слева — не мигает центрированием при поэтапной загрузке CSS
+    .mobile-product-view-item .mobile-product-view-item__name,
+    .mobile-product-view-item .mobile-prod-artno {
+        text-align: left;
     }
 
     // Внутренний блок цены (под артикулом/названием): резервируем высоту под
