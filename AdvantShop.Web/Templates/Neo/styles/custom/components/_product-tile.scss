@@ -349,7 +349,10 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            min-height: 42px;
+            // фиксированная высота: «Уведомить» и «В корзину» строго одного размера
+            height: 47px;
+            min-height: 47px;
+            box-sizing: border-box;
             padding: 10px 16px;
             border: 0;
             border-radius: 8px;
@@ -764,7 +767,10 @@
         align-items: center;
         justify-content: center;
         width: 100%;
+        // фиксированная высота: «Уведомить» и «В корзину» строго одного размера
+        height: 40px;
         min-height: 40px;
+        box-sizing: border-box;
         padding: 9px 12px;
         border: 0;
         border-radius: 8px;
